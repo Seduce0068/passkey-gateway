@@ -196,7 +196,10 @@ DSH 自動バックアップ（秘密・会話履歴を含む）
 注意: 共有・アップロード禁止。ディスクを物理的に保護すること。
 EOF
 
-( cd "$stage" && sha256sum config.tar.gz repos.tar.gz pocket-id.db state.txt README-RESTORE.txt >SHA256SUMS )
+( cd "$stage" && { \
+	printf '%s\n' config.tar.gz repos.tar.gz pocket-id.db state.txt README-RESTORE.txt; \
+	ls cloudflared/* 2>/dev/null || true; \
+} | xargs -r sha256sum >SHA256SUMS )
 chmod -R go-rwx "$stage"
 
 # 4-5. 書き込みと検証（root-helper に固定操作を委譲）
