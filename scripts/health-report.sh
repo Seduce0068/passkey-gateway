@@ -250,6 +250,20 @@ report="$(mktemp)"
 		wrn "token freshness" "no token file"
 	fi
 
+	# token ファイルの不変条件（非空・0600）
+	tf="$root/trial/caddy/dsh-token.txt"
+	if [ -f "$tf" ]; then
+		tm=$(stat -c %a "$tf" 2>/dev/null)
+		ts=$(stat -c %s "$tf" 2>/dev/null)
+		if [ "$tm" = "600" ] && [ "${ts:-0}" -gt 30 ]; then
+			ok "token file" "0600 / ${ts}B"
+		else
+			ng "token file" "mode=$tm size=$ts"
+		fi
+	else
+		wrn "token file" "missing"
+	fi
+
 	# リポジトリselftest（週次）の直近結果
 	tlog="$root/docs/selftest.log"
 	if [ -f "$tlog" ]; then
