@@ -2,9 +2,10 @@
 
 ## 作成物
 - `backup/passkey-config-<日時>.tar.gz`（0600・SHA256付き）
-- 含むもの: ゲート/登録/入口の compose・Caddyfile・env（**秘密を含む**）、起動スクリプト、systemd unit、Serve/UFW/待受/コンテナのスナップショット
+- 含むもの: ゲート/登録/入口の compose・Caddyfile、起動スクリプト、systemd unit、UFW/待受/コンテナのスナップショット。**`*.env*` は除外**（秘密は別経路で保管）
 - 含むもの（自動バックアップ）: DSH の設定・**会話履歴**（`~/.dsh`, agentrouter の sessions/storages/profiles）
-- 含まないもの: Cookie、起動トークン、`.dsh-agentrouter/speech-to-text`（再生成可能なモデル）
+- 含まないもの: `*.env*`（`ENCRYPTION_KEY`・client secret 等）、`.dsh-agentrouter/speech-to-text`
+- **含むもの（要注意）**: `trial/caddy/dsh-token.txt`（起動トークン）。アーカイブ自体を秘密として扱う
 
 ## 注意
 - **秘密を含む**ため共有・チャット貼付・Git管理は禁止。0600 を維持する。
@@ -83,7 +84,7 @@ docker start dsh-passkey-register-pocket-id
   `.../Policy_discussion_casualconversation`, `.../rustscript/system_all_update`,
   `.../ZenzaWatch`, `.../userscript/userscript`, `.../UserScripts`, `~/knowledge`,
   `~/.openclaw/workspace`, `~/.codex/memories`
-- 世代あたり約**6.3GB**（config 6.13GB + repos 147MB + DB 5.7MB）、生成時間 約5分。
+- 世代あたり約**6.3GB**（config 6.31GB + repos 147MB + DB 5.7MB）、生成時間 約5分。
   保持14世代で約88GB。
 - 大容量リポジトリ（jarvis/jarvis 19.9G、openIllustration 34G、openrustbooks 32.8G、システム診断 1.9G）は
   GitHub へpush済みのため**同梱せず**（必要なら個別に追加可能）。
@@ -99,7 +100,7 @@ docker start dsh-passkey-register-pocket-id
 
 - 自動世代は**14世代固定**（`root-helper.sh` の KEEP）。手動実行を繰り返すと古い世代が押し出される。
 - 通常は日次04:00の自動実行に任せ、手動実行は控える。
-- 保持数拡張は `root-helper.sh` の `KEEP` を変更しrootで再配置（現状10）。
+- 保持数拡張は `root-helper.sh` の `KEEP` を変更しrootで再配置（現状14）。
 
 ## 復元ドリル結果（2026-11-09 02:45）
 

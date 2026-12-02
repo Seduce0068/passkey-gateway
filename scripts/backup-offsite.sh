@@ -29,7 +29,7 @@ on_exit() {
 	if [ "$rc" -ne 0 ] && [ -d "$stage" ]; then
 		local keep="$root/backup/failed-$(date +%Y%m%d-%H%M%S)"
 		if mv "$stage" "$keep" 2>/dev/null; then
-			log_line "FAIL: rc=$rc stage kept at $keep"
+			log_line "FAIL: rc=$rc step=$step stage kept at $keep"
 			ls -1dt "$root/backup"/failed-* 2>/dev/null | tail -n +4 | xargs -r rm -rf
 		fi
 	else
@@ -37,6 +37,7 @@ on_exit() {
 	fi
 	cleanup
 }
+step=init
 trap on_exit EXIT
 chmod 700 "$stage"
 ts="$(date +%Y%m%d-%H%M%S)"
@@ -65,6 +66,7 @@ fi
 
 # 1b. sudoers方針を先に退避（tarに含めるため）
 
+step=repos-tar
 # 1c. 個人リポジトリ（未コミット作業を含む。ビルド生成物は除外）
 if ! tar -C / -czf "$stage/repos.tar.gz" \
 	--warning=no-file-changed \
@@ -90,12 +92,13 @@ if ! tar -C / -czf "$stage/repos.tar.gz" \
 	"home/<user>/.openclaw/workspace" \
 	"home/<user>/.codex/memories" \
 	2>"$stage/repos.err"; then
-	log_line "FAIL: repos tar exit=$?; $(head -c 500 "$stage/repos.err" | tr '\n' ' ')"
+	log_line "FAIL: repos tar; $(head -c 500 "$stage/repos.err" | tr '\n' ' ')"
 	exit 1
 fi
 [ -s "$stage/repos.err" ] && log_line "WARN: tar repos stderr: $(head -c 300 "$stage/repos.err" | tr '\n' ' ')"
 sudo -n /usr/local/sbin/dsh-root-helper collect-sudoers
 
+step=config-tar
 # 2. 設定とDSHデータのアーカイブ
 sudoers_args=()
 if [ -d "$stage/sudoers.d" ]; then
@@ -158,6 +161,7 @@ if [ ! -s "$stage/config.tar.gz" ]; then
 fi
 [ -s "$stage/config.err" ] && log_line "WARN: tar config stderr: $(head -c 300 "$stage/config.err" | tr '\n' ' ')"
 
+step=state
 # 3. 状態記録（ベンダーコマンド失敗は握り潰さず明示失敗にする）
 {
 	tailscale serve status 2>&1 || echo "tailscale: not running (teardown 2026-12-02)"
@@ -171,9 +175,9 @@ fi
 
 cat >"$stage/README-RESTORE.txt" <<'EOF'
 DSH 自動バックアップ（秘密・会話履歴を含む）
-- config.tar.gz : ゲート設定（env含む）、systemd unit、DSHホーム（~/.dsh, agentrouterのsessions/storages/profiles）
+- config.tar.gz : ゲート設定（**env は含まない**）、systemd unit、DSHホーム（~/.dsh, agentrouterのsessions/storages/profiles）
 - pocket-id.db  : Pocket ID の整合スナップショット（ENCRYPTION_KEY 必須）
-- repos.tar.gz  : 個人リポジトリ＋指示/秘密設定（dsh.env, .env等を含む。要物理保護）
+- repos.tar.gz  : 個人リポジトリ＋指示設定（**dsh.env / .env は含まない**。`*.env*` を除外）
 - state.txt     : Serve / UFW / 待受 / コンテナの記録
 復元: 展開 → DB配置（同キー） → systemctl --user daemon-reload → restart dsh-passkey-stack
 注意: 共有・アップロード禁止。ディスクを物理的に保護すること。
