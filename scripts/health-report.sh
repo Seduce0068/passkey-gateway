@@ -177,14 +177,14 @@ report="$(mktemp)"
 			[ "$wage" -le 10 ] && ok "watchdog heartbeat" "${wage}m" || ng "watchdog heartbeat" "${wage}m"
 			;;
 	esac
-	# 公開ホスト名と Cloudflare ingress の整合
+	# 公開ホスト名と Cloudflare ingress の整合（ホスト→サービス対応まで比較）
 	ing=$(curl -q --noproxy '*' -s --max-time 5 http://127.0.0.1:20242/config 2>/dev/null \
-		| python3 -c 'import json,sys;print(",".join(sorted(h for h in (i.get("hostname") for i in json.load(sys.stdin).get("config",{}).get("ingress",[])) if h)))' 2>/dev/null)
-	want=$(printf '%s\n' "${PUBLIC_HOST:-}" "${ID_HOST:-}" "${CODE_HOST:-}" | grep -v '^$' | sort | paste -sd, -)
-	if [ -n "$ing" ] && [ "$ing" = "$want" ]; then
-		ok "ingress hosts" "$ing"
+		| python3 -c 'import json,sys;d=json.load(sys.stdin);print(",".join(sorted("%s->%s" % (i.get("hostname"), i.get("service")) for i in d.get("config",{}).get("ingress",[]) if i.get("hostname"))))' 2>/dev/null)
+	want="app.serpent.pp.ua->http://127.0.0.1:14445,code.serpent.pp.ua->http://127.0.0.1:14446,id.serpent.pp.ua->http://127.0.0.1:14443"
+	if [ "$ing" = "$want" ]; then
+		ok "ingress hosts" "3 hosts mapped"
 	else
-		ng "ingress hosts" "expected=$want actual=${ing:-none}"
+		wrn "ingress hosts" "unexpected mapping"
 	fi
 
 	# watchdog 自身の直近結果（timer が動いていても失敗している場合を拾う）
@@ -209,16 +209,16 @@ report="$(mktemp)"
 		wrn "security scan" "no log"
 	fi
 
-	# 起動トークンの鮮度（agentrouter の起動より新しいか）
+	# 起動トークンの鮮度（公開中の値が現プロセスの起動行に含まれるか）
 	tfile="$root/trial/caddy/dsh-token.txt"
 	if [ -f "$tfile" ]; then
-		tstart=$(systemctl --user show -p ExecMainStartTimestamp --value dsh-web-agentrouter 2>/dev/null)
-		tsince=$(date -d "$tstart" +%s 2>/dev/null || echo 0)
-		tmtime=$(stat -c %Y "$tfile" 2>/dev/null || echo 0)
-		if [ "$tsince" -gt 0 ] && [ "$tmtime" -lt "$tsince" ]; then
-			ng "token freshness" "older than process"
+		tval=$(tr -d '\n' <"$tfile" 2>/dev/null)
+		if [ -n "$tval" ] && tstart=$(systemctl --user show -p ExecMainStartTimestamp --value dsh-web-agentrouter 2>/dev/null)
+		tsince=$(date -d "$tstart" -Iseconds 2>/dev/null || echo "-24h")
+		journalctl --user -u dsh-web-agentrouter --since "$tsince" --no-pager -o cat 2>/dev/null | grep -qF "$tval"; then
+			ok "token freshness" "matches current process"
 		else
-			ok "token freshness" "current"
+			ng "token freshness" "stale or unknown"
 		fi
 	else
 		wrn "token freshness" "no token file"

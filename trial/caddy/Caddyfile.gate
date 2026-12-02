@@ -61,6 +61,7 @@
 		@publicPwa path_regexp pwa ^/(sw\.js|manifest\.webmanifest|dsh-mobile-maxxing\.webmanifest|icon-192\.png|icon-512\.png|icon-maskable-512\.png|apple-touch-icon\.png|favicon\.svg|pwa/icon-192\.png|pwa/icon-512\.png|pwa/apple-touch-icon\.png|pwa/favicon\.svg)$
 		handle @publicPwa {
 			reverse_proxy {$DSH_AGENT_UPSTREAM:127.0.0.1:3081} {
+				import upstream_retry
 				header_up Host {hostport}
 				header_up X-Forwarded-Proto https
 				header_up Sec-Fetch-Site same-origin
@@ -73,6 +74,7 @@
 
 		handle /oauth2/* {
 			reverse_proxy 127.0.0.1:14181 {
+				import upstream_retry
 				header_up X-Real-IP {client_ip}
 				header_up X-Forwarded-Proto https
 				header_up X-Forwarded-Host {host}
@@ -87,6 +89,7 @@
 				request_header -X-Auth-Request-User
 				request_header -X-Auth-Request-Email
 				forward_auth 127.0.0.1:14181 {
+					import upstream_retry
 					uri /oauth2/auth
 					header_up X-Real-IP {client_ip}
 					header_up X-Forwarded-Proto https
@@ -101,6 +104,7 @@
 				# DSH の "Connect to this Host" 画面に入らないようにする。
 				rewrite ?token={file./etc/caddy/dsh-token.txt}
 				reverse_proxy {$DSH_AGENT_UPSTREAM:127.0.0.1:3081} {
+					import upstream_retry
 					header_up Host {hostport}
 					header_up X-Forwarded-Proto https
 					# DSH の isTrustedRequest は cross-site を 403 で拒否する。
@@ -116,6 +120,7 @@
 				request_header -X-Auth-Request-User
 				request_header -X-Auth-Request-Email
 				forward_auth 127.0.0.1:14181 {
+					import upstream_retry
 					uri /oauth2/auth
 					header_up X-Real-IP {client_ip}
 					header_up X-Forwarded-Proto https
@@ -129,6 +134,7 @@
 				# 最初の / だけにトークンを付け、303 の Location を /gate-done にする。
 				rewrite ?token={file./etc/caddy/dsh-token.txt}
 				reverse_proxy {$DSH_AGENT_UPSTREAM:127.0.0.1:3081} {
+					import upstream_retry
 					header_up Host {hostport}
 					header_up X-Forwarded-Proto https
 					# PWA cold launch は cross-site ナビゲーションになるため
@@ -152,6 +158,7 @@
 				request_header -X-Auth-Request-User
 				request_header -X-Auth-Request-Email
 				forward_auth 127.0.0.1:14181 {
+					import upstream_retry
 					uri /oauth2/auth
 					header_up X-Real-IP {client_ip}
 					copy_headers X-Auth-Request-Email X-Auth-Request-User
@@ -163,6 +170,7 @@
 					}
 				}
 				reverse_proxy {$DSH_AGENT_UPSTREAM:127.0.0.1:3081} {
+					import upstream_retry
 					# 公開オリジンのポートを固定（クライアント指定を反射しない）
 					header_up Host {hostport}
 					header_up X-Forwarded-Proto https
@@ -184,4 +192,12 @@
 			respond "<html lang=ja><head><meta charset=utf-8><title>一時的な障害</title></head><body><h1>一時的な障害が発生しています</h1><p>数十秒おいて再読み込みしてください。<br>If this persists, check the gate stack.</p></body></html>" 502
 		}
 	}
+}
+
+# 監視用の最小エンドポイント。loopback のみで、Cloudflare の ingress には無い。
+:14491 {
+	bind 127.0.0.1
+	@health path /__health
+	respond @health 200
+	respond 404
 }

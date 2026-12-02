@@ -28,8 +28,8 @@ PUBLIC_HOST="${PUBLIC_HOST:-app.serpent.pp.ua}"
 tunnel_up() {
 	local i rc
 	for i in 1 2 3; do
-		rc=$(curl -q --noproxy '*' -s --max-time 3 http://127.0.0.1:20242/ready 2>/dev/null \
-			| python3 -c 'import json,sys;print(json.load(sys.stdin).get("readyConnections",-1))' 2>/dev/null || echo -1)
+		rc=$(curl -q --noproxy '*' -s --max-time 3 http://127.0.0.1:20242/ready 2>/dev/null |
+			python3 -c 'import json,sys;print(json.load(sys.stdin).get("readyConnections",-1))' 2>/dev/null || echo -1)
 		[ "${rc:--1}" -ge 1 ] && return 0
 		sleep 2
 	done
@@ -37,8 +37,11 @@ tunnel_up() {
 }
 
 healthy() {
-		[ "$(code http://127.0.0.1:14181/ping)" = 200 ] &&
+	[ "$(code http://127.0.0.1:14181/ping)" = 200 ] &&
 		[ "$(code http://127.0.0.1:14111/.well-known/openid-configuration)" = 200 ] &&
+		# 入口 Caddy / ゲート Caddy 自身の待受（loopback 専用の監視用パス）
+		[ "$(code http://127.0.0.1:14490/__health)" = 200 ] &&
+		[ "$(code http://127.0.0.1:14491/__health)" = 200 ] &&
 		[ "$(code_host http://127.0.0.1:14445/ "$PUBLIC_HOST")" = 302 ] &&
 		# DSH answers 401 without a launch token; any HTTP status proves it listens.
 		[ "$(code http://127.0.0.1:3081/)" != 000 ]
@@ -75,7 +78,10 @@ if healthy && ! tunnel_up; then
 	fi
 	for i in $(seq 1 20); do
 		sleep 1
-		if tunnel_up; then log_line "tunnel recovered in ${i}s"; exit 0; fi
+		if tunnel_up; then
+			log_line "tunnel recovered in ${i}s"
+			exit 0
+		fi
 	done
 	log_line "tunnel recovery FAILED after 20s"
 	exit 1
@@ -91,7 +97,7 @@ elif systemctl --user restart dsh-passkey-stack.service 2>>"$log"; then
 else
 	log_line "recovery: unit restart FAILED"
 fi
-deadline=$(( $(date +%s) + 90 ))
+deadline=$(($(date +%s) + 90))
 for i in $(seq 1 30); do
 	[ "$(date +%s)" -ge "$deadline" ] && break
 	if healthy; then
