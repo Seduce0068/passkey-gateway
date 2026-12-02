@@ -15,6 +15,14 @@
 :14443 {
 	bind 127.0.0.1
 	route {
+	header {
+		Cache-Control "no-store"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "no-referrer"
+		Strict-Transport-Security "max-age=15552000; includeSubDomains"
+		-Via
+	}
+
 	@wrong_host not host {$ID_HOST:id.serpent.pp.ua}
 	handle @wrong_host {
 		header Content-Type "text/html; charset=utf-8"
@@ -23,13 +31,7 @@
 
 	@stale_asset path /_assets/* /_app/immutable/*.*.map
 	respond @stale_asset "stale asset" 404
-	header {
-		Cache-Control "no-store"
-		X-Content-Type-Options "nosniff"
-		Referrer-Policy "no-referrer"
-		Strict-Transport-Security "max-age=15552000; includeSubDomains"
-		-Via
-	}
+	
 
 	# 初回管理者作成は完了済み。露出した /setup を閉じる（必要時は一時的に外す）。
 	@setup_blocked path /setup /setup/*
@@ -51,12 +53,6 @@
 :14445 {
 	bind 127.0.0.1
 	route {
-	@wrong_host_agent not host {$PUBLIC_HOST:app.serpent.pp.ua}
-	handle @wrong_host_agent {
-		header Content-Type "text/html; charset=utf-8"
-		respond "<html lang=ja><head><meta charset=utf-8><title>400</title></head><body><h1>不正なホスト名です</h1><p>Invalid host. Please use https://{$PUBLIC_HOST:app.serpent.pp.ua}/</p></body></html>" 400
-	}
-
 	header {
 		Cache-Control "no-store"
 		X-Content-Type-Options "nosniff"
@@ -64,6 +60,14 @@
 		Strict-Transport-Security "max-age=15552000; includeSubDomains"
 		-Via
 	}
+
+	@wrong_host_agent not host {$PUBLIC_HOST:app.serpent.pp.ua}
+	handle @wrong_host_agent {
+		header Content-Type "text/html; charset=utf-8"
+		respond "<html lang=ja><head><meta charset=utf-8><title>400</title></head><body><h1>不正なホスト名です</h1><p>Invalid host. Please use https://{$PUBLIC_HOST:app.serpent.pp.ua}/</p></body></html>" 400
+	}
+
+	
 
 	# 他サイトの <img> 等から強制ログアウトされないよう cross-site を拒否
 	@cross_logout expression {http.request.header.Sec-Fetch-Site} == "cross-site"
@@ -101,12 +105,6 @@
 :14446 {
 	bind 127.0.0.1
 	route {
-	@wrong_host_code not host {$CODE_HOST:code.serpent.pp.ua}
-	handle @wrong_host_code {
-		header Content-Type "text/html; charset=utf-8"
-		respond "<html lang=ja><head><meta charset=utf-8><title>400</title></head><body><h1>不正なホスト名です</h1><p>Invalid host. Please use https://{$CODE_HOST:code.serpent.pp.ua}/</p></body></html>" 400
-	}
-
 	header {
 		Cache-Control "no-store"
 		X-Content-Type-Options "nosniff"
@@ -114,6 +112,14 @@
 		Strict-Transport-Security "max-age=15552000; includeSubDomains"
 		-Via
 	}
+
+	@wrong_host_code not host {$CODE_HOST:code.serpent.pp.ua}
+	handle @wrong_host_code {
+		header Content-Type "text/html; charset=utf-8"
+		respond "<html lang=ja><head><meta charset=utf-8><title>400</title></head><body><h1>不正なホスト名です</h1><p>Invalid host. Please use https://{$CODE_HOST:code.serpent.pp.ua}/</p></body></html>" 400
+	}
+
+	
 
 	handle /oauth2/* {
 		reverse_proxy 127.0.0.1:14183 {
