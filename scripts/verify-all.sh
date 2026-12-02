@@ -40,10 +40,14 @@ fi
 if "$root/scripts/advisory-check.sh" >/dev/null 2>&1; then line "advisory check" "PASS"; else line "advisory check" "ATTENTION"; fi
 # 6) deploy drift（情報）
 if [ -x "$jarvis/infra/scripts/check-deploy-drift.sh" ]; then
-	bash "$jarvis/infra/scripts/check-deploy-drift.sh" >/tmp/drift.$$ 2>&1
-	rc=$?
-	line "jarvis deploy drift" "$(tail -n1 /tmp/drift.$$)"
-	rm -f /tmp/drift.$$
+	# env は root:root 0600 のため、非 root では内容を検査できず drift 側が
+	# fail-closed で E_ENV_UNREADABLE（DANGER）を返す。誤解を避けて明示する。
+	out=$(bash "$jarvis/infra/scripts/check-deploy-drift.sh" 2>&1)
+	last=$(printf '%s\n' "$out" | tail -n1)
+	case "$last" in
+	*E_ENV_UNREADABLE*) line "jarvis deploy drift" "skipped (root required: env is 0600)" ;;
+	*) line "jarvis deploy drift" "$last" ;;
+	esac
 else
 	line "jarvis deploy drift" "n/a"
 fi
