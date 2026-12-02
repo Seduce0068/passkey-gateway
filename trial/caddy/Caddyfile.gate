@@ -1,5 +1,7 @@
 {
-	admin off
+	# 設定変更は `caddy reload`（scripts/gate-reload.sh）で反映する。
+	# TCP ではなくコンテナ内 tmpfs の unix socket に限定する。
+	admin unix//tmp/caddy-admin.sock
 	auto_https off
 	persist_config off
 	servers {
@@ -8,6 +10,13 @@
 		trusted_proxies static 127.0.0.1/32
 		client_ip_headers CF-Connecting-IP
 	}
+}
+
+# 下流の再起動（数秒〜20秒）を 502 にせず待つ。
+# 初回接続が拒否された場合のみ再試行し、応答が始まった後の再送はしない。
+(upstream_retry) {
+	lb_try_duration 20s
+	lb_try_interval 250ms
 }
 
 # 試用/本番ゲートの内部Caddy。すべてループバックのみ待受。

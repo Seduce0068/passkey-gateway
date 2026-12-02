@@ -43,6 +43,9 @@
 
 	# それ以外は Pocket ID 本体
 	reverse_proxy 127.0.0.1:14111 {
+		# 下流の再起動（数秒）を 502 にせず待つ
+		lb_try_duration 15s
+		lb_try_interval 250ms
 		header_up Host {host}
 		header_up X-Forwarded-Proto https
 		header_up X-Real-IP {client_ip}
@@ -102,6 +105,8 @@
 
 	handle /oauth2/* {
 		reverse_proxy 127.0.0.1:14181 {
+			lb_try_duration 15s
+			lb_try_interval 250ms
 			header_up X-Real-IP {client_ip}
 			header_up X-Forwarded-Proto https
 			header_up X-Forwarded-Host {hostport}
@@ -111,6 +116,9 @@
 
 	handle {
 		reverse_proxy 127.0.0.1:18889 {
+			# ゲート Caddy の再起動中は待つ（即 502 にしない）
+			lb_try_duration 15s
+			lb_try_interval 250ms
 			header_up Host {hostport}
 			header_up X-Forwarded-Proto https
 		}
@@ -140,6 +148,8 @@
 
 	handle /oauth2/* {
 		reverse_proxy 127.0.0.1:14183 {
+			lb_try_duration 15s
+			lb_try_interval 250ms
 			header_up X-Real-IP {client_ip}
 			header_up X-Forwarded-Proto https
 			header_up X-Forwarded-Host {hostport}
@@ -149,6 +159,8 @@
 
 	handle {
 		forward_auth 127.0.0.1:14183 {
+			lb_try_duration 15s
+			lb_try_interval 250ms
 			uri /oauth2/auth
 			copy_headers X-Auth-Request-User X-Auth-Request-Email
 			@unauthorized status 401
@@ -157,6 +169,8 @@
 			}
 		}
 		reverse_proxy 127.0.0.1:49374 {
+			lb_try_duration 15s
+			lb_try_interval 250ms
 			header_up Host {hostport}
 			header_up X-Forwarded-Proto https
 			header_up X-Forwarded-For {remote_host}
@@ -170,4 +184,13 @@
 			respond "<html lang=ja><head><meta charset=utf-8><title>一時的な障害</title></head><body><h1>一時的な障害が発生しています</h1><p>数十秒おいて再読み込みしてください。<br>If this persists, check the gate stack.</p></body></html>" 502
 		}
 	}
+}
+
+# 監視用の最小エンドポイント。loopback のみで、Cloudflare の ingress には無い。
+# Docker healthcheck とローカル監視がここを見る（プロキシ処理を経由しない）。
+:14490 {
+	bind 127.0.0.1
+	@health path /__health
+	respond @health 200
+	respond 404
 }

@@ -30,7 +30,7 @@ report="$(mktemp)"
 	done
 	c=$(codeh "http://127.0.0.1:14443/setup" "$ID_HOST"); [ "$c" = 404 ] && ok "setup blocked" "$c" || wrn "setup status" "$c"
 	# ホスト検証
-	for pair in "18889 $H"; do
+	for pair in "18889 $H" "14443 ${ID_HOST:-id.serpent.pp.ua}" "14445 $H" "14446 ${CODE_HOST:-code.serpent.pp.ua}"; do
 		set -- $pair; c=$(codeh "http://127.0.0.1:$1/" "attacker.invalid")
 		[ "$c" = 400 ] && ok "host check :$1" "$c" || ng "host check :$1" "$c"
 	done
