@@ -35,6 +35,7 @@
 ## 監視・自動化
 - [502 インシデント](incident-502-agentrouter-2026-11-22.md) — agentrouter 停止
 - [502 インシデント（Caddy 再作成）](incident-502-caddy-recreate-2026-12-02.md) — 無停止 reload と上流再試行
+- [リダイレクトループ/PWA 403](incident-redirect-loop-2026-12-03.md) — DSH 303・SameSite・Sec-Fetch-Site
 - [health.log](health.log) / [backup-verify.log](backup-verify.log) / [watchdog.log](watchdog.log) / [backup-offsite.log](backup-offsite.log)
 - `../scripts/health-report.sh` — 21項目点検（毎日08:00）
 - `../scripts/verify-backup.sh` — バックアップ深部検証（毎週月曜05:00）
