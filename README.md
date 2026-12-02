@@ -21,6 +21,8 @@ Tailscale は撤去済み（`ts.net` 参照は稼働設定から 0 件）。
 - 設定変更は `scripts/gate-reload.sh`（無停止 reload）。`docker compose up -d` は
   イメージ・環境変数の更新時のみ使い、その間は約 8 秒の停止を許容する
 - 退役: `:18888`（/trial）・`:18890`（443 web）・`:18891`（opencode）・DSH 3080
+- 現行構成の 1 ページ要約: `docs/CURRENT-STATE.md`
+- ワンコマンド診断: `scripts/doctor.sh`
 - 詳細は `docs/` と Policy_discussion_casualconversation の `reports/2026-12-02-dsh-tailscale-exit-design.md`
 
 前の「10項目PASS」は簡易疎通だけでした。認証済みのDSH、パスキー本人確認、PC／Galaxyでの動作が完成したという意味ではありません。準備物を再点検し、以下を修正しています。
