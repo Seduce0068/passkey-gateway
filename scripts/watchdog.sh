@@ -50,6 +50,29 @@ healthy() {
 # トンネルは別系統で監視・復旧する（ゲート再起動では直らない）
 cloudflared_active() { [ "$(systemctl --user is-active cloudflared 2>/dev/null)" = active ]; }
 
+# 状態判定: OK / DOWN（接続拒否）/ HANG（接続したが応答なし）/ BAD(状態コード)
+state() {
+	local url="$1" expect="$2" budget="${3:-3}" hdr="${4:-}" out code conn
+	local args=(-q --noproxy '*' -s -o /dev/null -w '%{http_code} %{time_connect}' --max-time "$budget")
+	[ -n "$hdr" ] && args+=(-H "$hdr")
+	out=$(curl "${args[@]}" "$url" 2>/dev/null || true)
+	read -r code conn <<<"$out"
+	[ -z "${code:-}" ] && code=000
+	if [ "$code" = 000 ]; then
+		if [ "$(awk -v v="${conn:-0}" 'BEGIN{print (v+0>0)?1:0}')" = 1 ]; then
+			printf 'HANG'
+		else
+			printf 'DOWN'
+		fi
+		return
+	fi
+	case "$expect" in
+	any) printf 'OK' ;;
+	2xx3xx) case "$code" in 2?? | 3??) printf 'OK' ;; *) printf 'BAD(%s)' "$code" ;; esac ;;
+	*) [ "$code" = "$expect" ] && printf 'OK' || printf 'BAD(%s)' "$code" ;;
+	esac
+}
+
 # DSH agentrouter (:3081) は認証前の 302 では死活を判定できないため直接確認する
 agent_upstream="$(code http://127.0.0.1:3081/)"
 if [ "$agent_upstream" = 000 ]; then
@@ -87,16 +110,61 @@ if healthy && ! tunnel_up; then
 	exit 1
 fi
 
-# 稼働中でも応答しないコンテナは個別に再起動する（up -d では再作成されない）
+# 稼働中でも応答しないコンポーネントは、影響の小さい単位で再起動する
 export XDG_RUNTIME_DIR=/run/user/1000 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus
-for c in dsh-passkey-trial-caddy-1 dsh-passkey-trial-oauth2-proxy-agent-1 dsh-passkey-trial-oauth2-proxy-code-1; do
-	if docker inspect -f '{{.State.Running}}' "$c" 2>/dev/null | grep -q true; then
-		docker restart "$c" >/dev/null 2>&1 && log_line "restart-broken: $c"
-	fi
-done
 
-log_line "UNHEALTHY detected: gate=$(code http://127.0.0.1:14181/ping) idp=$(code http://127.0.0.1:14111/.well-known/openid-configuration) agent=$(code_host http://127.0.0.1:14445/ "$PUBLIC_HOST") agentrouter=$agent_upstream"
-export XDG_RUNTIME_DIR=/run/user/1000 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus
+entry=$(state http://127.0.0.1:14490/__health 200 2)
+gate=$(state http://127.0.0.1:14491/__health 200 2)
+oauth_agent=$(state http://127.0.0.1:14181/ping 200 2)
+oauth_code=$(state http://127.0.0.1:14183/ping 200 2)
+idp=$(state http://127.0.0.1:14111/.well-known/openid-configuration 200 3)
+app=$(state http://127.0.0.1:14445/ 302 3 "Host: $PUBLIC_HOST")
+oc=$(state http://127.0.0.1:49374/ 2xx3xx 8)
+
+log_line "UNHEALTHY detected: entry=$entry gate=$gate oauth2-agent=$oauth_agent oauth2-code=$oauth_code idp=$idp app=$app dsh=$agent_upstream opencode=$oc"
+
+# opencode は自動再起動しない（実行中のセッションが切れる）。通知のみ。
+if [ "$oc" != OK ] && [ -x "$HOME/.local/bin/dsh-notify.sh" ]; then
+	"$HOME/.local/bin/dsh-notify.sh" "DSH opencode $oc" high \
+		":49374 が応答しません（自動再起動はしません）。必要なら手動で再起動してください。" || true
+fi
+
+restarted=()
+restart_container() {
+	if docker restart "$1" >/dev/null 2>&1; then
+		log_line "restart: $1 ($2)"
+		restarted+=("$2")
+	else
+		log_line "restart FAILED: $1 ($2)"
+	fi
+}
+
+if [ "$entry" != OK ]; then
+	# 入口が落ちていれば個別復旧は無意味。下のスタック再起動へ回す。
+	log_line "entry caddy $entry; skipping targeted restarts"
+else
+	[ "$gate" != OK ] && restart_container dsh-passkey-trial-caddy-1 "gate:$gate"
+	[ "$oauth_agent" != OK ] && restart_container dsh-passkey-trial-oauth2-proxy-agent-1 "oauth2-agent:$oauth_agent"
+	[ "$oauth_code" != OK ] && restart_container dsh-passkey-trial-oauth2-proxy-code-1 "oauth2-code:$oauth_code"
+	[ "$idp" != OK ] && restart_container dsh-passkey-register-pocket-id "pocket-id:$idp"
+	[ "$agent_upstream" = 000 ] && {
+		systemctl --user restart dsh-web-agentrouter >>"$log" 2>&1 && {
+			log_line "restart: dsh-web-agentrouter"
+			restarted+=(dsh)
+		}
+	}
+fi
+
+if [ "${#restarted[@]}" -gt 0 ]; then
+	for i in $(seq 1 20); do
+		sleep 1
+		if healthy; then
+			log_line "recovered in ${i}s (targeted: ${restarted[*]})"
+			exit 0
+		fi
+	done
+	log_line "targeted restart did not recover (${restarted[*]}); escalating"
+fi
 # システムunit移行後はhelper経由、未移行ならuser unit
 if sudo -n /usr/local/sbin/dsh-root-helper restart-stack >/dev/null 2>&1; then
 	log_line "recovery: system unit restart (helper)"

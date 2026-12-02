@@ -69,8 +69,13 @@ watchdog（2 分間隔）の走査隙間に入って検出できなかった。�
 
 | 仕組み | 単位 | 内容 |
 | --- | --- | --- |
-| `scripts/gate-guard.sh` + `dsh-gate-guard.timer` | 15 秒 | 14443/14445/14446 の LISTEN と 14490/14491 の `/__health` を確認。連続 3 回（約 45 秒）で 1 回通知 |
+| `scripts/gate-guard.sh` + `dsh-gate-guard.timer` | 15 秒 | 14443/14445/14446 の LISTEN と、入口/ゲート Caddy・oauth2-proxy×2・Pocket ID・DSH・opencode を**応答時間の予算付き**で判定。`DOWN`（接続拒否）と `HANG`（接続は受けるが応答しない）・`SLOW`・`BAD` を区別し、連続 3 回（約 45 秒）で 1 回通知 |
 | `scripts/gate-events-watch.sh` + `dsh-gate-events.service` | 常駐 | `docker events` を購読し、ゲート 3 プロジェクトの create/start/die/destroy を `docs/gate-events.log` に記録。die/kill/destroy/stop で通知 |
+| `scripts/watchdog.sh` | 2 分 | 異常時は**失敗したコンポーネントだけ**を再起動（gate Caddy / oauth2-proxy / Pocket ID / agentrouter）。入口 Caddy 自体が落ちている場合のみスタック再起動。opencode は自動再起動せず通知のみ |
+
+- ハングの切り分け: `curl -w '%{http_code} %{time_connect}'`。`time_connect>0` かつ `code=000` は「受けたが返さない」＝ハング。
+- Caddy 側は `transport http { response_header_timeout 30s }` により、上流のハングを
+  Cloudflare の 100 秒待ち（524）ではなく 30 秒で 502（案内ページ）に変換する。
 
 - どちらも**復旧はしない**（watchdog の役割を侵さない）。停止が意図した操作かの判断材料を残す。
 - ログ: `docs/gate-guard.log`（状態遷移と ALERT）/ `docs/gate-events.log`（ライフサイクル）。
