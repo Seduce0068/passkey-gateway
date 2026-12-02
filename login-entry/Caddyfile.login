@@ -1,5 +1,9 @@
 {
-	admin off
+	# 設定変更は `caddy reload`（scripts/gate-reload.sh）で反映する。
+	# TCP ではなくコンテナ内 tmpfs の unix socket に限定し、外部からは触れない。
+	# これにより Caddyfile 修正のたびにコンテナを作り直す必要がなくなる
+	# （作り直しの数秒間は 14443/14445/14446 が接続拒否になり Cloudflare 502 になる）。
+	admin unix//tmp/caddy-admin.sock
 	auto_https off
 	persist_config off
 	servers {

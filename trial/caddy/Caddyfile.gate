@@ -148,8 +148,8 @@
 					copy_headers X-Auth-Request-Email X-Auth-Request-User
 					@unauthorized status 401
 					handle_response @unauthorized {
-						# Preserve the original query (DSH launch token) in rd so
-						# the token survives passkey auth and mints the DSH cookie.
+						# クエリは rd に載せない（トークンのログ・履歴残留を防ぐ）。
+						# 認証後は / でゲートが新しいトークンを注入する。
 						redir * /oauth2/sign_in?rd=https://{hostport}{path} 302
 					}
 				}
