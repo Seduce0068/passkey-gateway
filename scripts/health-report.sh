@@ -1,0 +1,239 @@
+#!/usr/bin/env bash
+# 日常点検レポート。読み取りのみ。結果を docs/health.log に追記する。
+set -uo pipefail
+root="/home/<user>/document/deepseek-harness/default-workspace/passkey-gateway"
+log="$root/docs/health.log"
+# ホスト名は site.env を正とする（無ければ既定値）
+[ -r /home/<user>/document/deepseek-harness/default-workspace/passkey-gateway/site.env ] && . /home/<user>/document/deepseek-harness/default-workspace/passkey-gateway/site.env
+H="${PUBLIC_HOST:-app.serpent.pp.ua}"
+ID_HOST="${ID_HOST:-id.serpent.pp.ua}"
+
+warn=0; fail=0
+line()  { printf '  %-42s %s\n' "$1" "$2"; }
+ok()    { line "$1" "OK ($2)"; }
+wrn()   { line "$1" "WARN ($2)"; warn=$((warn+1)); }
+ng()    { line "$1" "FAIL ($2)"; fail=$((fail+1)); }
+code()  { curl -q --noproxy '*' -s -o /dev/null -w '%{http_code}' --max-time 4 "$1" 2>/dev/null; }
+codeh() { curl -q --noproxy '*' -s -o /dev/null -w '%{http_code}' --max-time 4 -H "Host: $2" "$1" 2>/dev/null; }
+
+report="$(mktemp)"
+{
+	printf '\n===== %s =====\n' "$(date -Is)"
+	# ゲート
+	for p in 14181; do
+		c=$(code "http://127.0.0.1:$p/ping"); [ "$c" = 200 ] && ok "gate ping :$p" "$c" || ng "gate ping :$p" "$c"
+	done
+	# 入口
+	for pair in "https://$H/|302" "https://$ID_HOST/.well-known/openid-configuration|200"; do
+		u="${pair%|*}"; want="${pair#*|}"; c=$(code "$u")
+		[ "$c" = "$want" ] && ok "entry $(printf '%s' "$u" | sed "s|https://$H||")" "$c" || ng "entry $u" "$c"
+	done
+	c=$(codeh "http://127.0.0.1:14443/setup" "$ID_HOST"); [ "$c" = 404 ] && ok "setup blocked" "$c" || wrn "setup status" "$c"
+	# ホスト検証
+	for pair in "18889 $H"; do
+		set -- $pair; c=$(codeh "http://127.0.0.1:$1/" "attacker.invalid")
+		[ "$c" = 400 ] && ok "host check :$1" "$c" || ng "host check :$1" "$c"
+	done
+	# DSH 本体と opencode ゲート（未認証の 401/302 は正常）
+	c=$(code http://127.0.0.1:3081/); [ "$c" != 000 ] && ok "dsh :3081" "$c" || ng "dsh :3081" "$c"
+	# opencode 遮断
+	if sudo -n /usr/local/sbin/dsh-root-helper check-block 2>/dev/null; then ok "opencode tailnet block" "rule"; else wrn "opencode tailnet block" "missing"; fi
+	if ss -lntH '( sport = :49374 )' 2>/dev/null | grep -q '127.0.0.1:49374'; then
+		ok "opencode bind" "loopback"
+	elif ! ss -lntH '( sport = :49374 )' 2>/dev/null | grep -q ':49374'; then
+		ok "opencode bind" "stopped"
+	else
+		wrn "opencode bind" "not loopback"
+	fi
+	# Serve
+	rc=$(curl -q --noproxy '*' -s --max-time 3 http://127.0.0.1:20242/ready 2>/dev/null \
+		| python3 -c 'import json,sys;print(json.load(sys.stdin).get("readyConnections",-1))' 2>/dev/null || echo -1)
+	if [ "${rc:--1}" -ge 1 ]; then ok "tunnel ready connections" "$rc"; else ng "tunnel ready connections" "${rc:--1}"; fi
+	# 証明書
+	if [ -f "$root/../.dsh/certs/cert.pem" ]; then :; fi
+	cert=/home/<user>/.dsh/certs/cert.pem
+	if [ -f "$cert" ]; then
+		end=$(openssl x509 -in "$cert" -noout -enddate 2>/dev/null | cut -d= -f2)
+		days=$(( ( $(date -d "$end" +%s 2>/dev/null || echo 0) - $(date +%s) ) / 86400 ))
+		if [ "$days" -gt 30 ]; then ok "tls cert expiry" "${days}d"; else wrn "tls cert expiry" "${days}d"; fi
+	else wrn "tls cert expiry" "missing"; fi
+	# ディスク/メモリ
+	use=$(df --output=pcent / | tail -n1 | tr -dc '0-9')
+	[ "$use" -lt 90 ] && ok "root disk used" "${use}%" || wrn "root disk used" "${use}%"
+	mem=$(free | awk '/^Mem:/{printf "%d", $3/$2*100}')
+	[ "$mem" -lt 90 ] && ok "memory used" "${mem}%" || wrn "memory used" "${mem}%"
+	# セッション一覧スナップショットのディスク使用量（4GB超で警告、5GB超で失敗）
+	snap=/home/<user>/.dsh/storages/session_list_cache/snapshots
+	if [ -d "$snap" ]; then
+		sb=$(du -sm "$snap" 2>/dev/null | awk '{print $1}')
+		if [ -n "$sb" ] && [ "$sb" -ge 5120 ]; then
+			ng "session list snapshots" "${sb}MB (5GB超過 - 保持件数/TTLを見直す)"
+		elif [ -n "$sb" ] && [ "$sb" -ge 4096 ]; then
+			wrn "session list snapshots" "${sb}MB (4GB超過)"
+		else
+			ok "session list snapshots" "${sb:-?}MB"
+		fi
+	else
+		ok "session list snapshots" "none"
+	fi
+	# バックアップ
+	last=$(grep -h 'OK:' "$root/docs/backup-offsite.log" 2>/dev/null | tail -n1 | cut -d' ' -f1)
+	if [ -n "$last" ]; then
+		ageh=$(( ( $(date +%s) - $(date -d "$last" +%s) ) / 3600 ))
+		if [ "$ageh" -le 30 ]; then ok "last offsite backup" "${ageh}h ago"
+		elif [ "$ageh" -le 54 ]; then wrn "last offsite backup" "${ageh}h ago"
+		else ng "last offsite backup" "${ageh}h ago"; fi
+	else wrn "last offsite backup" "none"; fi
+	# オフサイトバックアップの深部検証（週次verify-backup）
+	vlog="$root/docs/backup-verify.log"
+	if [ -f "$vlog" ]; then
+		vlast=$(grep '== PASS' "$vlog" | tail -n 1 | cut -d' ' -f1)
+		if [ -n "$vlast" ]; then
+			vage=$(( ( $(date +%s) - $(date -d "$vlast" +%s) ) / 86400 ))
+			[ "$vage" -le 8 ] && ok "backup verify" "${vlast%%T*} (${vage}d)" || wrn "backup verify" "${vlast%%T*} (${vage}d)"
+		else
+			wrn "backup verify" "no PASS record"
+		fi
+	else
+		wrn "backup verify" "no log"
+	fi
+	# Timeshift
+	if mountpoint -q /mnt/timeshift 2>/dev/null; then
+		tu=$(df --output=pcent /mnt/timeshift | tail -n1 | tr -dc '0-9')
+		[ "$tu" -lt 90 ] && ok "timeshift disk used" "${tu}%" || wrn "timeshift disk used" "${tu}%"
+		latest=$(ls -1d /mnt/timeshift/timeshift/snapshots/*/ 2>/dev/null | sort | tail -n1)
+		if [ -n "$latest" ]; then
+			hd=$(date -d "@$(stat -c %Y "$latest")" +%Y-%m-%d 2>/dev/null)
+			age=$(( ( $(date +%s) - $(stat -c %Y "$latest") ) / 86400 ))
+			[ "$age" -le 15 ] && ok "timeshift snapshot" "${hd} (${age}d)" || wrn "timeshift snapshot" "${hd} (${age}d)"
+		else wrn "timeshift snapshot" "none"; fi
+	else wrn "timeshift mount" "not mounted"; fi
+
+	# 露出・認証の設定確認（読み取りのみ）
+	if grep -q '^DEFAULT_INPUT_POLICY="DROP"' /etc/default/ufw 2>/dev/null; then
+		ok "ufw default policy" "DROP"
+	else
+		wrn "ufw default policy" "not DROP"
+	fi
+	if grep -rqiE '^PasswordAuthentication\s+no' /etc/ssh/sshd_config.d/ 2>/dev/null || grep -qiE '^PasswordAuthentication\s+no' /etc/ssh/sshd_config 2>/dev/null; then
+		ok "ssh password auth" "disabled"
+	else
+		wrn "ssh password auth" "not confirmed"
+	fi
+	if ss -lntH '( sport = :8123 )' 2>/dev/null | grep -q '0.0.0.0:8123'; then
+		ok "homeassistant exposed" "lan (auth required)"
+	else
+		ok "homeassistant exposed" "not listening"
+	fi
+
+	# ディスク健全性（smartdの未読セクター検知）
+	# smartd repeats one message every ~30min, so count distinct device+count
+	# pairs rather than raw lines, and name the device the log actually reports.
+	sdc=$(journalctl -t smartd --since '24 hours ago' --no-pager -o cat 2>/dev/null \
+		| sed -nE 's|^Device: (/dev/[a-z0-9]+).*, ([0-9]+) Currently unreadable.*|\1(\2)|p' \
+		| sort -u | paste -sd, -)
+	if [ -n "$sdc" ]; then
+		wrn "disk pending sectors" "$sdc"
+	else
+		ok "disk pending sectors" "none"
+	fi
+	# 起動時更新の成否（oneshotの失敗はfailed unitsに出ないため個別確認）
+	bus=$(systemctl show system-all-update-boot.service -p ExecMainStatus --value 2>/dev/null || echo 0)
+	if [ "${bus:-0}" -ne 0 ] 2>/dev/null; then
+		wrn "boot update" "failed (status=$bus)"
+	else
+		ok "boot update" "ok"
+	fi
+
+	# セキュリティスキャン（週次）の直近結果
+	slog="$root/docs/security-scan.log"
+	if [ -f "$slog" ]; then
+		sline=$(grep -E 'PASS|FAIL' "$slog" | tail -n1)
+		if echo "$sline" | grep -q ' PASS '; then
+			ok "security scan" "PASS"
+		else
+			wrn "security scan" "check security-scan.log"
+		fi
+	else
+		wrn "security scan" "no log"
+	fi
+
+	# 依存advisoryの月次結果
+	alog="$root/docs/advisory-check.log"
+	if [ -f "$alog" ]; then
+		bad=$(awk '/^== advisory check/{blk=""} {blk=blk $0 "\n"} END{printf "%s", blk}' "$alog" \
+			| grep -E 'advisory=' | grep -vc 'advisory=none' || true)
+		if [ "${bad:-0}" -eq 0 ]; then ok "advisory check" "none"
+		else ng "advisory check" "${bad} non-none"; fi
+	else
+		wrn "advisory check" "no log"
+	fi
+
+	# watchdog の heartbeat（timer の最終発火が 10 分以内か）
+	wt=$(systemctl --user show -p LastTriggerUSec --value dsh-passkey-watchdog.timer 2>/dev/null)
+	case "$wt" in
+		""|n/a) wrn "watchdog heartbeat" "n/a" ;;
+		*)
+			wage=$(( ( $(date +%s) - $(date -d "$wt" +%s 2>/dev/null || echo 0) ) / 60 ))
+			[ "$wage" -le 10 ] && ok "watchdog heartbeat" "${wage}m" || ng "watchdog heartbeat" "${wage}m"
+			;;
+	esac
+	# リポジトリselftest（週次）の直近結果
+	tlog="$root/docs/selftest.log"
+	if [ -f "$tlog" ]; then
+		tline=$(grep -E 'RESULT: (PASS|FAIL)' "$tlog" | tail -n1)
+		tstamp=$(printf '%s' "$tline" | grep -oE '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[^ ]+' | head -1)
+		if [ -n "$tstamp" ]; then age_ref=$(date -d "$tstamp" +%s 2>/dev/null || echo 0); else age_ref=$(stat -c %Y "$tlog"); fi
+		tage=$(( ( $(date +%s) - ${age_ref:-0} ) / 86400 ))
+		if echo "$tline" | grep -q 'RESULT: PASS' && [ "$tage" -le 15 ]; then
+			ok "selftest" "PASS (${tage}d)"
+		elif [ "$tage" -gt 15 ]; then
+			ng "selftest" "stale ${tage}d"
+		else
+			wrn "selftest" "check selftest.log"
+		fi
+	else
+		wrn "selftest" "no log"
+	fi
+
+	# systemd journalのサイズ（大きすぎる場合は整理を促す）
+	jline=$(journalctl --disk-usage 2>/dev/null)
+	if echo "$jline" | grep -q 'take up'; then
+		jsize=$(echo "$jline" | sed -E 's/.*take up ([0-9.]+[GM]).*/\1/')
+		jnum=$(echo "$jsize" | tr -d 'GM')
+		if echo "$jsize" | grep -q 'G$' && awk -v n="$jnum" 'BEGIN{exit !(n>2)}'; then
+			wrn "journal size" "${jsize} (vacuum推奨)"
+		else
+			ok "journal size" "${jsize:-?}"
+		fi
+	else
+		ok "journal size" "unknown"
+	fi
+
+	# 再起動待ち
+	[ -f /var/run/reboot-required ] && wrn "reboot required" "pending" || ok "reboot required" "no"
+	# 失敗unit
+	fu=$(systemctl --failed --no-legend 2>/dev/null | wc -l)
+	[ "$fu" -eq 0 ] && ok "failed system units" "$fu" || wrn "failed system units" "$fu"
+	uf=$(systemctl --user list-units --state=failed --no-legend --plain 2>/dev/null \
+		| awk '{print $1}' | grep -E '^(dsh-|cloudflared)' | grep -vc 'dsh-passkey-stack' || true)
+	[ "${uf:-0}" -eq 0 ] && ok "failed user units" "${uf:-0}" || ng "failed user units" "${uf:-0}"
+} >"$report" 2>&1
+
+cat "$report"
+printf 'SUMMARY: warn=%d fail=%d\n' "$warn" "$fail" | tee -a "$report"
+# ローテーション（最大512KB）
+if [ -f "$log" ] && [ "$(stat -c %s "$log")" -gt 524288 ]; then tail -n 300 "$log" >"$log.tmp" && mv "$log.tmp" "$log"; fi
+cat "$report" >>"$log"
+# 通知（fail または WARN 多発時）。通知失敗は健康点検の結果を変えない。
+if [ "$fail" -gt 0 ] || [ "$warn" -ge 3 ]; then
+	"$HOME/.local/bin/dsh-notify.sh" "DSH health fail=$fail warn=$warn" high \
+		"$(grep -E 'FAIL|WARN' "$report" | head -6 | tr '\n' ';' | cut -c1-400)" || true
+fi
+rm -f "$report"
+# 状況ダッシュボード更新（失敗しても健康点検は継続）
+if [ "${DSH_DASHBOARD_IN_PROGRESS:-0}" != "1" ] && [ -x "$root/scripts/status-dashboard.sh" ]; then
+	DSH_HEALTH_IN_PROGRESS=1 "$root/scripts/status-dashboard.sh" >/dev/null 2>&1 || true
+fi
+
+[ "$fail" -eq 0 ] && exit 0 || exit 1

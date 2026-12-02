@@ -1,0 +1,10 @@
+--- a/homeassistant/configuration.yaml
++++ b/homeassistant/configuration.yaml
+@@ -9,3 +9,7 @@
+ automation: !include automations.yaml
+ script: !include scripts.yaml
+ scene: !include scenes.yaml
++
++http:
++  ip_ban_enabled: true
++  login_attempts_threshold: 5

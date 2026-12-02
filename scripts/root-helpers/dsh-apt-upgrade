@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Fixed apt upgrade behind sudo; an optional package name is validated here.
+set -euo pipefail
+case "${#}" in
+0) exec /usr/bin/apt -o DPkg::Lock::Timeout=600 upgrade -y ;;
+1)
+	[[ "${1}" =~ ^[a-z0-9][a-z0-9.+-]*$ ]] || { echo "dsh-apt-upgrade: invalid package name" >&2; exit 2; }
+	exec /usr/bin/apt -o DPkg::Lock::Timeout=600 upgrade -y "${1}"
+	;;
+*) echo "dsh-apt-upgrade: too many arguments" >&2; exit 2 ;;
+esac

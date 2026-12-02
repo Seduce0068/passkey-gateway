@@ -1,0 +1,7 @@
+GUI stop test: 2026-11-07T23:16:35+09:00
+pre: web=401 agent=401
+stopped at 2026-11-07T23:16:37+09:00
+note at 2026-11-07T23:18:02+09:00: automated background restart did not run at the scheduled time;
+services were still answering on :3080/:3081 throughout the observation period.
+Current DSH HTTP 401 responses mean the login gate is intact, not that a fresh
+process restored this conversation. Conversation-history recovery is NOT confirmed.

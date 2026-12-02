@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Fixed apt update behind sudo. sudo-rs cannot pin `apt -o …` in sudoers, so the
+# argument that matters (the whole command line) lives here instead.
+set -euo pipefail
+exec /usr/bin/apt -o DPkg::Lock::Timeout=600 update

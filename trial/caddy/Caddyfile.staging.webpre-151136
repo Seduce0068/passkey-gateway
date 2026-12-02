@@ -1,0 +1,104 @@
+{
+	admin off
+	auto_https off
+	persist_config off
+}
+import /etc/caddy/dsh-routes.caddy
+
+# Private test network only. Host ports are not published.
+:18888 {
+	bind 127.0.0.1
+	route {
+		# 試用のみ: Host検査を外す（本番ドラフトには入れない）。
+		# 理由: 入口Caddyが {host} を渡すが、Caddyは既定で upstream の Host を書き換えるため
+		#       host条件が一致しない。認証の拒否は oauth2-proxy が担当する。
+
+		handle /oauth2/* {
+			reverse_proxy 127.0.0.1:14180 {
+				header_up X-Real-IP {remote_host}
+				header_up X-Forwarded-Proto http
+				header_up X-Forwarded-Host localhost:18888
+				header_up X-Forwarded-Uri {uri}
+			}
+		}
+		handle {
+			route {
+				request_header -X-Auth-Request-User
+				request_header -X-Auth-Request-Email
+				forward_auth 127.0.0.1:14180 {
+					uri /oauth2/auth
+					header_up X-Real-IP {remote_host}
+					@unauthorized status 401
+					handle_response @unauthorized {
+						# '*' is essential: a relative '/...' would otherwise be
+						# parsed as a path matcher, letting the rejection fall through.
+						# 試用: 認証後は公開 URL の /trial/ に戻す。
+						# Host ヘッダを反射すると open redirect になるため、公開ホストを固定する。
+						# トークンは rd に含めない（OIDC state に DSH の launch token を載せない）。
+						# 認証後に dsh の token URL を開き直して Cookie を発行する二段階方式。
+						redir * /oauth2/sign_in?rd=https://<host>.<tailnet>.ts.net:8443/trial/ 302
+					}
+				}
+				# 試用: /trial を剥がして DSH のルート(/)へ渡す。
+				# DSH は / でトークン交換し <base href="./"> を使うため、prefix を残してはいけない。
+				handle_path /trial* {
+					reverse_proxy {$DSH_WEB_UPSTREAM} {
+						# DSH は Host から Cookie の対象を決める。
+						# ポートを保持して authority を host:8443 に固定し、
+						# 443 / agentrouter の Cookie（authority: host）と分離する。
+						header_up Host {hostport}
+						header_up X-Forwarded-Proto https
+					}
+				}
+				handle /agent/* {
+					handle_path /agent/* {
+						reverse_proxy {$DSH_AGENT_UPSTREAM}
+					}
+				}
+				handle {
+					reverse_proxy {$DSH_WEB_UPSTREAM} {
+						# 試用 Caddy に直接到達した場合も host:8443 を authority にする。
+						header_up Host {hostport}
+						header_up X-Forwarded-Proto https
+					}
+				}
+			}
+		}
+	}
+}
+
+# agentrouter をパスキーゲートの背後に置く専用サイト。
+# entry Caddy :14445 から Host: host:8445 で到達する。
+# dsh の Cookie authority は host:8445 になり、web と衝突しない。
+:18889 {
+	bind 127.0.0.1
+	route {
+		handle /oauth2/* {
+			reverse_proxy 127.0.0.1:14181 {
+				header_up X-Real-IP {remote_host}
+				header_up X-Forwarded-Proto http
+				header_up X-Forwarded-Host localhost:18889
+				header_up X-Forwarded-Uri {uri}
+			}
+		}
+		handle {
+			route {
+				request_header -X-Auth-Request-User
+				request_header -X-Auth-Request-Email
+				forward_auth 127.0.0.1:14181 {
+					uri /oauth2/auth
+					header_up X-Real-IP {remote_host}
+					@unauthorized status 401
+					handle_response @unauthorized {
+						# 認証後は 8445 のルートへ戻す。トークンは rd に含めない。
+						redir * /oauth2/sign_in?rd=https://<host>.<tailnet>.ts.net:8445/ 302
+					}
+				}
+				reverse_proxy {$DSH_AGENT_UPSTREAM} {
+					header_up Host {hostport}
+					header_up X-Forwarded-Proto https
+				}
+			}
+		}
+	}
+}

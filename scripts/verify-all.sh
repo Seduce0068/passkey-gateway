@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# 全ゲートの一括検証（読み取り専用・失敗時のみ非0）
+set -uo pipefail
+root=/home/<user>/document/deepseek-harness/default-workspace/passkey-gateway
+jarvis=/home/<user>/ドキュメント/作業用/jarvis/jarvis
+fail=0
+line() { printf '  %-22s %s\n' "$1" "$2"; }
+echo "== verify-all =="
+
+# 1) 健康
+out=$("$root/scripts/health-report.sh" 2>/dev/null | grep SUMMARY)
+warn=$(echo "$out" | sed -E 's/.*warn=([0-9]+).*/\1/'); f=$(echo "$out" | sed -E 's/.*fail=([0-9]+).*/\1/')
+line "health" "$out"
+[ "${f:-1}" -eq 0 ] || fail=1
+
+# 2) selftest
+if "$root/scripts/selftest.sh" >/dev/null 2>&1; then line "selftest" "PASS"; else line "selftest" "FAIL"; fail=1; fi
+# 3) backup verify
+if "$root/scripts/verify-backup.sh" >/dev/null 2>&1; then line "backup verify" "PASS"; else line "backup verify" "FAIL"; fail=1; fi
+# 4) security scan
+if "$root/scripts/security-scan-home.sh" >/dev/null 2>&1; then line "security scan" "PASS"; else line "security scan" "FAIL"; fail=1; fi
+# 5) advisory
+if "$root/scripts/advisory-check.sh" >/dev/null 2>&1; then line "advisory check" "PASS"; else line "advisory check" "ATTENTION"; fi
+# 6) deploy drift（情報）
+if [ -x "$jarvis/infra/scripts/check-deploy-drift.sh" ]; then
+  bash "$jarvis/infra/scripts/check-deploy-drift.sh" >/tmp/drift.$$ 2>&1; rc=$?
+  line "jarvis deploy drift" "$(tail -n1 /tmp/drift.$$)"
+  rm -f /tmp/drift.$$
+else
+  line "jarvis deploy drift" "n/a"
+fi
+# 6b) CI（情報）
+if [ -x "$root/scripts/ci-status.sh" ]; then
+  while IFS= read -r l; do [ -n "$l" ] && line "ci" "$(echo "$l" | sed 's/^  *//')"; done < <("$root/scripts/ci-status.sh")
+fi
+
+# 7) repositories
+for r in /home/<user>/document/deepseek-harness/default-workspace/dsh-config-export "$jarvis" /home/<user>/.config/opencode; do
+  line "repo $(basename "$r")" "uncommitted=$(git -C "$r" status --porcelain | wc -l) unpushed=$(git -C "$r" rev-list --count '@{u}..HEAD' 2>/dev/null)"
+done
+# 8) timers
+line "timers" "$(systemctl --user list-timers --all --no-pager 2>/dev/null | grep -c 'dsh-') active dsh-*"
+echo "== RESULT: $([ "$fail" -eq 0 ] && echo PASS || echo FAIL) (fail=$fail) =="
+exit "$fail"
