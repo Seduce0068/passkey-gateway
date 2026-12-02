@@ -17,6 +17,18 @@ services:
     tmpfs: ["/tmp:rw,noexec,nosuid,size=32m,mode=1777"]
     network_mode: host
     command: ["caddy", "run", "--config", "/etc/caddy/Caddyfile", "--adapter", "caddyfile"]
+    # /__health は Caddyfile.login 内の loopback 専用リスナ（:14490）
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:14490/__health"]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     env_file:
       - ../site.env
     volumes:

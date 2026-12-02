@@ -64,3 +64,11 @@
 - **決定**: 健康点検（日次）＋STATUS、バックアップ検証（週次）、セキュリティ/selftest（週次）、
   advisory（月次）、GitHub CI（2リポジトリ）。
 - **状態**: 稼働中。詳細: `MAINTENANCE.md` / `operations-schedule.md`。
+
+## D13. Caddy 設定は無停止 reload で反映する
+- **決定**: 入口・ゲート Caddy に admin unix socket（コンテナ内 tmpfs）を持たせ、
+  設定変更は `scripts/gate-reload.sh` の `caddy reload` で反映する。`docker compose up -d` は
+  イメージや環境変数の更新時のみ。上流には `lb_try_duration`（15s/20s）で再試行を入れる。
+- **理由**: 再作成のたびに待受が数秒消え、cloudflared が接続拒否を 502 として返していた
+  （2026-12-02 22:39、実測 8.7 秒）。
+- **状態**: 適用済み。TCP の admin は公開しない。詳細: `incident-502-caddy-recreate-2026-12-02.md`。

@@ -18,6 +18,8 @@ Tailscale は撤去済み（`ts.net` 参照は稼働設定から 0 件）。
 
 - ホスト名の正: `site.env`（全スタックが参照）。初回は `cp site.env.example site.env`、
   `ln -s ../site.env trial/.env` と `ln -s ../site.env register/.env` を作る
+- 設定変更は `scripts/gate-reload.sh`（無停止 reload）。`docker compose up -d` は
+  イメージ・環境変数の更新時のみ使い、その間は約 8 秒の停止を許容する
 - 退役: `:18888`（/trial）・`:18890`（443 web）・`:18891`（opencode）・DSH 3080
 - 詳細は `docs/` と Policy_discussion_casualconversation の `reports/2026-12-02-dsh-tailscale-exit-design.md`
 
