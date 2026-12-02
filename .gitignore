@@ -15,3 +15,6 @@ attic/
 
 # Tailscale の状態ディレクトリ（退役済み・root 所有）
 node-a/
+
+# 起動 URL（トークンを含む）
+inbox/
