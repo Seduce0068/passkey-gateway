@@ -2,22 +2,32 @@
 # 残ったroot作業を一括実行（既定は乾燥実行、--applyで実行）
 # 前提: <user>が対話的にsudo（パスワード入力）できること
 set -uo pipefail
-apply=0; [ "${1:-}" = "--apply" ] && apply=1
+apply=0
+[ "${1:-}" = "--apply" ] && apply=1
 root=/home/<user>/document/deepseek-harness/default-workspace/passkey-gateway
 jr=/home/<user>/ドキュメント/作業用/jarvis/jarvis
-run() { if [ "$apply" -eq 1 ]; then echo "+ $*"; "$@"; else echo "  DRY: $*"; fi; }
+run() { if [ "$apply" -eq 1 ]; then
+	echo "+ $*"
+	"$@"
+else echo "  DRY: $*"; fi; }
 if [ "$(id -u)" -eq 0 ]; then
-  sudo_run() { if [ "$apply" -eq 1 ]; then echo "+ $*"; "$@"; else echo "  DRY: $*"; fi; }
+	sudo_run() { if [ "$apply" -eq 1 ]; then
+		echo "+ $*"
+		"$@"
+	else echo "  DRY: $*"; fi; }
 else
-  sudo_run() { if [ "$apply" -eq 1 ]; then echo "+ sudo $*"; sudo "$@"; else echo "  DRY: sudo $*"; fi; }
+	sudo_run() { if [ "$apply" -eq 1 ]; then
+		echo "+ sudo $*"
+		sudo "$@"
+	else echo "  DRY: sudo $*"; fi; }
 fi
 echo "== pending root actions ($([ "$apply" -eq 1 ] && echo APPLY || echo DRY-RUN)) =="
 
 echo "-- 1. Warp署名鍵の更新"
 if [ "$apply" -eq 1 ]; then
-  curl -fsSL https://releases.warp.dev/linux/keys/warp.asc | gpg --dearmor | sudo_run tee /etc/apt/trusted.gpg.d/warpdotdev.gpg >/dev/null
+	curl -fsSL https://releases.warp.dev/linux/keys/warp.asc | gpg --dearmor | sudo_run tee /etc/apt/trusted.gpg.d/warpdotdev.gpg >/dev/null
 else
-  echo "  DRY: curl ... | sudo tee /etc/apt/trusted.gpg.d/warpdotdev.gpg"
+	echo "  DRY: curl ... | sudo tee /etc/apt/trusted.gpg.d/warpdotdev.gpg"
 fi
 
 echo "-- 2. apt update / autoremove"
@@ -27,37 +37,40 @@ sudo_run apt-get -y autoremove --purge
 echo "-- 3. journal整理"
 sudo_run journalctl --vacuum-size=1G
 
+echo "-- 3b. 起動時更新の失敗状態をクリア（原因の apt repo 障害は解消済み。再発時は再び failed になる）"
+sudo_run systemctl reset-failed system-all-update-boot.service
+
 echo "-- 4. SMART確認（HDD/NVMe）"
 if [ "$apply" -eq 1 ]; then
-  sda="$root/docs/smart-sda-$(date +%Y%m%d-%H%M%S).txt"
-  nvme="$root/docs/smart-nvme-$(date +%Y%m%d-%H%M%S).txt"
-  sudo_run /usr/sbin/smartctl -a /dev/sda > "$sda"
-  sudo_run /usr/sbin/smartctl -a /dev/nvme0 > "$nvme"
-  [ "$(id -u)" -eq 0 ] && chown <user>:<user> "$sda" "$nvme" 2>/dev/null || true
-  echo "  saved to $sda / $nvme"
+	sda="$root/docs/smart-sda-$(date +%Y%m%d-%H%M%S).txt"
+	nvme="$root/docs/smart-nvme-$(date +%Y%m%d-%H%M%S).txt"
+	sudo_run /usr/sbin/smartctl -a /dev/sda >"$sda"
+	sudo_run /usr/sbin/smartctl -a /dev/nvme0 >"$nvme"
+	[ "$(id -u)" -eq 0 ] && chown <user>:<user> "$sda" "$nvme" 2>/dev/null || true
+	echo "  saved to $sda / $nvme"
 else
-  echo "  DRY: sudo smartctl -a /dev/sda && sudo smartctl -a /dev/nvme0"
+	echo "  DRY: sudo smartctl -a /dev/sda && sudo smartctl -a /dev/nvme0"
 fi
 
 echo "-- 5. jarvisデプロイ（web.fetch承認必須化込み）"
-run bash "$jr/infra/scripts/deploy-mcp-gw-safe.sh" --allow-web-fetch $( [ "$apply" -eq 1 ] && echo --apply || true )
+run bash "$jr/infra/scripts/deploy-mcp-gw-safe.sh" --allow-web-fetch $([ "$apply" -eq 1 ] && echo --apply || true)
 
 echo "-- 6. Home Assistant 認証強化"
 if [ "$apply" -eq 1 ]; then
-  sudo_run cp -a /home/<user>/homeassistant/configuration.yaml /home/<user>/homeassistant/configuration.yaml.bak-$(date +%Y%m%d-%H%M%S)
-  sudo_run patch -p1 -d /home/<user> < "$root/docs/agents-skills-review-proposals/ha-ipban.patch"
-  name=$(sudo_run docker ps --format '{{.Names}}' | grep -i -m1 -E 'home|hass' || true)
-  [ -n "$name" ] && sudo_run docker restart "$name" || echo "  WARN: HAコンテナ未検出"
+	sudo_run cp -a /home/<user>/homeassistant/configuration.yaml /home/<user>/homeassistant/configuration.yaml.bak-$(date +%Y%m%d-%H%M%S)
+	sudo_run patch -p1 -d /home/<user> <"$root/docs/agents-skills-review-proposals/ha-ipban.patch"
+	name=$(sudo_run docker ps --format '{{.Names}}' | grep -i -m1 -E 'home|hass' || true)
+	[ -n "$name" ] && sudo_run docker restart "$name" || echo "  WARN: HAコンテナ未検出"
 else
-  echo "  DRY: backup configuration.yaml -> patch ha-ipban.patch -> docker restart <HA>"
+	echo "  DRY: backup configuration.yaml -> patch ha-ipban.patch -> docker restart <HA>"
 fi
 
 echo "-- 7. 確認"
 if [ "$apply" -eq 1 ]; then
-  "$root/scripts/health-report.sh" | grep -E 'WARN|SUMMARY'
-  bash "$jr/infra/scripts/check-deploy-drift.sh" || true
-  sudo apt-get -qq update && echo "  apt update: OK"
+	"$root/scripts/health-report.sh" | grep -E 'WARN|SUMMARY'
+	bash "$jr/infra/scripts/check-deploy-drift.sh" || true
+	sudo apt-get -qq update && echo "  apt update: OK"
 else
-  echo "  DRY: health-report / check-deploy-drift / apt update"
+	echo "  DRY: health-report / check-deploy-drift / apt update"
 fi
 echo "== DONE =="
