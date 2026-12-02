@@ -62,8 +62,25 @@ cloudflared の ingress（`http://127.0.0.1:14445`）が接続拒否になる。
 - `lb_try_duration` は接続失敗時の再試行であり、上流が応答を返し始めた後の再送はしない。
   長時間の停止では従来どおり 502（入口・ゲートの `handle_errors` が案内ページを返す）。
 
+## 再発防止（検出）
+
+2026-12-02 23:08:38–23:10:06 JST に、別セッションの停止・再作成で `:14446` が 88 秒停止し、
+watchdog（2 分間隔）の走査隙間に入って検出できなかった。検出を 2 系統追加した。
+
+| 仕組み | 単位 | 内容 |
+| --- | --- | --- |
+| `scripts/gate-guard.sh` + `dsh-gate-guard.timer` | 15 秒 | 14443/14445/14446 の LISTEN と 14490/14491 の `/__health` を確認。連続 3 回（約 45 秒）で 1 回通知 |
+| `scripts/gate-events-watch.sh` + `dsh-gate-events.service` | 常駐 | `docker events` を購読し、ゲート 3 プロジェクトの create/start/die/destroy を `docs/gate-events.log` に記録。die/kill/destroy/stop で通知 |
+
+- どちらも**復旧はしない**（watchdog の役割を侵さない）。停止が意図した操作かの判断材料を残す。
+- ログ: `docs/gate-guard.log`（状態遷移と ALERT）/ `docs/gate-events.log`（ライフサイクル）。
+- 通知は `~/.local/bin/dsh-notify.sh`（同一タイトル 30 分のクールダウン）。
+- `gate-guard` は試験用に `GATE_GUARD_PORTS` / `GATE_GUARD_HEALTH` / `GATE_GUARD_STATE_DIR` /
+  `GATE_GUARD_LOG` / `GATE_GUARD_NOTIFY` を環境変数で差し替えられる（実機を止めずに検証済み）。
+
 ## 関連
 
 - [502 インシデント（agentrouter 停止）](incident-502-agentrouter-2026-11-22.md)
 - `../login-entry/Caddyfile.login` / `../trial/caddy/Caddyfile.gate`
 - `../scripts/gate-reload.sh` / `../scripts/start-gate-stack.sh` / `../scripts/watchdog.sh`
+- `../scripts/gate-guard.sh` / `../scripts/gate-events-watch.sh` / `../systemd/dsh-gate-*.{service,timer}`
