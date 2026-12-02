@@ -9,7 +9,7 @@ Tailscale は撤去済み（`ts.net` 参照は稼働設定から 0 件）。
 | 層 | 実体 | 待受 |
 | --- | --- | --- |
 | 入口 Caddy | `login-entry/Caddyfile.login` | `127.0.0.1:14443`（id）/ `14445`（app） |
-| ゲート Caddy | `trial/caddy/Caddyfile.staging` | `127.0.0.1:18889` のみ |
+| ゲート Caddy | `trial/caddy/Caddyfile.gate` | `127.0.0.1:18889` のみ |
 | 認証 | oauth2-proxy（agent） | `127.0.0.1:14181` |
 | IdP | Pocket ID v2.19.3 | `127.0.0.1:14111` |
 | DSH | `dsh-web-agentrouter` | `127.0.0.1:3081` |
