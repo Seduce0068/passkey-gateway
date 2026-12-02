@@ -19,3 +19,6 @@ node-a/
 
 # 起動 URL（トークンを含む）
 inbox/
+
+# 許可ユーザー一覧（メールアドレスを含む）
+trial/oauth2-proxy/allowed-users-code.txt
