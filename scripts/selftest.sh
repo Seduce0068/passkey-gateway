@@ -120,6 +120,15 @@ if [ -f "$root/scripts/test_staging_env.py" ]; then
   fi
 fi
 
+echo "== ゲート回帰検証 =="
+if [ -x "$root/scripts/verify-gate.sh" ]; then
+  if timeout 180 "$root/scripts/verify-gate.sh" >/tmp/selftest-gate.log 2>&1; then
+    echo "  OK   verify-gate.sh"
+  else
+    echo "  NG   verify-gate.sh（/tmp/selftest-gate.log）"; fail=1
+  fi
+fi
+
 echo "== RESULT: $result =="
 # health-report が鮮度判定できるよう、時刻付きで記録する
 printf '%s RESULT: %s\n' "$(date -Is)" "$result" >>"${SELFTEST_LOG:-$(dirname "$0")/../docs/selftest.log}"

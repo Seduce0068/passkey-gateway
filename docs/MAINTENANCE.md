@@ -35,6 +35,9 @@
 
 ## インシデント時
 - ゲート障害: `docs/security-posture.md`、watchdogログ
+- 502 が続く場合: `scripts/gate-reload.sh --check`（検証）→ `--all`（無停止反映）。
+  admin socket が無い（終了コード 3）ときだけ `docker compose up -d` で再作成する。
+  `journalctl --user -u cloudflared | grep originService` で接続拒否の有無を確認する。
 - 漏洩疑い: `docs/security-exposure-audit-2026-11-09.md`
 - 復元: `docs/backup-restore.md`
 - root作業: `docs/pending-root-actions.md`
