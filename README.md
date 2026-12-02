@@ -16,7 +16,8 @@ Tailscale は撤去済み（`ts.net` 参照は稼働設定から 0 件）。
 | opencode ゲート | `login-entry/Caddyfile.login` | `127.0.0.1:14446` → `:14183` → `:49374` |
 | 公開 | cloudflared（4 接続） | 外向きのみ（app / id / code の 3 ホスト） |
 
-- ホスト名の正: `site.env`（監視スクリプトが参照。compose / Caddyfile は直書きが残る）
+- ホスト名の正: `site.env`（全スタックが参照）。初回は `cp site.env.example site.env`、
+  `ln -s ../site.env trial/.env` と `ln -s ../site.env register/.env` を作る
 - 退役: `:18888`（/trial）・`:18890`（443 web）・`:18891`（opencode）・DSH 3080
 - 詳細は `docs/` と Policy_discussion_casualconversation の `reports/2026-12-02-dsh-tailscale-exit-design.md`
 
@@ -60,7 +61,9 @@ PYTHONDONTWRITEBYTECODE=1 python3 passkey-gateway/scripts/verify_staging.py \
 
 **試験DBへ実アカウントや本番パスキーを登録しないでください。** 最終HTTPSホスト名を決めて、専用の登録環境を承認・準備してから本人が登録します。
 
-## 本番化に必要な選択
+## 切り替え前の検討記録（2026-12-02 以前・履歴）
+
+以下は当時の検討項目。現行は app / id / code の 3 ホスト構成で、8443 共有案は**採用していない**。
 
 1. LANで使うDNSの所在・対象端末と、Android／EdgeのDNS経路。
 2. 専用ログインホスト名を用意するか、同一ホスト8443のCookie共有を受け入れて対策するか。

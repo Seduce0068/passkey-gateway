@@ -1,11 +1,11 @@
-# 意思決定記録（2026-11-09 時点）
+# 意思決定記録（2026-12-02 改訂）
 
 各決定の背景・理由・状態を1ページに集約。詳細はリンク先のドキュメント。
 
 ## D1. パスキーゲート（Pocket ID + OAuth2 Proxy + Caddy）
-- **決定**: DSH Web/Agentをパスキー認証の背後に置き、tailnet限定で公開。
+- **決定**: DSH Web/Agent をパスキー認証の背後に置き、**Cloudflare Tunnel + app/id/code の 3 ホスト**で公開。
 - **理由**: パスワードレス・フィッシング耐性・端末バイオメトリクス。
-- **状態**: 運用中（30日セッション）。詳細: `security-posture.md` / `current-state` §1〜§60。
+- **状態**: 運用中（7 日セッション = `--cookie-expire=168h`）。2026-12-02 改訂。詳細: `security-posture.md`。
 
 ## D2. sudo縮小 A案（自動更新を維持）
 - **決定**: NOPASSWDは`dsh-root-helper`とapt/snapのみ。他はパスワードsudo。
@@ -18,20 +18,20 @@
 - **状態**: 完了（再起動後もGID129プロセス0）。詳細: `docker-group-separation.md`。
 
 ## D4. バックアップ戦略
-- **決定**: `/mnt/timeshift`(ext4)にTimeshift週次2世代＋オフサイト日次（KEEP=10、秘密含む）。
+- **決定**: `/mnt/timeshift`(ext4)にTimeshift週次2世代＋オフサイト日次（**KEEP=14**、`*.env*` は**除外**）。
 - **理由**: システム復元と設定/DB/リポジトリのオフサイト保全の二層。
 - **状態**: 稼働中。深部検証（週次）＋復元ドリル実施済み。詳細: `backup-restore.md`。
-- **注意**: 秘密（dsh.env等）を含むためディスク物理保護が前提。
+- **注意**: `ENCRYPTION_KEY` 等の秘密は**含まない**ため別媒体で保管する。アーカイブ自体は 0600。
 
 ## D5. ドメイン購入はしない
-- **決定**: 独自ドメインを購入せず、Tailscale証明書＋tailnet名で運用。
-- **理由**: コスト・管理簡素化。将来のリモート公開はFunnel/ngrok等で代替。
-- **状態**: 継続。詳細: `tailscale-exit-study.md` / `remote-access-and-muse-plan.md`。
+- **決定**: 無料の `pp.ua` ドメイン（`serpent.pp.ua`）＋ Cloudflare Tunnel で運用する。
+- **理由**: 費用ゼロで TLS 終端・WAF・レート制限が得られる。Tailscale は撤去。
+- **状態**: 2026-12-02 完了。詳細: 設計レポート `2026-12-02-dsh-tailscale-exit-design.md`。
 
 ## D6. Tailscale依存を暫定許容
-- **決定**: 脱却は設計のみ（実装は保留）。現状はTailscaleを信頼境界に利用。
-- **理由**: 安定性・運用コスト。移行は将来の課題。
-- **状態**: 保留。詳細: `tailscale-exit-study.md`。
+- **決定**: Tailscale 依存を**解消済み**（tailscaled inactive/disabled、`ts.net` 参照 0 件）。
+- **理由**: サブスク不要の Tunnel へ移行し、公開面を Cloudflare に集約。
+- **状態**: 完了（2026-12-02）。戻し手順は設計レポート §8。
 
 ## D7. jarvisはランタイム非依存の基盤へ
 - **決定**: policy/memory/event基盤とし、エージェント（DSH/opencode等）はACP、ツールはMCPで接続。
