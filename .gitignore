@@ -1,6 +1,7 @@
 # 実値・生成物は共有しない
 *.env
 !*.env.example
+!site.env.example
 data/
 .tmp/
 *.log

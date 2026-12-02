@@ -77,23 +77,34 @@ report="$(mktemp)"
 		ok "session list snapshots" "none"
 	fi
 	# バックアップ
-	last=$(grep -h 'OK:' "$root/docs/backup-offsite.log" 2>/dev/null | tail -n1 | cut -d' ' -f1)
-	if [ -n "$last" ]; then
-		ageh=$(( ( $(date +%s) - $(date -d "$last" +%s) ) / 3600 ))
-		if [ "$ageh" -le 30 ]; then ok "last offsite backup" "${ageh}h ago"
+	blog="$root/docs/backup-offsite.log"
+	if [ -f "$blog" ]; then
+		# 最新の記録行で判定する（OK の探し直しはしない）
+		blast=$(grep -E '^[0-9]{4}-[0-9]{2}-[0-9]{2}T' "$blog" | tail -n1)
+		bwhen=$(printf '%s' "$blast" | cut -d' ' -f1)
+		ageh=$(( ( $(date +%s) - $(date -d "${bwhen:-@0}" +%s 2>/dev/null || echo 0) ) / 3600 ))
+		if printf '%s' "$blast" | grep -q 'FAIL'; then
+			ng "last offsite backup" "FAIL ($(printf '%s' "$blast" | grep -oE 'step=[a-z-]+' | head -1))"
+		elif [ -z "$bwhen" ]; then
+			wrn "last offsite backup" "no record"
+		elif [ "$ageh" -le 26 ]; then ok "last offsite backup" "${ageh}h ago"
 		elif [ "$ageh" -le 54 ]; then wrn "last offsite backup" "${ageh}h ago"
 		else ng "last offsite backup" "${ageh}h ago"; fi
-	else wrn "last offsite backup" "none"; fi
+	else
+		wrn "last offsite backup" "no log"
+	fi
 	# オフサイトバックアップの深部検証（週次verify-backup）
 	vlog="$root/docs/backup-verify.log"
 	if [ -f "$vlog" ]; then
-		vlast=$(grep '== PASS' "$vlog" | tail -n 1 | cut -d' ' -f1)
-		if [ -n "$vlast" ]; then
-			vage=$(( ( $(date +%s) - $(date -d "$vlast" +%s) ) / 86400 ))
-			[ "$vage" -le 8 ] && ok "backup verify" "${vlast%%T*} (${vage}d)" || wrn "backup verify" "${vlast%%T*} (${vage}d)"
-		else
-			wrn "backup verify" "no PASS record"
-		fi
+		vline=$(grep -E '^[0-9]{4}-[0-9]{2}-[0-9]{2}T.*(PASS|FAIL)' "$vlog" | tail -n1)
+		vwhen=$(printf '%s' "$vline" | cut -d' ' -f1)
+		vage=$(( ( $(date +%s) - $(date -d "${vwhen:-@0}" +%s 2>/dev/null || echo 0) ) / 86400 ))
+		if printf '%s' "$vline" | grep -q 'FAIL'; then
+			ng "backup verify" "FAIL ($(printf '%s' "$vwhen" | cut -c1-10))"
+		elif [ -z "$vwhen" ]; then
+			wrn "backup verify" "no record"
+		elif [ "$vage" -le 8 ]; then ok "backup verify" "$(printf '%s' "$vwhen" | cut -c1-10) (${vage}d)"
+		else wrn "backup verify" "${vage}d"; fi
 	else
 		wrn "backup verify" "no log"
 	fi

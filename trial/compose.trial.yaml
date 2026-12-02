@@ -50,7 +50,7 @@ services:
       - --cookie-refresh=0
       - --scope=openid email profile offline_access
       - --redirect-url=https://${PUBLIC_HOST:?}/oauth2/callback
-      - --whitelist-domain=app.serpent.pp.ua
+      - --whitelist-domain=${PUBLIC_HOST:?}
       - --request-logging=false
       - --auth-logging=false
     volumes:
