@@ -13,6 +13,9 @@ services:
     read_only: true
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
+    pids_limit: 256
+    mem_limit: 256m
+    tmpfs: ["/tmp:rw,noexec,nosuid,size=32m,mode=1777"]
     network_mode: host
     entrypoint: ["/app/pocket-id"]
     env_file: ["./pocket-id.env"]

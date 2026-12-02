@@ -1,6 +1,6 @@
 # 状況ダッシュボード
 
-更新: 2026-12-02T22:32:26+09:00
+更新: 2026-12-02T22:35:53+09:00
 
 ## 健康
       disk pending sectors                       WARN (/dev/sdb(8))
@@ -31,8 +31,8 @@
 - opencode: uncommitted=4 unpushed=121
 
 ## タイマー次回
-- 22:32:31 JST 1s dsh-token-export.service
-- 22:33:30 JST 1min dsh-passkey-watchdog.service
+- 22:35:56 JST 411ms dsh-token-export.service
+- 22:37:31 JST 1min dsh-passkey-watchdog.service
 - 03:04:11 JST 4h dsh-update.service
 - 04:08:07 JST 5h dsh-backup-offsite.service
 - 08:06:43 JST 9h dsh-health-report.service

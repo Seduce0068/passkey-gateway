@@ -88,6 +88,9 @@
 					}
 				}
 				rewrite /
+				# 直接 /gate-done を開いた場合もトークンを注入し、
+				# DSH の "Connect to this Host" 画面に入らないようにする。
+				rewrite ?token={file./etc/caddy/dsh-token.txt}
 				reverse_proxy {$DSH_AGENT_UPSTREAM:127.0.0.1:3081} {
 					header_up Host {hostport}
 					header_up X-Forwarded-Proto https
