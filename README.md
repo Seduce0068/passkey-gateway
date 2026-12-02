@@ -53,7 +53,7 @@ DSH標準の起動トークン＋署名Cookie認証を残し、その手前に�
 ```bash
 # 作業ディレクトリはワークスペースのルート
 PYTHONDONTWRITEBYTECODE=1 python3 passkey-gateway/scripts/test_staging_env.py
-PYTHONDONTWRITEBYTECODE=1 python3 passkey-gateway/scripts/verify_staging.py \
+（`verify_staging.py` は 2026-12-02 に退役。現行は `scripts/verify-all.sh` と `scripts/health-report.sh` を使う）
   --output /home/<user>/document/deepseek-harness/default-workspace/passkey-gateway/docs/verification-log.txt
 ```
 
