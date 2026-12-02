@@ -167,7 +167,14 @@ report="$(mktemp)"
 	# 起動時更新の成否（oneshotの失敗はfailed unitsに出ないため個別確認）
 	bus=$(systemctl show system-all-update-boot.service -p ExecMainStatus --value 2>/dev/null || echo 0)
 	if [ "${bus:-0}" -ne 0 ] 2>/dev/null; then
-		wrn "boot update" "failed (status=$bus)"
+		bstart=$(systemctl show system-all-update-boot.service -p ExecMainStartTimestamp --value 2>/dev/null)
+		bstamp=$(date -d "${bstart:-@0}" +%s 2>/dev/null || echo 0)
+		boots=$(date -d "$(uptime -s 2>/dev/null || echo '1970-01-01')" +%s 2>/dev/null || echo 0)
+		if [ "$bstamp" -gt 0 ] && [ "$bstamp" -lt "$boots" ]; then
+			ok "boot update" "stale from previous boot"
+		else
+			wrn "boot update" "failed (status=$bus)"
+		fi
 	else
 		ok "boot update" "ok"
 	fi
