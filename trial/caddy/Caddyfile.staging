@@ -55,6 +55,10 @@
 				header_up Host {hostport}
 				header_up X-Forwarded-Proto https
 				header_up Sec-Fetch-Site same-origin
+				@dsh_auth_required status 401
+				handle_response @dsh_auth_required {
+					respond "{$DSH_AUTH_GUIDE:DSH が起動準備中です。数秒おいて / を開き直してください。 / Starting up, retry / in a few seconds.}" 401
+				}
 			}
 		}
 
