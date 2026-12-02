@@ -15,13 +15,23 @@
 	bind 127.0.0.1
 	log {
 		output stdout
-		format console
-		# アクセスログに ?token= が残るため INFO を出さない（エラーのみ）
+		# 4xx/5xx は uri ごと残るため、クエリの token だけを落とす
 		level WARN
+		format filter {
+			wrap console
+			fields {
+				request>uri query {
+					delete token
+				}
+			}
+		}
 	}
 	route {
 		@wrong_host not host {$PUBLIC_HOST:app.serpent.pp.ua}
-		respond @wrong_host "不正なホスト名です。https://app.serpent.pp.ua/ からアクセスしてください。 / Invalid host. Please use https://app.serpent.pp.ua/" 400
+		handle @wrong_host {
+			header Content-Type "text/html; charset=utf-8"
+			respond "<html lang=ja><head><meta charset=utf-8><title>400</title></head><body><h1>不正なホスト名です</h1><p>Invalid host. Please use https://app.serpent.pp.ua/</p></body></html>" 400
+		}
 
 		# PWA cold launch fetches these shell assets before any session exists.
 		# Static/public only: no API or conversation data bypasses forward_auth.

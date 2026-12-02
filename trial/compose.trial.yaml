@@ -8,7 +8,7 @@ name: dsh-passkey-trial
 # その結果、失効直後の /api 呼び出しがログインへ302され、ブラウザのCORSで
 # "Failed to fetch"（DSH表示: gateway/internal … session/create failed）になっていた。
 # 詳細: docs/dsh-session-create-failed-2026-11-11.md
-# Cookie は --cookie-expire=168h（30日）のまま有効。
+# Cookie は --cookie-expire=168h（7日）のまま有効。
 
 x-restricted: &restricted
   user: "1000:1000"

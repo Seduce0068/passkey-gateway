@@ -13,7 +13,10 @@
 	bind 127.0.0.1
 	route {
 	@wrong_host not host {$ID_HOST:id.serpent.pp.ua}
-	respond @wrong_host "不正なホスト名です。https://app.serpent.pp.ua/ からアクセスしてください。 / Invalid host. Please use https://app.serpent.pp.ua/" 400
+	handle @wrong_host {
+		header Content-Type "text/html; charset=utf-8"
+		respond "<html lang=ja><head><meta charset=utf-8><title>400</title></head><body><h1>不正なホスト名です</h1><p>Invalid host. Please use https://app.serpent.pp.ua/</p></body></html>" 400
+	}
 
 	@stale_asset path /_assets/* /_app/immutable/*.*.map
 	respond @stale_asset "stale asset" 404
@@ -46,7 +49,10 @@
 	bind 127.0.0.1
 	route {
 	@wrong_host_agent not host {$PUBLIC_HOST:app.serpent.pp.ua}
-	respond @wrong_host_agent "不正なホスト名です。https://app.serpent.pp.ua/ からアクセスしてください。 / Invalid host. Please use https://app.serpent.pp.ua/" 400
+	handle @wrong_host_agent {
+		header Content-Type "text/html; charset=utf-8"
+		respond "<html lang=ja><head><meta charset=utf-8><title>400</title></head><body><h1>不正なホスト名です</h1><p>Invalid host. Please use https://app.serpent.pp.ua/</p></body></html>" 400
+	}
 
 	header {
 		Cache-Control "no-store"
@@ -54,6 +60,11 @@
 		Referrer-Policy "no-referrer"
 		Strict-Transport-Security "max-age=15552000; includeSubDomains"
 		-Via
+	}
+
+	# IdP のセッションも終了させるログアウト
+	handle /logout {
+		redir https://{$ID_HOST:id.serpent.pp.ua}/api/oidc/end-session?post_logout_redirect_uri=https://{hostport}/oauth2/sign_out 302
 	}
 
 	handle /oauth2/* {

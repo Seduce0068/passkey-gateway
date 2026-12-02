@@ -24,12 +24,25 @@ code_host() { curl -q --noproxy '*' -s -o /dev/null -w '%{http_code}' --max-time
 [ -r /home/koppe/document/deepseek-harness/default-workspace/passkey-gateway/site.env ] && . /home/koppe/document/deepseek-harness/default-workspace/passkey-gateway/site.env
 PUBLIC_HOST="${PUBLIC_HOST:-app.serpent.pp.ua}"
 
+# トンネルの現在接続数（3 回まで試す）
+tunnel_up() {
+	local i rc
+	for i in 1 2 3; do
+		rc=$(curl -q --noproxy '*' -s --max-time 3 http://127.0.0.1:20242/ready 2>/dev/null \
+			| python3 -c 'import json,sys;print(json.load(sys.stdin).get("readyConnections",-1))' 2>/dev/null || echo -1)
+		[ "${rc:--1}" -ge 1 ] && return 0
+		sleep 2
+	done
+	return 1
+}
+
 healthy() {
 		[ "$(code http://127.0.0.1:14181/ping)" = 200 ] &&
 		[ "$(code http://127.0.0.1:14111/.well-known/openid-configuration)" = 200 ] &&
 		[ "$(code_host http://127.0.0.1:14445/ "$PUBLIC_HOST")" = 302 ] &&
 		# DSH answers 401 without a launch token; any HTTP status proves it listens.
-		[ "$(code http://127.0.0.1:3081/)" != 000 ]
+		[ "$(code http://127.0.0.1:3081/)" != 000 ] &&
+		tunnel_up
 }
 
 # DSH agentrouter (:3081) は認証前の 302 では死活を判定できないため直接確認する

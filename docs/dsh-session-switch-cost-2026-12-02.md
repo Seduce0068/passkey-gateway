@@ -186,8 +186,12 @@ global seat にすると手組み props fixture 30 ファイル以上と catalog
 `<Activity mode="hidden">` を会話ボディに適用するには、次の前提が揃っていない。
 React 19.3.1 の実装を読んで確認した。
 
-1. **`single` slot の abdication** — 隠れた1件のエラーがセル全体を恒久退役させ、
-   remount では回復しない。1件の失敗が N 件全部を落とす（`scoped-slots.tsx:1451`）
+1. ~~`single` slot の abdication~~ — **フレームワーク側は解消**（fork `2df329e5f7`）。
+   `RenderOpts.crash: 'entry' | 'occurrence'` を追加し、`occurrence` を指定した outlet では
+   退役せず throw した描画位置だけが crash face になる。既定は `'entry'`（現行挙動）で
+   **破壊的変更なし**。消費者側の配線（`ConversationBodyHost` が `crash: 'occurrence'` を渡す）は
+   keep-alive 本体と同時に入れる
+   （`scoped-slots.tsx:1451`, `ui-slots/index.ts:271`）
 2. **paste の誤配送** — inline `display:none` を可視判定できず、隠れた composer に
    貼り付く（`file-intake.ts:46`）。keep-alive と独立した不具合
 3. **portal の復活** — open state が reveal で戻る。隠れた部分木は再描画されないため
