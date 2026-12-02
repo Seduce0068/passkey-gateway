@@ -112,7 +112,15 @@ else
 fi
 
 echo "== unit tests =="
-if [ -f "$root/scripts/test_staging_env.py" ]; then
+for t in "$root"/scripts/test_*.py; do
+  [ -f "$t" ] || continue
+  if PYTHONDONTWRITEBYTECODE=1 timeout 120 python3 "$t" >/tmp/selftest-unittest.log 2>&1; then
+    echo "  OK   $(basename "$t")"
+  else
+    echo "  NG   $(basename "$t")"; fail=1
+  fi
+done
+if false; then
   if PYTHONDONTWRITEBYTECODE=1 timeout 120 python3 "$root/scripts/test_staging_env.py" >/tmp/selftest-unittest.log 2>&1; then
     echo "  OK   test_staging_env.py"
   else
