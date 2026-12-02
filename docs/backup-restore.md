@@ -36,7 +36,9 @@ docker start dsh-passkey-register-pocket-id
    - 復号: `age --decrypt ~/ENCRYPTION_KEY.age`（パスフレーズ入力）
 
 ## 未対応（要判断）
-- 外付け記憶域（sdb2: BUFFALO 447G NTFS / sda1: HDD 931G NTFS）への**オフディスク複製**は未実施。
+- 外付け記憶域は `/dev/sda1`（LABEL `TS-BACKUP`, ext4 447G）が `/mnt/timeshift` にマウント済み。
+  Timeshift のスナップショットは 3 世代（2026-11-08 / 11-22 / 11-29）存在する。
+  未実施なのは**このマシン以外への複製**（同一ディスク障害には無防備）。
   マウントと書き込みに伴うリスク・対象範囲を決めてから行う。
 - Timeshift は `Device: Not Selected`（0件）。NTFS は rsync モードの保存先に適さないため、
   別途 ext4 領域かデータバックアップ方式の選択が必要。
