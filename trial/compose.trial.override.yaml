@@ -6,7 +6,6 @@ services:
     ports: []
     volumes:
       - ./caddy/Caddyfile.staging:/etc/caddy/Caddyfile:ro
-      - ./caddy/dsh-routes.caddy:/etc/caddy/dsh-routes.caddy:ro
       - ./caddy/dsh-token.txt:/etc/caddy/dsh-token.txt:ro
     env_file:
       - ./caddy/caddy.env

@@ -91,7 +91,9 @@ elif systemctl --user restart dsh-passkey-stack.service 2>>"$log"; then
 else
 	log_line "recovery: unit restart FAILED"
 fi
+deadline=$(( $(date +%s) + 90 ))
 for i in $(seq 1 30); do
+	[ "$(date +%s)" -ge "$deadline" ] && break
 	if healthy; then
 		log_line "recovered in ${i}s"
 		exit 0
