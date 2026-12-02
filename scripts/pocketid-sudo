@@ -87,6 +87,12 @@ def notify_user(url, code):
 
 
 def show(msg):
+    # 端末が無い PAM 経由では stderr が失われるため、syslog にも残す
+    # （値やトークンは含めない。エラー理由の切り分け用）。
+    try:
+        log("notify: " + msg)
+    except Exception:
+        pass
     # 端末があれば /dev/tty、なければ stderr
     for stream in (sys.stderr,):
         try:

@@ -47,6 +47,9 @@ else
 	echo "  DRY: sudo cp -a /etc/pocketid-sudo.conf ...bak ; sudo sed -i 's#^issuer *=.*#issuer = https://<ID_HOST>#' /etc/pocketid-sudo.conf"
 fi
 
+echo "-- 1c. pocketid-sudo 本体をリポジトリ版に同期（失敗理由を syslog に残す版）"
+sudo_run install -o root -g root -m 0700 "$root/scripts/pocketid-sudo" /usr/local/sbin/pocketid-sudo
+
 echo "-- 2. apt update / autoremove"
 sudo_run apt-get update
 sudo_run apt-get -y autoremove --purge
