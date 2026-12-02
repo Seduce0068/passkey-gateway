@@ -48,7 +48,7 @@
 		@wrong_host not host {$PUBLIC_HOST:invalid.invalid}
 		handle @wrong_host {
 			header Content-Type "text/html; charset=utf-8"
-			respond "<html lang=ja><head><meta charset=utf-8><title>400</title></head><body><h1>不正なホスト名です</h1><p>Invalid host. Please use https://{$PUBLIC_HOST:invalid.invalid}/</p></body></html>" 400
+			respond "<!doctype html><html lang=ja><head><meta charset=utf-8><meta name=viewport content=width=device-width,initial-scale=1><title>このURLでは開けません / Invalid host</title></head><body><h1>このURLでは開けません</h1><p>正しいURLは <a href=https://{$PUBLIC_HOST:invalid.invalid}/>https://{$PUBLIC_HOST:invalid.invalid}/</a> です。</p><p lang=en>Invalid host. Please open https://{$PUBLIC_HOST:invalid.invalid}/</p></body></html>" 400
 		}
 
 		# PWA cold launch fetches these shell assets before any session exists.

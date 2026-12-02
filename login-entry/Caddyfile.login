@@ -30,7 +30,7 @@
 	@wrong_host not host {$ID_HOST:invalid.invalid}
 	handle @wrong_host {
 		header Content-Type "text/html; charset=utf-8"
-		respond "<html lang=ja><head><meta charset=utf-8><title>400</title></head><body><h1>不正なホスト名です</h1><p>Invalid host. Please use https://{$ID_HOST:invalid.invalid}/</p></body></html>" 400
+		respond "<!doctype html><html lang=ja><head><meta charset=utf-8><meta name=viewport content=width=device-width,initial-scale=1><title>このURLでは開けません / Invalid host</title></head><body><h1>このURLでは開けません</h1><p>正しいURLは <a href=https://{$ID_HOST:invalid.invalid}/>https://{$ID_HOST:invalid.invalid}/</a> です。</p><p lang=en>Invalid host. Please open https://{$ID_HOST:invalid.invalid}/</p></body></html>" 400
 	}
 
 	@stale_asset path /_assets/* /_app/immutable/*.*.map
@@ -83,7 +83,7 @@
 	@wrong_host_agent not host {$PUBLIC_HOST:invalid.invalid}
 	handle @wrong_host_agent {
 		header Content-Type "text/html; charset=utf-8"
-		respond "<html lang=ja><head><meta charset=utf-8><title>400</title></head><body><h1>不正なホスト名です</h1><p>Invalid host. Please use https://{$PUBLIC_HOST:invalid.invalid}/</p></body></html>" 400
+		respond "<!doctype html><html lang=ja><head><meta charset=utf-8><meta name=viewport content=width=device-width,initial-scale=1><title>このURLでは開けません / Invalid host</title></head><body><h1>このURLでは開けません</h1><p>正しいURLは <a href=https://{$PUBLIC_HOST:invalid.invalid}/>https://{$PUBLIC_HOST:invalid.invalid}/</a> です。</p><p lang=en>Invalid host. Please open https://{$PUBLIC_HOST:invalid.invalid}/</p></body></html>" 400
 	}
 
 	
@@ -97,7 +97,7 @@
 	# ログアウト: まずゲート Cookie を消し、その後に IdP のセッションを終了する
 	handle /logged-out {
 		header Content-Type "text/html; charset=utf-8"
-		respond "<html lang=ja><head><meta charset=utf-8><title>ログアウトしました</title></head><body><h1>ログアウトしました</h1><p>ご利用ありがとうございました。 <a href=/>再度ログイン</a></p><p>You have been signed out.</p></body></html>" 200
+		respond "<!doctype html><html lang=ja><head><meta charset=utf-8><meta name=viewport content=width=device-width,initial-scale=1><title>ログアウトしました / Signed out</title></head><body><h1>ログアウトしました</h1><p>ご利用ありがとうございました。 <a href=/>再度ログイン</a></p><p lang=en>You have been signed out.</p></body></html>" 200
 	}
 
 	handle /logout {
@@ -153,7 +153,7 @@
 	@wrong_host_code not host {$CODE_HOST:invalid.invalid}
 	handle @wrong_host_code {
 		header Content-Type "text/html; charset=utf-8"
-		respond "<html lang=ja><head><meta charset=utf-8><title>400</title></head><body><h1>不正なホスト名です</h1><p>Invalid host. Please use https://{$CODE_HOST:invalid.invalid}/</p></body></html>" 400
+		respond "<!doctype html><html lang=ja><head><meta charset=utf-8><meta name=viewport content=width=device-width,initial-scale=1><title>このURLでは開けません / Invalid host</title></head><body><h1>このURLでは開けません</h1><p>正しいURLは <a href=https://{$CODE_HOST:invalid.invalid}/>https://{$CODE_HOST:invalid.invalid}/</a> です。</p><p lang=en>Invalid host. Please open https://{$CODE_HOST:invalid.invalid}/</p></body></html>" 400
 	}
 
 	
