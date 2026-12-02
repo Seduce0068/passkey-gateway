@@ -87,6 +87,14 @@ if healthy && ! tunnel_up; then
 	exit 1
 fi
 
+# 稼働中でも応答しないコンテナは個別に再起動する（up -d では再作成されない）
+export XDG_RUNTIME_DIR=/run/user/1000 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus
+for c in dsh-passkey-trial-caddy-1 dsh-passkey-trial-oauth2-proxy-agent-1 dsh-passkey-trial-oauth2-proxy-code-1; do
+	if docker inspect -f '{{.State.Running}}' "$c" 2>/dev/null | grep -q true; then
+		docker restart "$c" >/dev/null 2>&1 && log_line "restart-broken: $c"
+	fi
+done
+
 log_line "UNHEALTHY detected: gate=$(code http://127.0.0.1:14181/ping) idp=$(code http://127.0.0.1:14111/.well-known/openid-configuration) agent=$(code_host http://127.0.0.1:14445/ "$PUBLIC_HOST") agentrouter=$agent_upstream"
 export XDG_RUNTIME_DIR=/run/user/1000 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus
 # システムunit移行後はhelper経由、未移行ならuser unit
