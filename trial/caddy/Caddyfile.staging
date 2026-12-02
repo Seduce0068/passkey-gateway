@@ -4,6 +4,9 @@
 	persist_config off
 	servers {
 		protocols h1
+		# Cloudflare が付ける実クライアント IP を信頼する（loopback からのみ受ける）
+		trusted_proxies static 127.0.0.1/32
+		client_ip_headers CF-Connecting-IP
 	}
 }
 
@@ -57,7 +60,7 @@
 
 		handle /oauth2/* {
 			reverse_proxy 127.0.0.1:14181 {
-				header_up X-Real-IP {remote_host}
+				header_up X-Real-IP {client_ip}
 				header_up X-Forwarded-Proto https
 				header_up X-Forwarded-Host {host}
 				header_up X-Forwarded-Uri {uri}
@@ -72,7 +75,7 @@
 				request_header -X-Auth-Request-Email
 				forward_auth 127.0.0.1:14181 {
 					uri /oauth2/auth
-					header_up X-Real-IP {remote_host}
+					header_up X-Real-IP {client_ip}
 					header_up X-Forwarded-Proto https
 					copy_headers X-Auth-Request-Email X-Auth-Request-User
 					@unauthorized status 401
@@ -98,7 +101,7 @@
 				request_header -X-Auth-Request-Email
 				forward_auth 127.0.0.1:14181 {
 					uri /oauth2/auth
-					header_up X-Real-IP {remote_host}
+					header_up X-Real-IP {client_ip}
 					header_up X-Forwarded-Proto https
 					copy_headers X-Auth-Request-Email X-Auth-Request-User
 					@unauthorized status 401
@@ -134,7 +137,7 @@
 				request_header -X-Auth-Request-Email
 				forward_auth 127.0.0.1:14181 {
 					uri /oauth2/auth
-					header_up X-Real-IP {remote_host}
+					header_up X-Real-IP {client_ip}
 					copy_headers X-Auth-Request-Email X-Auth-Request-User
 					@unauthorized status 401
 					handle_response @unauthorized {

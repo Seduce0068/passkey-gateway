@@ -4,6 +4,9 @@
 	persist_config off
 	servers {
 		protocols h1
+		# Cloudflare が付ける実クライアント IP を信頼する（loopback からのみ受ける）
+		trusted_proxies static 127.0.0.1/32
+		client_ip_headers CF-Connecting-IP
 	}
 }
 
@@ -36,7 +39,7 @@
 	reverse_proxy 127.0.0.1:14111 {
 		header_up Host {host}
 		header_up X-Forwarded-Proto https
-		header_up X-Real-IP {remote_host}
+		header_up X-Real-IP {client_ip}
 		# クライアント指定のXFFを反射せず、実接続元で上書き（ログ偽装防止）
 		header_up X-Forwarded-For {remote_host}
 	}
@@ -72,7 +75,7 @@
 
 	handle /oauth2/* {
 		reverse_proxy 127.0.0.1:14181 {
-			header_up X-Real-IP {remote_host}
+			header_up X-Real-IP {client_ip}
 			header_up X-Forwarded-Proto https
 			header_up X-Forwarded-Host {hostport}
 			header_up X-Forwarded-Uri {uri}
@@ -108,7 +111,7 @@
 
 	handle /oauth2/* {
 		reverse_proxy 127.0.0.1:14183 {
-			header_up X-Real-IP {remote_host}
+			header_up X-Real-IP {client_ip}
 			header_up X-Forwarded-Proto https
 			header_up X-Forwarded-Host {hostport}
 			header_up X-Forwarded-Uri {uri}
