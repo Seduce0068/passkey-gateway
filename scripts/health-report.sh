@@ -271,6 +271,17 @@ report="$(mktemp)"
 		wrn "token file" "missing"
 	fi
 
+	# 秘密ファイルのパーミッション（600 であること）
+	bad=""
+	for f in "$root/trial/caddy/dsh-token.txt" "$root/register/pocket-id.env" \
+	         "$root/trial/oauth2-proxy/oauth2-proxy.env" "$root/trial/oauth2-proxy/oauth2-proxy-code.env" \
+	         "$HOME/.cloudflared/config.yml" "$HOME/.config/dsh-notify.env"; do
+		[ -f "$f" ] || continue
+		m=$(stat -c %a "$f" 2>/dev/null)
+		[ "$m" = "600" ] || bad="$bad $(basename "$f")=$m"
+	done
+	[ -z "$bad" ] && ok "secret file modes" "all 600" || ng "secret file modes" "$bad"
+
 	# リポジトリselftest（週次）の直近結果
 	tlog="$root/docs/selftest.log"
 	if [ -f "$tlog" ]; then

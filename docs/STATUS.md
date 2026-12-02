@@ -1,13 +1,14 @@
 # 状況ダッシュボード
 
-更新: 2026-12-02T23:21:43+09:00
+更新: 2026-12-02T23:27:56+09:00
 
 ## 健康
       disk pending sectors                       WARN (/dev/sdb(8))
       boot update                                WARN (failed (status=1))
+      security scan                              WARN (findings (0d))
       journal size                               WARN (3.9G (vacuum推奨))
       failed system units                        WARN (1)
-    SUMMARY: warn=4 fail=0
+    SUMMARY: warn=5 fail=0
 
 ## バックアップ
 - 最新: auto-20261202-191111 (6.1G)
@@ -15,8 +16,8 @@
 - 世代数: 14 / 非auto: 1
 
 ## セキュリティ
-- 最終スキャン: 2026-12-02T20:31:25+09:00 PASS secrets=0 world_writable=0 bad_perms=0
-- selftest: 2026-12-02T23:16:03+09:00 RESULT: PASS
+- 最終スキャン:   world-writable: llama.cpp/build/bin/libggml.so.0
+- selftest: 2026-12-02T23:26:50+09:00 RESULT: PASS
 - CI dsh-config: no-run
 - CI grobalOpencodeSettings: no-run
 - CI jarvis: no-run
@@ -31,9 +32,9 @@
 - opencode: uncommitted=4 unpushed=121
 
 ## タイマー次回
-- 23:21:47 JST 954ms dsh-gate-guard.service
-- 23:21:55 JST 8s dsh-token-export.service
-- 23:22:18 JST 32s dsh-passkey-watchdog.service
+- 23:28:00 JST 1s dsh-token-export.service
+- 23:28:07 JST 8s dsh-gate-guard.service
+- 23:28:18 JST 19s dsh-passkey-watchdog.service
 - 03:01:29 JST 3h dsh-update.service
 - 04:07:07 JST 4h dsh-backup-offsite.service
 - 08:09:17 JST 8h dsh-health-report.service
