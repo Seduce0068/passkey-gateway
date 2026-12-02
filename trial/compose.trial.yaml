@@ -28,10 +28,10 @@ services:
     env_file: ["./oauth2-proxy/oauth2-proxy.env"]
     command:
       - --provider=oidc
-      - --oidc-issuer-url=https://id.serpent.pp.ua
+      - --oidc-issuer-url=https://${ID_HOST:?}
       - --skip-oidc-discovery=false
-      - --oidc-jwks-url=https://id.serpent.pp.ua/.well-known/jwks.json
-      - --login-url=https://id.serpent.pp.ua/authorize
+      - --oidc-jwks-url=https://${ID_HOST:?}/.well-known/jwks.json
+      - --login-url=https://${ID_HOST:?}/authorize
       - --http-address=127.0.0.1:14181
       - --upstream=static://202
       - --reverse-proxy=false
@@ -49,7 +49,7 @@ services:
       - --cookie-expire=168h
       - --cookie-refresh=0
       - --scope=openid email profile offline_access
-      - --redirect-url=https://app.serpent.pp.ua/oauth2/callback
+      - --redirect-url=https://${PUBLIC_HOST:?}/oauth2/callback
       - --whitelist-domain=app.serpent.pp.ua
       - --request-logging=false
       - --auth-logging=false
@@ -63,7 +63,6 @@ services:
     command: ["caddy", "run", "--config", "/etc/caddy/Caddyfile", "--adapter", "caddyfile"]
     volumes:
       - ./caddy/Caddyfile.staging:/etc/caddy/Caddyfile:ro
-      - ./caddy/dsh-routes.caddy:/etc/caddy/dsh-routes.caddy:ro
       - ./caddy/dsh-token.txt:/etc/caddy/dsh-token.txt:ro
     env_file:
       - ./caddy/caddy.env

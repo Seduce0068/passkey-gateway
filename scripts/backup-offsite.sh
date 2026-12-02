@@ -38,7 +38,7 @@ on_exit() {
 	cleanup
 }
 step=init
-trap on_exit EXIT
+trap on_exit EXIT INT TERM HUP
 chmod 700 "$stage"
 ts="$(date +%Y%m%d-%H%M%S)"
 name="auto-$ts"

@@ -145,25 +145,13 @@ report="$(mktemp)"
 		ok "boot update" "ok"
 	fi
 
-	# セキュリティスキャン（週次）の直近結果
-	slog="$root/docs/security-scan.log"
-	if [ -f "$slog" ]; then
-		sline=$(grep -E 'PASS|FAIL' "$slog" | tail -n1)
-		if echo "$sline" | grep -q ' PASS '; then
-			ok "security scan" "PASS"
-		else
-			wrn "security scan" "check security-scan.log"
-		fi
-	else
-		wrn "security scan" "no log"
-	fi
-
 	# 依存advisoryの月次結果
 	alog="$root/docs/advisory-check.log"
 	if [ -f "$alog" ]; then
 		bad=$(awk '/^== advisory check/{blk=""} {blk=blk $0 "\n"} END{printf "%s", blk}' "$alog" \
 			| grep -E 'advisory=' | grep -vc 'advisory=none' || true)
-		if [ "${bad:-0}" -eq 0 ]; then ok "advisory check" "none"
+		if grep -q "SKIP:" "$alog" 2>/dev/null; then wrn "advisory check" "SKIP (token 無し等)"
+		elif [ "${bad:-0}" -eq 0 ]; then ok "advisory check" "none"
 		else ng "advisory check" "${bad} non-none"; fi
 	else
 		wrn "advisory check" "no log"
@@ -178,6 +166,19 @@ report="$(mktemp)"
 			[ "$wage" -le 10 ] && ok "watchdog heartbeat" "${wage}m" || ng "watchdog heartbeat" "${wage}m"
 			;;
 	esac
+	# 秘密スキャンの鮮度（最終実行が 40 日以内か）
+	slog="$root/docs/security-scan.log"
+	if [ -f "$slog" ]; then
+		sline=$(grep -E 'secrets=' "$slog" | tail -n1)
+		sstamp=$(printf '%s' "$sline" | grep -oE '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[^ ]+' | head -1)
+		sage=$(( ( $(date +%s) - $(date -d "${sstamp:-@0}" +%s 2>/dev/null || echo 0) ) / 86400 ))
+		if [ "$sage" -gt 40 ]; then ng "security scan freshness" "${sage}d"
+		elif printf '%s' "$sline" | grep -q 'FAIL'; then wrn "security scan" "findings (${sage}d)"
+		else ok "security scan" "PASS (${sage}d)"; fi
+	else
+		wrn "security scan" "no log"
+	fi
+
 	# リポジトリselftest（週次）の直近結果
 	tlog="$root/docs/selftest.log"
 	if [ -f "$tlog" ]; then

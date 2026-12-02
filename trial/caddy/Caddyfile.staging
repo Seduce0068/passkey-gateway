@@ -27,17 +27,23 @@
 		}
 	}
 	route {
+		header {
+			X-Content-Type-Options "nosniff"
+			Referrer-Policy "same-origin"
+			Strict-Transport-Security "max-age=15552000; includeSubDomains"
+			-Via
+		}
 		@wrong_host not host {$PUBLIC_HOST:app.serpent.pp.ua}
 		handle @wrong_host {
 			header Content-Type "text/html; charset=utf-8"
-			respond "<html lang=ja><head><meta charset=utf-8><title>400</title></head><body><h1>不正なホスト名です</h1><p>Invalid host. Please use https://app.serpent.pp.ua/</p></body></html>" 400
+			respond "<html lang=ja><head><meta charset=utf-8><title>400</title></head><body><h1>不正なホスト名です</h1><p>Invalid host. Please use https://{${PUBLIC_HOST:app.serpent.pp.ua}}/</p></body></html>" 400
 		}
 
 		# PWA cold launch fetches these shell assets before any session exists.
 		# Static/public only: no API or conversation data bypasses forward_auth.
-		@publicPwa path /sw.js /manifest.webmanifest /dsh-mobile-maxxing.webmanifest /icon-*.png /apple-touch-icon.png /favicon.ico /favicon*.svg /pwa/*.png /pwa/*.jpg /pwa/*.jpeg /pwa/*.webp /pwa/*.svg /pwa/*.ico /pwa/*.gif /pwa/*.css /pwa/*.js /pwa/*.json /pwa/*.woff /pwa/*.woff2 /pwa/*.ttf /pwa/*.otf
+		@publicPwa path /sw.js /manifest.webmanifest /dsh-mobile-maxxing.webmanifest /icon-192.png /icon-512.png /icon-192-maskable.png /icon-512-maskable.png /apple-touch-icon.png /favicon.ico /favicon.svg /pwa/icon-192.png /pwa/icon-512.png /pwa/apple-touch-icon.png /pwa/favicon.svg
 		handle @publicPwa {
-			reverse_proxy {$DSH_AGENT_UPSTREAM} {
+			reverse_proxy {$DSH_AGENT_UPSTREAM:127.0.0.1:3081} {
 				header_up Host {hostport}
 				header_up X-Forwarded-Proto https
 				header_up Sec-Fetch-Site same-origin
@@ -70,7 +76,7 @@
 					}
 				}
 				rewrite /
-				reverse_proxy {$DSH_AGENT_UPSTREAM} {
+				reverse_proxy {$DSH_AGENT_UPSTREAM:127.0.0.1:3081} {
 					header_up Host {hostport}
 					header_up X-Forwarded-Proto https
 					# DSH の isTrustedRequest は cross-site を 403 で拒否する。
@@ -98,7 +104,7 @@
 				# DSH はクエリに token が残る限り、Cookie が有効でも 303 を返す。
 				# 最初の / だけにトークンを付け、303 の Location を /gate-done にする。
 				rewrite ?token={file./etc/caddy/dsh-token.txt}
-				reverse_proxy {$DSH_AGENT_UPSTREAM} {
+				reverse_proxy {$DSH_AGENT_UPSTREAM:127.0.0.1:3081} {
 					header_up Host {hostport}
 					header_up X-Forwarded-Proto https
 					# PWA cold launch は cross-site ナビゲーションになるため
@@ -132,7 +138,7 @@
 						redir * /oauth2/sign_in?rd=https://{hostport}/ 302
 					}
 				}
-				reverse_proxy {$DSH_AGENT_UPSTREAM} {
+				reverse_proxy {$DSH_AGENT_UPSTREAM:127.0.0.1:3081} {
 					# 公開オリジンのポートを固定（クライアント指定を反射しない）
 					header_up Host {hostport}
 					header_up X-Forwarded-Proto https
