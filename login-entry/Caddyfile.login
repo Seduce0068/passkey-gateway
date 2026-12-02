@@ -23,10 +23,10 @@
 		-Via
 	}
 
-	@wrong_host not host {$ID_HOST:id.serpent.pp.ua}
+	@wrong_host not host {$ID_HOST:invalid.invalid}
 	handle @wrong_host {
 		header Content-Type "text/html; charset=utf-8"
-		respond "<html lang=ja><head><meta charset=utf-8><title>400</title></head><body><h1>不正なホスト名です</h1><p>Invalid host. Please use https://{$PUBLIC_HOST:app.serpent.pp.ua}/</p></body></html>" 400
+		respond "<html lang=ja><head><meta charset=utf-8><title>400</title></head><body><h1>不正なホスト名です</h1><p>Invalid host. Please use https://{$PUBLIC_HOST:invalid.invalid}/</p></body></html>" 400
 	}
 
 	@stale_asset path /_assets/* /_app/immutable/*.*.map
@@ -61,10 +61,10 @@
 		-Via
 	}
 
-	@wrong_host_agent not host {$PUBLIC_HOST:app.serpent.pp.ua}
+	@wrong_host_agent not host {$PUBLIC_HOST:invalid.invalid}
 	handle @wrong_host_agent {
 		header Content-Type "text/html; charset=utf-8"
-		respond "<html lang=ja><head><meta charset=utf-8><title>400</title></head><body><h1>不正なホスト名です</h1><p>Invalid host. Please use https://{$PUBLIC_HOST:app.serpent.pp.ua}/</p></body></html>" 400
+		respond "<html lang=ja><head><meta charset=utf-8><title>400</title></head><body><h1>不正なホスト名です</h1><p>Invalid host. Please use https://{$PUBLIC_HOST:invalid.invalid}/</p></body></html>" 400
 	}
 
 	
@@ -85,7 +85,7 @@
 		redir https://{hostport}/oauth2/sign_out?rd=https://{hostport}/after-logout 302
 	}
 	handle /after-logout {
-		redir https://{$ID_HOST:id.serpent.pp.ua}/api/oidc/end-session?post_logout_redirect_uri=https://{hostport}/ 302
+		redir https://{$ID_HOST:invalid.invalid}/api/oidc/end-session?post_logout_redirect_uri=https://{hostport}/ 302
 	}
 
 	handle /oauth2/* {
@@ -118,10 +118,10 @@
 		-Via
 	}
 
-	@wrong_host_code not host {$CODE_HOST:code.serpent.pp.ua}
+	@wrong_host_code not host {$CODE_HOST:invalid.invalid}
 	handle @wrong_host_code {
 		header Content-Type "text/html; charset=utf-8"
-		respond "<html lang=ja><head><meta charset=utf-8><title>400</title></head><body><h1>不正なホスト名です</h1><p>Invalid host. Please use https://{$CODE_HOST:code.serpent.pp.ua}/</p></body></html>" 400
+		respond "<html lang=ja><head><meta charset=utf-8><title>400</title></head><body><h1>不正なホスト名です</h1><p>Invalid host. Please use https://{$CODE_HOST:invalid.invalid}/</p></body></html>" 400
 	}
 
 	
@@ -150,5 +150,12 @@
 			header_up X-Forwarded-For {remote_host}
 		}
 	}
+	}
+	handle_errors {
+		@unavail expression {err.status_code} >= 502
+		handle @unavail {
+			header Content-Type "text/html; charset=utf-8"
+			respond "<html lang=ja><head><meta charset=utf-8><title>一時的な障害</title></head><body><h1>一時的な障害が発生しています</h1><p>数十秒おいて再読み込みしてください。<br>If this persists, check the gate stack.</p></body></html>" 502
+		}
 	}
 }

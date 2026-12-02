@@ -36,10 +36,10 @@
 			Strict-Transport-Security "max-age=15552000; includeSubDomains"
 			-Via
 		}
-		@wrong_host not host {$PUBLIC_HOST:app.serpent.pp.ua}
+		@wrong_host not host {$PUBLIC_HOST:invalid.invalid}
 		handle @wrong_host {
 			header Content-Type "text/html; charset=utf-8"
-			respond "<html lang=ja><head><meta charset=utf-8><title>400</title></head><body><h1>不正なホスト名です</h1><p>Invalid host. Please use https://{$PUBLIC_HOST:app.serpent.pp.ua}/</p></body></html>" 400
+			respond "<html lang=ja><head><meta charset=utf-8><title>400</title></head><body><h1>不正なホスト名です</h1><p>Invalid host. Please use https://{$PUBLIC_HOST:invalid.invalid}/</p></body></html>" 400
 		}
 
 		# PWA cold launch fetches these shell assets before any session exists.
@@ -163,6 +163,13 @@
 					}
 				}
 			}
+		}
+	}
+	handle_errors {
+		@unavail expression {err.status_code} >= 502
+		handle @unavail {
+			header Content-Type "text/html; charset=utf-8"
+			respond "<html lang=ja><head><meta charset=utf-8><title>一時的な障害</title></head><body><h1>一時的な障害が発生しています</h1><p>数十秒おいて再読み込みしてください。<br>If this persists, check the gate stack.</p></body></html>" 502
 		}
 	}
 }

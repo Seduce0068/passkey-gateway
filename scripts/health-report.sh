@@ -177,6 +177,15 @@ report="$(mktemp)"
 			[ "$wage" -le 10 ] && ok "watchdog heartbeat" "${wage}m" || ng "watchdog heartbeat" "${wage}m"
 			;;
 	esac
+	# watchdog 自身の直近結果（timer が動いていても失敗している場合を拾う）
+	wres=$(systemctl --user show -p Result --value dsh-passkey-watchdog.service 2>/dev/null)
+	wcode=$(systemctl --user show -p ExecMainStatus --value dsh-passkey-watchdog.service 2>/dev/null)
+	if [ "${wres:-success}" != success ] || { [ -n "${wcode:-0}" ] && [ "${wcode}" != 0 ]; }; then
+		ng "watchdog result" "${wres:-?}/${wcode:-?}"
+	else
+		ok "watchdog result" "ok"
+	fi
+
 	# 秘密スキャンの鮮度（最終実行が 40 日以内か）
 	slog="$root/docs/security-scan.log"
 	if [ -f "$slog" ]; then

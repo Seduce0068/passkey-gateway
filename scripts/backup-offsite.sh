@@ -38,7 +38,9 @@ on_exit() {
 	cleanup
 }
 step=init
-trap on_exit EXIT INT TERM HUP
+trap on_exit EXIT
+trap 'log_line "FAIL: interrupted by SIGTERM step=$step"; [ -d "$stage" ] && mv "$stage" "${stage}.failed-$(date +%H%M%S)" 2>/dev/null; exit 143' TERM INT
+trap 'log_line "FAIL: interrupted by SIGHUP step=$step"; exit 129' HUP
 chmod 700 "$stage"
 ts="$(date +%Y%m%d-%H%M%S)"
 name="auto-$ts"
