@@ -17,7 +17,7 @@ services:
     entrypoint: ["/app/pocket-id"]
     env_file: ["./pocket-id.env"]
     environment:
-      APP_URL: https://id.serpent.pp.ua
+      APP_URL: https://${ID_HOST:?}
       HOST: 127.0.0.1
       PORT: "14111"
       ACTORS_HOST: 127.0.0.1

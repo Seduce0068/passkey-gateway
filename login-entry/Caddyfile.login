@@ -15,7 +15,7 @@
 	@wrong_host not host {$ID_HOST:id.serpent.pp.ua}
 	handle @wrong_host {
 		header Content-Type "text/html; charset=utf-8"
-		respond "<html lang=ja><head><meta charset=utf-8><title>400</title></head><body><h1>不正なホスト名です</h1><p>Invalid host. Please use https://app.serpent.pp.ua/</p></body></html>" 400
+		respond "<html lang=ja><head><meta charset=utf-8><title>400</title></head><body><h1>不正なホスト名です</h1><p>Invalid host. Please use https://{${PUBLIC_HOST:app.serpent.pp.ua}}/</p></body></html>" 400
 	}
 
 	@stale_asset path /_assets/* /_app/immutable/*.*.map
@@ -51,7 +51,7 @@
 	@wrong_host_agent not host {$PUBLIC_HOST:app.serpent.pp.ua}
 	handle @wrong_host_agent {
 		header Content-Type "text/html; charset=utf-8"
-		respond "<html lang=ja><head><meta charset=utf-8><title>400</title></head><body><h1>不正なホスト名です</h1><p>Invalid host. Please use https://app.serpent.pp.ua/</p></body></html>" 400
+		respond "<html lang=ja><head><meta charset=utf-8><title>400</title></head><body><h1>不正なホスト名です</h1><p>Invalid host. Please use https://{${PUBLIC_HOST:app.serpent.pp.ua}}/</p></body></html>" 400
 	}
 
 	header {
@@ -62,9 +62,12 @@
 		-Via
 	}
 
-	# IdP のセッションも終了させるログアウト
+	# ログアウト: まずゲート Cookie を消し、その後に IdP のセッションを終了する
 	handle /logout {
-		redir https://{$ID_HOST:id.serpent.pp.ua}/api/oidc/end-session?post_logout_redirect_uri=https://{hostport}/oauth2/sign_out 302
+		redir https://{hostport}/oauth2/sign_out?rd=https://{hostport}/after-logout 302
+	}
+	handle /after-logout {
+		redir https://{$ID_HOST:id.serpent.pp.ua}/api/oidc/end-session?post_logout_redirect_uri=https://{hostport}/ 302
 	}
 
 	handle /oauth2/* {

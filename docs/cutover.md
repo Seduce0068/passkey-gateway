@@ -1,5 +1,10 @@
 # 本番切り替えの条件と順序 — 未実施
 
+> **2026-12-02 追記**: 本手順は Tailscale 前提の旧版です。現行構成（Cloudflare Tunnel + app/id.serpent.pp.ua）
+> での手順は設計レポート §8.1 と passkey-gateway の README を参照してください。
+
+
+
 **この文書は手順の設計です。現在のDSH、Serve、DNS、UFWを変更する許可ではありません。旧ドラフトの「/agentだけ先に切り替える」案は撤回します。**
 
 ## 1. 切り替え前に確定する事項
