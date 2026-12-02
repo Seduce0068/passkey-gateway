@@ -1,6 +1,6 @@
 # 状況ダッシュボード
 
-更新: 2026-12-02T23:07:45+09:00
+更新: 2026-12-02T23:11:37+09:00
 
 ## 健康
       disk pending sectors                       WARN (/dev/sdb(8))
@@ -16,7 +16,7 @@
 
 ## セキュリティ
 - 最終スキャン: 2026-12-02T20:31:25+09:00 PASS secrets=0 world_writable=0 bad_perms=0
-- selftest: 2026-12-02T23:07:26+09:00 RESULT: PASS
+- selftest: 2026-12-02T23:10:36+09:00 RESULT: PASS
 - CI dsh-config: no-run
 - CI grobalOpencodeSettings: no-run
 - CI jarvis: no-run
@@ -31,8 +31,8 @@
 - opencode: uncommitted=4 unpushed=121
 
 ## タイマー次回
-- 23:07:53 JST 5s dsh-token-export.service
-- 23:08:06 JST 18s dsh-passkey-watchdog.service
+- 23:11:42 JST 258ms dsh-token-export.service
+- 23:12:09 JST 27s dsh-passkey-watchdog.service
 - 03:00:38 JST 3h dsh-update.service
 - 04:01:33 JST 4h dsh-backup-offsite.service
 - 08:04:36 JST 8h dsh-health-report.service
