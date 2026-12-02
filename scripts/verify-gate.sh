@@ -33,6 +33,14 @@ c=$(code -H "Host: $P" -H 'Sec-Fetch-Site: cross-site' -H 'Sec-Fetch-Dest: docum
 c=$(code -H "Host: $P" http://127.0.0.1:14445/logged-out)
 [ "$c" = 200 ] && ok "/logged-out=200" || ng "/logged-out=${c}"
 
+echo "== ログアウト（code ホスト）"
+c=$(code -H "Host: $C" -H 'Sec-Fetch-Site: cross-site' -H 'Sec-Fetch-Dest: image' http://127.0.0.1:14446/logout)
+[ "$c" = 403 ] && ok "code 画像経由=403" || ng "code 画像経由=${c}"
+c=$(code -H "Host: $C" http://127.0.0.1:14446/logged-out)
+[ "$c" = 200 ] && ok "code /logged-out=200" || ng "code /logged-out=${c}"
+l=$(loc -H "Host: $C" "http://127.0.0.1:14446/auth/connect/dummy")
+case "$l" in *"rd=https://$C/auth/connect/dummy"*) ok "code ペアリングパス保持";; *) ng "code パス先=${l:-none}";; esac
+
 echo "== セキュリティヘッダ"
 h=$(curl -q --noproxy '*' -s -D- -o /dev/null --max-time 4 -H "Host: $P" -H 'Host: attacker.invalid' http://127.0.0.1:14445/ 2>/dev/null)
 echo "$h" | grep -qi 'x-content-type-options: nosniff' && ok "400 に nosniff" || ng "400 に nosniff なし"
