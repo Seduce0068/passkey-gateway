@@ -43,10 +43,13 @@ curl -s -o /dev/null -w 'code=%{http_code}\n' https://code.serpent.pp.ua/
 ```bash
 # 3-1. __Host- Cookie の再検証（導入 → ログイン確認 → 問題なければ維持）
 ~/document/deepseek-harness/default-workspace/passkey-gateway/scripts/doctor.sh | tail -3
-# 手順: compose.trial.yaml の --cookie-name を __Host-dsh-passkey-agent / __Host-dsh-passkey-code に変更
-#       docker compose up -d oauth2-proxy-agent oauth2-proxy-code
-#       ブラウザで https://app.serpent.pp.ua/ と https://code.serpent.pp.ua/ にログインできるか確認
-#       失敗時は --cookie-name を dsh-passkey-agent / dsh-passkey-code に戻して再作成（即復旧）
+# 適用（自動で再作成まで行う）
+~/document/deepseek-harness/default-workspace/passkey-gateway/scripts/try-host-cookie.sh apply
+# ブラウザで https://app.serpent.pp.ua/ と https://code.serpent.pp.ua/ にログインできるか確認
+# 失敗したら即戻す（数秒で復旧）
+~/document/deepseek-harness/default-workspace/passkey-gateway/scripts/try-host-cookie.sh revert
+# 状態確認
+~/document/deepseek-harness/default-workspace/passkey-gateway/scripts/try-host-cookie.sh status
 
 # 3-2. OIDC discovery の loopback 化（トンネル断でもゲート起動可能にする）
 # 手順: compose の oauth2-proxy に以下を追加
