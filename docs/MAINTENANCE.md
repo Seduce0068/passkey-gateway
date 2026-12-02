@@ -4,6 +4,8 @@
 - 04:00 オフサイトバックアップ（`dsh-backup-offsite.timer`）
 - 08:00 健康点検＋状況ダッシュボード更新（`dsh-health-report.timer` → `docs/STATUS.md`）
 - 2分毎 watchdog（`dsh-passkey-watchdog.timer`）
+- 15秒毎 入口待受ガード（`dsh-gate-guard.timer` → `docs/gate-guard.log`）
+- 常駐 ゲートコンテナのライフサイクル記録（`dsh-gate-events.service` → `docs/gate-events.log`）
 - 確認: `docs/STATUS.md` の「健康」「バックアップ」を見るだけ。
 
 ## 毎週（月曜）

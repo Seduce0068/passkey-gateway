@@ -56,7 +56,8 @@ printf '%s\n' "$miss" >"$miss_file"
 detail="${down[*]}"
 
 if [ "$miss" -lt 3 ]; then
-	log_line "miss #$miss: $detail"
+	# 立ち上がりかけの一瞬（デプロイ中の 15 秒未満）でログを埋めない
+	[ "$miss" -eq 1 ] && log_line "miss #1: $detail"
 	exit 0
 fi
 [ -f "$alerted_file" ] && exit 0
