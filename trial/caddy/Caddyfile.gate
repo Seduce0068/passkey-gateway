@@ -74,6 +74,10 @@
 
 		handle /oauth2/* {
 			reverse_proxy 127.0.0.1:14181 {
+				transport http {
+					dial_timeout 5s
+					response_header_timeout 30s
+				}
 				import upstream_retry
 				header_up X-Real-IP {client_ip}
 				header_up X-Forwarded-Proto https

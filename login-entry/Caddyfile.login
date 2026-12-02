@@ -43,6 +43,10 @@
 
 	# それ以外は Pocket ID 本体
 	reverse_proxy 127.0.0.1:14111 {
+				transport http {
+					dial_timeout 5s
+					response_header_timeout 30s
+				}
 		# 下流の再起動（数秒）を 502 にせず待つ
 		lb_try_duration 15s
 		lb_try_interval 250ms
@@ -105,6 +109,10 @@
 
 	handle /oauth2/* {
 		reverse_proxy 127.0.0.1:14181 {
+				transport http {
+					dial_timeout 5s
+					response_header_timeout 30s
+				}
 			lb_try_duration 15s
 			lb_try_interval 250ms
 			header_up X-Real-IP {client_ip}
@@ -116,6 +124,10 @@
 
 	handle {
 		reverse_proxy 127.0.0.1:18889 {
+				transport http {
+					dial_timeout 5s
+					response_header_timeout 30s
+				}
 			# ゲート Caddy の再起動中は待つ（即 502 にしない）
 			lb_try_duration 15s
 			lb_try_interval 250ms
@@ -148,6 +160,10 @@
 
 	handle /oauth2/* {
 		reverse_proxy 127.0.0.1:14183 {
+				transport http {
+					dial_timeout 5s
+					response_header_timeout 30s
+				}
 			lb_try_duration 15s
 			lb_try_interval 250ms
 			header_up X-Real-IP {client_ip}
@@ -169,6 +185,10 @@
 			}
 		}
 		reverse_proxy 127.0.0.1:49374 {
+				transport http {
+					dial_timeout 5s
+					response_header_timeout 30s
+				}
 			lb_try_duration 15s
 			lb_try_interval 250ms
 			header_up Host {hostport}
