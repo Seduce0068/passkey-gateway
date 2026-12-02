@@ -179,6 +179,21 @@ report="$(mktemp)"
 		wrn "security scan" "no log"
 	fi
 
+	# 起動トークンの鮮度（agentrouter の起動より新しいか）
+	tfile="$root/trial/caddy/dsh-token.txt"
+	if [ -f "$tfile" ]; then
+		tstart=$(systemctl --user show -p ExecMainStartTimestamp --value dsh-web-agentrouter 2>/dev/null)
+		tsince=$(date -d "$tstart" +%s 2>/dev/null || echo 0)
+		tmtime=$(stat -c %Y "$tfile" 2>/dev/null || echo 0)
+		if [ "$tsince" -gt 0 ] && [ "$tmtime" -lt "$tsince" ]; then
+			ng "token freshness" "older than process"
+		else
+			ok "token freshness" "current"
+		fi
+	else
+		wrn "token freshness" "no token file"
+	fi
+
 	# リポジトリselftest（週次）の直近結果
 	tlog="$root/docs/selftest.log"
 	if [ -f "$tlog" ]; then

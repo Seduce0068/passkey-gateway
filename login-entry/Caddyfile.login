@@ -65,6 +65,12 @@
 		-Via
 	}
 
+	# 他サイトの <img> 等から強制ログアウトされないよう cross-site を拒否
+	@cross_logout expression {http.request.header.Sec-Fetch-Site} == "cross-site"
+	handle @cross_logout {
+		respond "クロスサイトからの操作は許可されていません。 / Cross-site request rejected." 403
+	}
+
 	# ログアウト: まずゲート Cookie を消し、その後に IdP のセッションを終了する
 	handle /logout {
 		redir https://{hostport}/oauth2/sign_out?rd=https://{hostport}/after-logout 302
