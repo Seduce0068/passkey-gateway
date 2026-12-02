@@ -56,6 +56,41 @@ services:
     volumes:
       - ./oauth2-proxy/allowed-users.staging.txt:/etc/oauth2-proxy/allowed-users.txt:ro
 
+  oauth2-proxy-code:
+    <<: *restricted
+    image: quay.io/oauth2-proxy/oauth2-proxy:v7.15.6@sha256:c3415e8660af553f5e18f5d90db050614c02493c0ac6260ac59442f6d9b12048
+    pull_policy: never
+    env_file: ["./oauth2-proxy/oauth2-proxy.env"]
+    command:
+      - --provider=oidc
+      - --oidc-issuer-url=https://${ID_HOST:?}
+      - --skip-oidc-discovery=false
+      - --oidc-jwks-url=https://${ID_HOST:?}/.well-known/jwks.json
+      - --login-url=https://${ID_HOST:?}/authorize
+      - --http-address=127.0.0.1:14183
+      - --upstream=static://202
+      - --reverse-proxy=false
+      - --authenticated-emails-file=/etc/oauth2-proxy/allowed-users.txt
+      - --set-xauthrequest=true
+      - --skip-provider-button=true
+      - --code-challenge-method=S256
+      - --cookie-csrf-per-request=true
+      - --cookie-csrf-per-request-limit=5
+      - --insecure-oidc-skip-nonce=false
+      - --cookie-name=dsh-passkey-code
+      - --cookie-secure=true
+      - --cookie-httponly=true
+      - --cookie-samesite=none
+      - --cookie-expire=168h
+      - --cookie-refresh=0
+      - --scope=openid email profile offline_access
+      - --redirect-url=https://${CODE_HOST:?}/oauth2/callback
+      - --whitelist-domain=code.serpent.pp.ua
+      - --request-logging=false
+      - --auth-logging=false
+    volumes:
+      - ./oauth2-proxy/allowed-users.staging.txt:/etc/oauth2-proxy/allowed-users.txt:ro
+
   caddy:
     <<: *restricted
     image: docker.io/library/caddy:2.11.9@sha256:0c2243efcf437ab7f7a978f1027fcf0d4f9be8a75df27b1b3fbc5dbe0ffa8cf0
