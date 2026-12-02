@@ -12,7 +12,9 @@
 
 - 経路: Cloudflare Tunnel（cloudflared 4 接続、外向きのみ、ingress はダッシュボード管理）
 - 認証: oauth2-proxy（agent `:14181` / code `:14183`）→ Pocket ID v2.19.3
-- セッション: `--cookie-expire=168h`（7 日）、`--cookie-refresh=0`（IdP の refresh token 回転と衝突するため）
+- セッション: app は `--cookie-expire=168h`（7 日）、**code は 24h**。いずれも `--cookie-refresh=0`
+  （IdP の refresh token 回転と衝突するため）
+- 許可ユーザー: app は `allowed-users.staging.txt`、**code は `allowed-users-code.txt`（分離・0600・非追跡）**
 
 ## 主要ポート
 
