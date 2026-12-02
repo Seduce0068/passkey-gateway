@@ -48,7 +48,7 @@
 - HTTPS終端後のローカルHTTP経路は、信頼できる入口からだけHTTPS情報を設定する。任意のHost・転送ヘッダを信頼しない。
 - 実パスキーと実OIDCクライアントを使い、ログイン・キャンセル・権限外ユーザー・期限切れ／失効・認証サービス停止を確認する。
 
-現在の[ローカル試験](../scripts/verify_staging.py)は未認証拒否と模擬転送までです。ここに代わるものではありません。
+現在のローカル試験（`verify_staging.py`）は退役済みです。現行の確認は `scripts/health-report.sh` と `scripts/selftest.sh` を使います。
 
 ## 5. ServeとLANを切り替える — 別途承認が必要
 

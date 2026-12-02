@@ -88,6 +88,29 @@ print(f'  doc links: NG={bad}')
 sys.exit(1 if bad else 0)
 PY
 result=$([ "$fail" -eq 0 ] && echo PASS || echo FAIL)
+
+echo "== caddy / compose の静的検証 =="
+if command -v docker >/dev/null 2>&1; then
+  for f in trial/caddy/Caddyfile.gate login-entry/Caddyfile.login; do
+    if docker run --rm --env PUBLIC_HOST=app.serpent.pp.ua --env ID_HOST=id.serpent.pp.ua --env CODE_HOST=code.serpent.pp.ua \
+        -v "$root/$f:/etc/caddy/Caddyfile:ro" caddy:2-alpine caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile >/dev/null 2>&1; then
+      echo "  OK   caddy validate: $f"
+    else
+      echo "  NG   caddy validate: $f"; fail=1
+    fi
+  done
+  for d in trial login-entry register; do
+    case "$d" in
+      trial) cf="-f $root/trial/compose.trial.yaml -f $root/trial/compose.trial.override.yaml" ;;
+      login-entry) cf="-f $root/login-entry/compose.login.yaml" ;;
+      register) cf="-f $root/register/compose.register.yaml" ;;
+    esac
+    if docker compose $cf config -q >/dev/null 2>&1; then echo "  OK   compose config: $d"; else echo "  NG   compose config: $d"; fail=1; fi
+  done
+else
+  echo "  --   docker が無いためスキップ"
+fi
+
 echo "== RESULT: $result =="
 # health-report が鮮度判定できるよう、時刻付きで記録する
 printf '%s RESULT: %s\n' "$(date -Is)" "$result" >>"${SELFTEST_LOG:-$(dirname "$0")/../docs/selftest.log}"
