@@ -70,7 +70,7 @@
 	
 
 	# 他サイトの <img> 等から強制ログアウトされないよう cross-site を拒否
-	@cross_logout expression {http.request.header.Sec-Fetch-Site} == "cross-site"
+	@cross_logout expression {http.request.header.Sec-Fetch-Site} == "cross-site" && {http.request.header.Sec-Fetch-Dest} != "document"
 	handle @cross_logout {
 		respond "クロスサイトからの操作は許可されていません。 / Cross-site request rejected." 403
 	}
