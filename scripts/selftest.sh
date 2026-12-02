@@ -111,6 +111,15 @@ else
   echo "  --   docker が無いためスキップ"
 fi
 
+echo "== unit tests =="
+if [ -f "$root/scripts/test_staging_env.py" ]; then
+  if PYTHONDONTWRITEBYTECODE=1 timeout 120 python3 "$root/scripts/test_staging_env.py" >/tmp/selftest-unittest.log 2>&1; then
+    echo "  OK   test_staging_env.py"
+  else
+    echo "  NG   test_staging_env.py"; fail=1
+  fi
+fi
+
 echo "== RESULT: $result =="
 # health-report が鮮度判定できるよう、時刻付きで記録する
 printf '%s RESULT: %s\n' "$(date -Is)" "$result" >>"${SELFTEST_LOG:-$(dirname "$0")/../docs/selftest.log}"
