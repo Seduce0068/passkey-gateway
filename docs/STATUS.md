@@ -1,6 +1,6 @@
 # 状況ダッシュボード
 
-更新: 2026-12-02T23:27:56+09:00
+更新: 2026-12-02T23:29:15+09:00
 
 ## 健康
       disk pending sectors                       WARN (/dev/sdb(8))
@@ -17,7 +17,7 @@
 
 ## セキュリティ
 - 最終スキャン:   world-writable: llama.cpp/build/bin/libggml.so.0
-- selftest: 2026-12-02T23:26:50+09:00 RESULT: PASS
+- selftest: 2026-12-02T23:29:14+09:00 RESULT: PASS
 - CI dsh-config: no-run
 - CI grobalOpencodeSettings: no-run
 - CI jarvis: no-run
@@ -32,9 +32,9 @@
 - opencode: uncommitted=4 unpushed=121
 
 ## タイマー次回
-- 23:28:00 JST 1s dsh-token-export.service
-- 23:28:07 JST 8s dsh-gate-guard.service
-- 23:28:18 JST 19s dsh-passkey-watchdog.service
+- 23:29:25 JST 6s dsh-gate-guard.service
+- 23:29:25 JST 7s dsh-token-export.service
+- 23:30:19 JST 1min dsh-passkey-watchdog.service
 - 03:01:29 JST 3h dsh-update.service
 - 04:07:07 JST 4h dsh-backup-offsite.service
 - 08:09:17 JST 8h dsh-health-report.service

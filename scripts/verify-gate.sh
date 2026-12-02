@@ -25,6 +25,16 @@ case "$l" in */oauth2/sign_in*) ok "未認証 → sign_in";; *) ng "未認証 �
 l=$(loc -H "Host: $P" "http://127.0.0.1:14445/deep/path")
 case "$l" in *"rd=https://$P/deep/path"*) ok "ディープリンク保持";; *) ng "ディープリンク先=${l:-none}";; esac
 
+echo "== 未認証許可パス"
+for u in /sw.js /manifest.webmanifest /icon-192.png /icon-maskable-512.png /apple-touch-icon.png /pwa/icon-512.png; do
+	c=$(code "https://$P$u")
+	[ "$c" = 200 ] && ok "$u=200" || ng "$u=$c (期待 200)"
+done
+for u in /api/status /sessions /pwa/x.json /_assets/app.js; do
+	c=$(code "https://$P$u")
+	[ "$c" = 302 ] && ok "$u=302（要認証）" || ng "$u=$c (期待 302)"
+done
+
 echo "== ログアウト"
 c=$(code -H "Host: $P" -H 'Sec-Fetch-Site: cross-site' -H 'Sec-Fetch-Dest: image' http://127.0.0.1:14445/logout)
 [ "$c" = 403 ] && ok "画像経由の /logout=403" || ng "画像経由の /logout=${c}"
