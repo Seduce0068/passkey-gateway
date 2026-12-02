@@ -8,7 +8,7 @@ SDK="${ANDROID_SDK_ROOT:-/home/koppe/.local/share/android-sdk}"
 AVD="orb_api36"
 SERIAL="emulator-5554"
 UNIT="dsh-android-emulator"
-GUI_URL="https://onoderakeita-systemproductname.tailb706b0.ts.net:8445/"
+GUI_URL="https://app.serpent.pp.ua/"
 PKG="com.android.chrome"
 
 while [ $# -gt 0 ]; do
