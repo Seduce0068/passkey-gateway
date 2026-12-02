@@ -58,7 +58,8 @@
 		handle @odd_uri {
 			respond "不正なパスです。 / Invalid path." 404
 		}
-		@publicPwa path_regexp pwa ^/(sw\.js|manifest\.webmanifest|dsh-mobile-maxxing\.webmanifest|icon-192\.png|icon-512\.png|icon-maskable-512\.png|apple-touch-icon\.png|favicon\.svg|pwa/icon-192\.png|pwa/icon-512\.png|pwa/apple-touch-icon\.png|pwa/favicon\.svg)$
+		# 実在する資産のみ許可（404 になるパスは入れない）
+		@publicPwa path_regexp pwa ^/(sw\.js|manifest\.webmanifest|dsh-mobile-maxxing\.webmanifest|icon-192\.png|icon-512\.png|icon-maskable-512\.png|apple-touch-icon\.png|favicon\.svg|pwa/icon-192\.png|pwa/icon-512\.png|pwa/apple-touch-icon\.png)$
 		handle @publicPwa {
 			reverse_proxy {$DSH_AGENT_UPSTREAM:127.0.0.1:3081} {
 				import upstream_retry

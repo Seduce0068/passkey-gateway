@@ -12,6 +12,7 @@ out=$(
 import datetime
 import os
 import re
+import stat
 import sys
 
 root = sys.argv[1]
@@ -88,6 +89,8 @@ for rel_dir, dirpath, filenames in pruned_walk(home):
         try:
             st = os.lstat(path)
         except OSError:
+            continue
+        if stat.S_ISLNK(st.st_mode):
             continue
         # 資格情報の world-writable 判定（秘密スキャンより軽いので先に実施）
         if (st.st_mode & 0o002) and not any(rel.startswith(pre) for pre in ww_skip):
