@@ -8,12 +8,19 @@ log="$root/docs/health.log"
 H="${PUBLIC_HOST:-app.serpent.pp.ua}"
 ID_HOST="${ID_HOST:-id.serpent.pp.ua}"
 
-warn=0; fail=0
-line()  { printf '  %-42s %s\n' "$1" "$2"; }
-ok()    { line "$1" "OK ($2)"; }
-wrn()   { line "$1" "WARN ($2)"; warn=$((warn+1)); }
-ng()    { line "$1" "FAIL ($2)"; fail=$((fail+1)); }
-code()  { curl -q --noproxy '*' -s -o /dev/null -w '%{http_code}' --max-time 4 "$1" 2>/dev/null; }
+warn=0
+fail=0
+line() { printf '  %-42s %s\n' "$1" "$2"; }
+ok() { line "$1" "OK ($2)"; }
+wrn() {
+	line "$1" "WARN ($2)"
+	warn=$((warn + 1))
+}
+ng() {
+	line "$1" "FAIL ($2)"
+	fail=$((fail + 1))
+}
+code() { curl -q --noproxy '*' -s -o /dev/null -w '%{http_code}' --max-time 4 "$1" 2>/dev/null; }
 codeh() { curl -q --noproxy '*' -s -o /dev/null -w '%{http_code}' --max-time 4 -H "Host: $2" "$1" 2>/dev/null; }
 
 report="$(mktemp)"
@@ -21,21 +28,27 @@ report="$(mktemp)"
 	printf '\n===== %s =====\n' "$(date -Is)"
 	# ゲート
 	for p in 14181; do
-		c=$(code "http://127.0.0.1:$p/ping"); [ "$c" = 200 ] && ok "gate ping :$p" "$c" || ng "gate ping :$p" "$c"
+		c=$(code "http://127.0.0.1:$p/ping")
+		[ "$c" = 200 ] && ok "gate ping :$p" "$c" || ng "gate ping :$p" "$c"
 	done
 	# 入口
 	for pair in "https://$H/|302" "https://$ID_HOST/.well-known/openid-configuration|200"; do
-		u="${pair%|*}"; want="${pair#*|}"; c=$(code "$u")
+		u="${pair%|*}"
+		want="${pair#*|}"
+		c=$(code "$u")
 		[ "$c" = "$want" ] && ok "entry $(printf '%s' "$u" | sed "s|https://$H||")" "$c" || ng "entry $u" "$c"
 	done
-	c=$(codeh "http://127.0.0.1:14443/setup" "$ID_HOST"); [ "$c" = 404 ] && ok "setup blocked" "$c" || wrn "setup status" "$c"
+	c=$(codeh "http://127.0.0.1:14443/setup" "$ID_HOST")
+	[ "$c" = 404 ] && ok "setup blocked" "$c" || wrn "setup status" "$c"
 	# ホスト検証
 	for pair in "18889 $H" "14443 ${ID_HOST:-id.serpent.pp.ua}" "14445 $H" "14446 ${CODE_HOST:-code.serpent.pp.ua}"; do
-		set -- $pair; c=$(codeh "http://127.0.0.1:$1/" "attacker.invalid")
+		set -- $pair
+		c=$(codeh "http://127.0.0.1:$1/" "attacker.invalid")
 		[ "$c" = 400 ] && ok "host check :$1" "$c" || ng "host check :$1" "$c"
 	done
 	# DSH 本体と opencode ゲート（未認証の 401/302 は正常）
-	c=$(code http://127.0.0.1:3081/); [ "$c" != 000 ] && ok "dsh :3081" "$c" || ng "dsh :3081" "$c"
+	c=$(code http://127.0.0.1:3081/)
+	[ "$c" != 000 ] && ok "dsh :3081" "$c" || ng "dsh :3081" "$c"
 	# opencode 遮断
 	if sudo -n /usr/local/sbin/dsh-root-helper check-block 2>/dev/null; then ok "opencode tailnet block" "rule"; else wrn "opencode tailnet block" "missing"; fi
 	if ss -lntH '( sport = :49374 )' 2>/dev/null | grep -q '127.0.0.1:49374'; then
@@ -46,15 +59,15 @@ report="$(mktemp)"
 		wrn "opencode bind" "not loopback"
 	fi
 	# Serve
-	rc=$(curl -q --noproxy '*' -s --max-time 3 http://127.0.0.1:20242/ready 2>/dev/null \
-		| python3 -c 'import json,sys;print(json.load(sys.stdin).get("readyConnections",-1))' 2>/dev/null || echo -1)
+	rc=$(curl -q --noproxy '*' -s --max-time 3 http://127.0.0.1:20242/ready 2>/dev/null |
+		python3 -c 'import json,sys;print(json.load(sys.stdin).get("readyConnections",-1))' 2>/dev/null || echo -1)
 	if [ "${rc:--1}" -ge 1 ]; then ok "tunnel ready connections" "$rc"; else ng "tunnel ready connections" "${rc:--1}"; fi
 	# 証明書
 	if [ -f "$root/../.dsh/certs/cert.pem" ]; then :; fi
 	cert=/home/koppe/.dsh/certs/cert.pem
 	if [ -f "$cert" ]; then
 		end=$(openssl x509 -in "$cert" -noout -enddate 2>/dev/null | cut -d= -f2)
-		days=$(( ( $(date -d "$end" +%s 2>/dev/null || echo 0) - $(date +%s) ) / 86400 ))
+		days=$((($(date -d "$end" +%s 2>/dev/null || echo 0) - $(date +%s)) / 86400))
 		if [ "$days" -gt 30 ]; then ok "tls cert expiry" "${days}d"; else wrn "tls cert expiry" "${days}d"; fi
 	else wrn "tls cert expiry" "missing"; fi
 	# ディスク/メモリ
@@ -82,13 +95,15 @@ report="$(mktemp)"
 		# 最新の記録行で判定する（OK の探し直しはしない）
 		blast=$(grep -E '^[0-9]{4}-[0-9]{2}-[0-9]{2}T' "$blog" | tail -n1)
 		bwhen=$(printf '%s' "$blast" | cut -d' ' -f1)
-		ageh=$(( ( $(date +%s) - $(date -d "${bwhen:-@0}" +%s 2>/dev/null || echo 0) ) / 3600 ))
+		ageh=$((($(date +%s) - $(date -d "${bwhen:-@0}" +%s 2>/dev/null || echo 0)) / 3600))
 		if printf '%s' "$blast" | grep -q 'FAIL'; then
 			ng "last offsite backup" "FAIL ($(printf '%s' "$blast" | grep -oE 'step=[a-z-]+' | head -1))"
 		elif [ -z "$bwhen" ]; then
 			wrn "last offsite backup" "no record"
-		elif [ "$ageh" -le 26 ]; then ok "last offsite backup" "${ageh}h ago"
-		elif [ "$ageh" -le 54 ]; then wrn "last offsite backup" "${ageh}h ago"
+		elif [ "$ageh" -le 26 ]; then
+			ok "last offsite backup" "${ageh}h ago"
+		elif [ "$ageh" -le 54 ]; then
+			wrn "last offsite backup" "${ageh}h ago"
 		else ng "last offsite backup" "${ageh}h ago"; fi
 	else
 		wrn "last offsite backup" "no log"
@@ -98,12 +113,13 @@ report="$(mktemp)"
 	if [ -f "$vlog" ]; then
 		vline=$(grep -E '^[0-9]{4}-[0-9]{2}-[0-9]{2}T.*(PASS|FAIL)' "$vlog" | tail -n1)
 		vwhen=$(printf '%s' "$vline" | cut -d' ' -f1)
-		vage=$(( ( $(date +%s) - $(date -d "${vwhen:-@0}" +%s 2>/dev/null || echo 0) ) / 86400 ))
+		vage=$((($(date +%s) - $(date -d "${vwhen:-@0}" +%s 2>/dev/null || echo 0)) / 86400))
 		if printf '%s' "$vline" | grep -q 'FAIL'; then
 			ng "backup verify" "FAIL ($(printf '%s' "$vwhen" | cut -c1-10))"
 		elif [ -z "$vwhen" ]; then
 			wrn "backup verify" "no record"
-		elif [ "$vage" -le 8 ]; then ok "backup verify" "$(printf '%s' "$vwhen" | cut -c1-10) (${vage}d)"
+		elif [ "$vage" -le 8 ]; then
+			ok "backup verify" "$(printf '%s' "$vwhen" | cut -c1-10) (${vage}d)"
 		else wrn "backup verify" "${vage}d"; fi
 	else
 		wrn "backup verify" "no log"
@@ -115,7 +131,7 @@ report="$(mktemp)"
 		latest=$(ls -1d /mnt/timeshift/timeshift/snapshots/*/ 2>/dev/null | sort | tail -n1)
 		if [ -n "$latest" ]; then
 			hd=$(date -d "@$(stat -c %Y "$latest")" +%Y-%m-%d 2>/dev/null)
-			age=$(( ( $(date +%s) - $(stat -c %Y "$latest") ) / 86400 ))
+			age=$((($(date +%s) - $(stat -c %Y "$latest")) / 86400))
 			[ "$age" -le 15 ] && ok "timeshift snapshot" "${hd} (${age}d)" || wrn "timeshift snapshot" "${hd} (${age}d)"
 		else wrn "timeshift snapshot" "none"; fi
 	else wrn "timeshift mount" "not mounted"; fi
@@ -140,9 +156,9 @@ report="$(mktemp)"
 	# ディスク健全性（smartdの未読セクター検知）
 	# smartd repeats one message every ~30min, so count distinct device+count
 	# pairs rather than raw lines, and name the device the log actually reports.
-	sdc=$(journalctl -t smartd --since '24 hours ago' --no-pager -o cat 2>/dev/null \
-		| sed -nE 's|^Device: (/dev/[a-z0-9]+).*, ([0-9]+) Currently unreadable.*|\1(\2)|p' \
-		| sort -u | paste -sd, -)
+	sdc=$(journalctl -t smartd --since '24 hours ago' --no-pager -o cat 2>/dev/null |
+		sed -nE 's|^Device: (/dev/[a-z0-9]+).*, ([0-9]+) Currently unreadable.*|\1(\2)|p' |
+		sort -u | paste -sd, -)
 	if [ -n "$sdc" ]; then
 		wrn "disk pending sectors" "$sdc"
 	else
@@ -159,10 +175,12 @@ report="$(mktemp)"
 	# 依存advisoryの月次結果
 	alog="$root/docs/advisory-check.log"
 	if [ -f "$alog" ]; then
-		bad=$(awk '/^== advisory check/{blk=""} {blk=blk $0 "\n"} END{printf "%s", blk}' "$alog" \
-			| grep -E 'advisory=' | grep -vc 'advisory=none' || true)
-		if grep -q "SKIP:" "$alog" 2>/dev/null; then wrn "advisory check" "SKIP (token 無し等)"
-		elif [ "${bad:-0}" -eq 0 ]; then ok "advisory check" "none"
+		bad=$(awk '/^== advisory check/{blk=""} {blk=blk $0 "\n"} END{printf "%s", blk}' "$alog" |
+			grep -E 'advisory=' | grep -vc 'advisory=none' || true)
+		if grep -q "SKIP:" "$alog" 2>/dev/null; then
+			wrn "advisory check" "SKIP (token 無し等)"
+		elif [ "${bad:-0}" -eq 0 ]; then
+			ok "advisory check" "none"
 		else ng "advisory check" "${bad} non-none"; fi
 	else
 		wrn "advisory check" "no log"
@@ -171,15 +189,15 @@ report="$(mktemp)"
 	# watchdog の heartbeat（timer の最終発火が 10 分以内か）
 	wt=$(systemctl --user show -p LastTriggerUSec --value dsh-passkey-watchdog.timer 2>/dev/null)
 	case "$wt" in
-		""|n/a) wrn "watchdog heartbeat" "n/a" ;;
-		*)
-			wage=$(( ( $(date +%s) - $(date -d "$wt" +%s 2>/dev/null || echo 0) ) / 60 ))
-			[ "$wage" -le 10 ] && ok "watchdog heartbeat" "${wage}m" || ng "watchdog heartbeat" "${wage}m"
-			;;
+	"" | n/a) wrn "watchdog heartbeat" "n/a" ;;
+	*)
+		wage=$((($(date +%s) - $(date -d "$wt" +%s 2>/dev/null || echo 0)) / 60))
+		[ "$wage" -le 10 ] && ok "watchdog heartbeat" "${wage}m" || ng "watchdog heartbeat" "${wage}m"
+		;;
 	esac
 	# 公開ホスト名と Cloudflare ingress の整合（ホスト→サービス対応まで比較）
-	ing=$(curl -q --noproxy '*' -s --max-time 5 http://127.0.0.1:20242/config 2>/dev/null \
-		| python3 -c 'import json,sys;d=json.load(sys.stdin);print(",".join(sorted("%s->%s" % (i.get("hostname"), i.get("service")) for i in d.get("config",{}).get("ingress",[]) if i.get("hostname"))))' 2>/dev/null)
+	ing=$(curl -q --noproxy '*' -s --max-time 5 http://127.0.0.1:20242/config 2>/dev/null |
+		python3 -c 'import json,sys;d=json.load(sys.stdin);print(",".join(sorted("%s->%s" % (i.get("hostname"), i.get("service")) for i in d.get("config",{}).get("ingress",[]) if i.get("hostname"))))' 2>/dev/null)
 	want="app.serpent.pp.ua->http://127.0.0.1:14445,code.serpent.pp.ua->http://127.0.0.1:14446,id.serpent.pp.ua->http://127.0.0.1:14443"
 	if [ "$ing" = "$want" ]; then
 		ok "ingress hosts" "3 hosts mapped"
@@ -201,9 +219,11 @@ report="$(mktemp)"
 	if [ -f "$slog" ]; then
 		sline=$(grep -E 'secrets=' "$slog" | tail -n1)
 		sstamp=$(printf '%s' "$sline" | grep -oE '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[^ ]+' | head -1)
-		sage=$(( ( $(date +%s) - $(date -d "${sstamp:-@0}" +%s 2>/dev/null || echo 0) ) / 86400 ))
-		if [ "$sage" -gt 40 ]; then ng "security scan freshness" "${sage}d"
-		elif printf '%s' "$sline" | grep -q 'FAIL'; then wrn "security scan" "findings (${sage}d)"
+		sage=$((($(date +%s) - $(date -d "${sstamp:-@0}" +%s 2>/dev/null || echo 0)) / 86400))
+		if [ "$sage" -gt 40 ]; then
+			ng "security scan freshness" "${sage}d"
+		elif printf '%s' "$sline" | grep -q 'FAIL'; then
+			wrn "security scan" "findings (${sage}d)"
 		else ok "security scan" "PASS (${sage}d)"; fi
 	else
 		wrn "security scan" "no log"
@@ -213,10 +233,16 @@ report="$(mktemp)"
 	tfile="$root/trial/caddy/dsh-token.txt"
 	if [ -f "$tfile" ]; then
 		tval=$(tr -d '\n' <"$tfile" 2>/dev/null)
-		if [ -n "$tval" ] && tstart=$(systemctl --user show -p ExecMainStartTimestamp --value dsh-web-agentrouter 2>/dev/null)
-		tsince=$(date -d "$tstart" -Iseconds 2>/dev/null || echo "-24h")
-		journalctl --user -u dsh-web-agentrouter --since "$tsince" --no-pager -o cat 2>/dev/null | grep -qF "$tval"; then
-			ok "token freshness" "matches current process"
+		if [ -n "$tval" ] && tstart=$(systemctl --user show -p ExecMainStartTimestamp --value dsh-web-agentrouter 2>/dev/null); then
+			tsince=$(date -d "$tstart" -Iseconds 2>/dev/null || echo "-24h")
+			# `set -o pipefail` 下の `journalctl | grep -q` は、grep が先に終了して
+			# journalctl が SIGPIPE(141) になると一致していても偽 FAIL になる。
+			# 出力を変数に受けてから照合する（2026-12-02 に断続 FAIL を実測）。
+			jl=$(journalctl --user -u dsh-web-agentrouter --since "$tsince" --no-pager -o cat 2>/dev/null || true)
+			case "$jl" in
+			*"$tval"*) ok "token freshness" "matches current process" ;;
+			*) ng "token freshness" "stale or unknown" ;;
+			esac
 		else
 			ng "token freshness" "stale or unknown"
 		fi
@@ -230,7 +256,7 @@ report="$(mktemp)"
 		tline=$(grep -E 'RESULT: (PASS|FAIL)' "$tlog" | tail -n1)
 		tstamp=$(printf '%s' "$tline" | grep -oE '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[^ ]+' | head -1)
 		if [ -n "$tstamp" ]; then age_ref=$(date -d "$tstamp" +%s 2>/dev/null || echo 0); else age_ref=$(stat -c %Y "$tlog"); fi
-		tage=$(( ( $(date +%s) - ${age_ref:-0} ) / 86400 ))
+		tage=$((($(date +%s) - ${age_ref:-0}) / 86400))
 		if echo "$tline" | grep -q 'RESULT: PASS' && [ "$tage" -le 15 ]; then
 			ok "selftest" "PASS (${tage}d)"
 		elif [ "$tage" -gt 15 ]; then
@@ -261,14 +287,14 @@ report="$(mktemp)"
 	# 失敗unit
 	fu=$(systemctl --failed --no-legend 2>/dev/null | wc -l)
 	[ "$fu" -eq 0 ] && ok "failed system units" "$fu" || wrn "failed system units" "$fu"
-	uf=$(systemctl --user list-units --state=failed --no-legend --plain 2>/dev/null \
-		| awk '{print $1}' | grep -E '^(dsh-|cloudflared)' | grep -vc 'dsh-passkey-stack' || true)
+	uf=$(systemctl --user list-units --state=failed --no-legend --plain 2>/dev/null |
+		awk '{print $1}' | grep -E '^(dsh-|cloudflared)' | grep -vc 'dsh-passkey-stack' || true)
 	if [ "${uf:-0}" -eq 0 ]; then
 		others=$(systemctl --user list-units --state=failed --no-legend --plain 2>/dev/null | grep -vcE '^(dsh-|cloudflared)' || true)
 		ok "DSH関連の failed user units" "0 (他 ${others:-0} は対象外)"
 	else
-		names=$(systemctl --user list-units --state=failed --no-legend --plain 2>/dev/null \
-			| awk '{print $1}' | grep -E '^(dsh-|cloudflared)' | paste -sd, - | cut -c1-90)
+		names=$(systemctl --user list-units --state=failed --no-legend --plain 2>/dev/null |
+			awk '{print $1}' | grep -E '^(dsh-|cloudflared)' | paste -sd, - | cut -c1-90)
 		ng "DSH関連の failed user units" "${uf} (${names})"
 	fi
 } >"$report" 2>&1
