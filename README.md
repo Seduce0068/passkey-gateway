@@ -13,7 +13,8 @@ Tailscale は撤去済み（`ts.net` 参照は稼働設定から 0 件）。
 | 認証 | oauth2-proxy（agent） | `127.0.0.1:14181` |
 | IdP | Pocket ID v2.19.3 | `127.0.0.1:14111` |
 | DSH | `dsh-web-agentrouter` | `127.0.0.1:3081` |
-| 公開 | cloudflared（4 接続） | 外向きのみ |
+| opencode ゲート | `login-entry/Caddyfile.login` | `127.0.0.1:14446` → `:14183` → `:49374` |
+| 公開 | cloudflared（4 接続） | 外向きのみ（app / id / code の 3 ホスト） |
 
 - ホスト名の正: `site.env`（監視スクリプトが参照。compose / Caddyfile は直書きが残る）
 - 退役: `:18888`（/trial）・`:18890`（443 web）・`:18891`（opencode）・DSH 3080

@@ -41,7 +41,12 @@
 
 		# PWA cold launch fetches these shell assets before any session exists.
 		# Static/public only: no API or conversation data bypasses forward_auth.
-		@publicPwa path /sw.js /manifest.webmanifest /dsh-mobile-maxxing.webmanifest /icon-192.png /icon-512.png /icon-maskable-512.png /apple-touch-icon.png /favicon.svg /pwa/icon-192.png /pwa/icon-512.png /pwa/apple-touch-icon.png /pwa/favicon.svg
+		# 正規化差 (//, /./, %2f, 大文字) を突いたゲート迂回を落とす
+		@odd_uri expression {http.request.uri}.contains("//") || {http.request.uri}.contains("/./") || {http.request.uri}.contains("%2f") || {http.request.uri}.contains("%2F")
+		handle @odd_uri {
+			respond "不正なパスです。 / Invalid path." 404
+		}
+		@publicPwa path_regexp pwa ^/(sw\.js|manifest\.webmanifest|dsh-mobile-maxxing\.webmanifest|icon-192\.png|icon-512\.png|icon-maskable-512\.png|apple-touch-icon\.png|favicon\.svg|pwa/icon-192\.png|pwa/icon-512\.png|pwa/apple-touch-icon\.png|pwa/favicon\.svg)$
 		handle @publicPwa {
 			reverse_proxy {$DSH_AGENT_UPSTREAM:127.0.0.1:3081} {
 				header_up Host {hostport}
