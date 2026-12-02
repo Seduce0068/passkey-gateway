@@ -1,6 +1,6 @@
 # 状況ダッシュボード
 
-更新: 2026-12-02T23:15:28+09:00
+更新: 2026-12-02T23:21:43+09:00
 
 ## 健康
       disk pending sectors                       WARN (/dev/sdb(8))
@@ -16,7 +16,7 @@
 
 ## セキュリティ
 - 最終スキャン: 2026-12-02T20:31:25+09:00 PASS secrets=0 world_writable=0 bad_perms=0
-- selftest: 2026-12-02T23:15:27+09:00 RESULT: PASS
+- selftest: 2026-12-02T23:16:03+09:00 RESULT: PASS
 - CI dsh-config: no-run
 - CI grobalOpencodeSettings: no-run
 - CI jarvis: no-run
@@ -31,12 +31,12 @@
 - opencode: uncommitted=4 unpushed=121
 
 ## タイマー次回
-- 23:15:38 JST 6s dsh-token-export.service
-- 23:16:13 JST 41s dsh-passkey-watchdog.service
+- 23:21:47 JST 954ms dsh-gate-guard.service
+- 23:21:55 JST 8s dsh-token-export.service
+- 23:22:18 JST 32s dsh-passkey-watchdog.service
 - 03:01:29 JST 3h dsh-update.service
 - 04:07:07 JST 4h dsh-backup-offsite.service
 - 08:09:17 JST 8h dsh-health-report.service
-- 05:00:40 JST 4 dsh-backup-verify.service
 
 ## jarvisデプロイ
     == RESULT: DANGER（実行時機能不全・サービス停止によるE2E不能・危険な設定。SKIP は OK として扱わない。上記を解消してからデプロイ） ==

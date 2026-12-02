@@ -1,15 +1,15 @@
 # DSHパスキー認証 — 導入準備
 
-**2026-12-02 に本番切り替え済み。** 公開は `https://app.serpent.pp.ua/`（DSH）と
-`https://id.serpent.pp.ua/`（Pocket ID）の 2 ホストのみで、Cloudflare Tunnel 経由。
+**2026-12-02 に本番切り替え済み。** 公開は `https://app.serpent.pp.ua/`（DSH）・`https://id.serpent.pp.ua/`（Pocket ID）・
+`https://code.serpent.pp.ua/`（opencode）の **3 ホスト**で、Cloudflare Tunnel 経由。
 Tailscale は撤去済み（`ts.net` 参照は稼働設定から 0 件）。
 
 現行構成の要点:
 
 | 層 | 実体 | 待受 |
 | --- | --- | --- |
-| 入口 Caddy | `login-entry/Caddyfile.login` | `127.0.0.1:14443`（id）/ `14445`（app） |
-| ゲート Caddy | `trial/caddy/Caddyfile.gate` | `127.0.0.1:18889` のみ |
+| 入口 Caddy | `login-entry/Caddyfile.login` | `14443`（id）/ `14445`（app）/ `14446`（code）/ `14490`（health） |
+| ゲート Caddy | `trial/caddy/Caddyfile.gate` | `127.0.0.1:18889` / `14491`（health） |
 | 認証 | oauth2-proxy（agent） | `127.0.0.1:14181` |
 | IdP | Pocket ID v2.19.3 | `127.0.0.1:14111` |
 | DSH | `dsh-web-agentrouter` | `127.0.0.1:3081` |

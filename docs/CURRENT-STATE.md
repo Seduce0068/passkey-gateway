@@ -8,7 +8,7 @@
 | --- | --- | --- | --- |
 | `app.serpent.pp.ua` | DSH Web | `127.0.0.1:14445` → `:18889` → `:3081` | 302 → `/oauth2/sign_in` |
 | `id.serpent.pp.ua` | Pocket ID（パスキー IdP） | `127.0.0.1:14443` → `:14111` | 200 |
-| `code.serpent.pp.ua` | opencode Web UI | `127.0.0.1:14446` → `:49374` | 302 → `/oauth2/sign_in` |
+| `code.serpent.pp.ua` | opencode Web UI | `127.0.0.1:14446` → forward_auth `:14183` → `:49374` | 302 → `/oauth2/sign_in` |
 
 - 経路: Cloudflare Tunnel（cloudflared 4 接続、外向きのみ、ingress はダッシュボード管理）
 - 認証: oauth2-proxy（agent `:14181` / code `:14183`）→ Pocket ID v2.19.3
@@ -24,6 +24,7 @@
 | 18889 | ゲート Caddy | loopback |
 | 3081 | DSH agentrouter | loopback |
 | 20242 | cloudflared metrics | loopback |
+| 14490 / 14491 | 入口/ゲートの health エンドポイント | loopback |
 
 ## 運用コマンド
 

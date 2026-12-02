@@ -28,7 +28,7 @@
 - **理由**: 費用ゼロで TLS 終端・WAF・レート制限が得られる。Tailscale は撤去。
 - **状態**: 2026-12-02 完了。詳細: 設計レポート `2026-12-02-dsh-tailscale-exit-design.md`。
 
-## D6. Tailscale依存を暫定許容
+## D6. Tailscale 依存の解消（旧: 暫定許容）
 - **決定**: Tailscale 依存を**解消済み**（tailscaled inactive/disabled、`ts.net` 参照 0 件）。
 - **理由**: サブスク不要の Tunnel へ移行し、公開面を Cloudflare に集約。
 - **状態**: 完了（2026-12-02）。戻し手順は設計レポート §8。
