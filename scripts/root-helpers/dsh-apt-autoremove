@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+set -euo pipefail
+exec /usr/bin/apt -o DPkg::Lock::Timeout=600 autoremove -y

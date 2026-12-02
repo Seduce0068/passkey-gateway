@@ -1,0 +1,16 @@
+--- a/.dsh-agentrouter/profiles/agentrouter/cordis.patch.yml
++++ b/.dsh-agentrouter/profiles/agentrouter/cordis.patch.yml
+@@ -567,3 +567,13 @@
+           Authorization: !!js '`Bearer ${process.env.GITHUB_MCP_TOKEN}`'
+         toolCallTimeoutMs: 60000
+         failOnStartupError: false
++
++- insert:
++    - id: mcp-jarvis
++      name: '@deepseek-ai/dsh-mcp-client'
++      config:
++        serverName: jarvis
++        transport: streamable-http
++        url: http://127.0.0.1:8082/mcp
++        toolCallTimeoutMs: 60000
++        failOnStartupError: false

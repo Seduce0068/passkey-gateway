@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Fixed snap refresh behind sudo; an optional snap name is validated here.
+set -euo pipefail
+case "${#}" in
+0) exec /usr/bin/snap refresh ;;
+1)
+	[[ "${1}" =~ ^[a-z0-9][a-z0-9-]*$ ]] || { echo "dsh-snap-refresh: invalid snap name" >&2; exit 2; }
+	exec /usr/bin/snap refresh "${1}"
+	;;
+*) echo "dsh-snap-refresh: too many arguments" >&2; exit 2 ;;
+esac

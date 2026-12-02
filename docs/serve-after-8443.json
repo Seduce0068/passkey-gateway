@@ -1,0 +1,29 @@
+{
+  "TCP": {
+    "443": {
+      "HTTPS": true
+    },
+    "8443": {
+      "HTTPS": true
+    }
+  },
+  "Web": {
+    "onoderakeita-systemproductname.tailb706b0.ts.net:443": {
+      "Handlers": {
+        "/": {
+          "Proxy": "http://127.0.0.1:3080"
+        },
+        "/agent": {
+          "Proxy": "http://127.0.0.1:3081"
+        }
+      }
+    },
+    "onoderakeita-systemproductname.tailb706b0.ts.net:8443": {
+      "Handlers": {
+        "/": {
+          "Proxy": "http://127.0.0.1:14443"
+        }
+      }
+    }
+  }
+}

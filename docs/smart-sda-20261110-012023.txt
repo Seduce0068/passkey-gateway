@@ -1,0 +1,194 @@
++ /usr/sbin/smartctl -a /dev/sda
+smartctl 7.5 2025-04-30 r5714 [x86_64-linux-7.0.0-43-generic] (local build)
+Copyright (C) 2002-25, Bruce Allen, Christian Franke, www.smartmontools.org
+
+=== START OF INFORMATION SECTION ===
+Model Family:     Toshiba 3.5" DT01ACA... Desktop HDD
+Device Model:     TOSHIBA DT01ACA100
+Serial Number:    Y3U9ZRPNS
+LU WWN Device Id: 5 000039 ff7d2a235
+Firmware Version: MS2OA750
+User Capacity:    1,000,204,886,016 bytes [1.00 TB]
+Sector Sizes:     512 bytes logical, 4096 bytes physical
+Rotation Rate:    7200 rpm
+Form Factor:      3.5 inches
+Device is:        In smartctl database 7.5/5706
+ATA Version is:   ATA8-ACS T13/1699-D revision 4
+SATA Version is:  SATA 3.0, 6.0 Gb/s (current: 6.0 Gb/s)
+Local Time is:    Tue Nov 10 01:20:23 2026 JST
+SMART support is: Available - device has SMART capability.
+SMART support is: Enabled
+
+=== START OF READ SMART DATA SECTION ===
+SMART overall-health self-assessment test result: PASSED
+
+General SMART Values:
+Offline data collection status:  (0x82)	Offline data collection activity
+					was completed without error.
+					Auto Offline Data Collection: Enabled.
+Self-test execution status:      (   0)	The previous self-test routine completed
+					without error or no self-test has ever 
+					been run.
+Total time to complete Offline 
+data collection: 		( 7264) seconds.
+Offline data collection
+capabilities: 			 (0x5b) SMART execute Offline immediate.
+					Auto Offline data collection on/off support.
+					Suspend Offline collection upon new
+					command.
+					Offline surface scan supported.
+					Self-test supported.
+					No Conveyance Self-test supported.
+					Selective Self-test supported.
+SMART capabilities:            (0x0003)	Saves SMART data before entering
+					power-saving mode.
+					Supports SMART auto save timer.
+Error logging capability:        (0x01)	Error logging supported.
+					General Purpose Logging supported.
+Short self-test routine 
+recommended polling time: 	 (   1) minutes.
+Extended self-test routine
+recommended polling time: 	 ( 121) minutes.
+SCT capabilities: 	       (0x003d)	SCT Status supported.
+					SCT Error Recovery Control supported.
+					SCT Feature Control supported.
+					SCT Data Table supported.
+
+SMART Attributes Data Structure revision number: 16
+Vendor Specific SMART Attributes with Thresholds:
+ID# ATTRIBUTE_NAME          FLAG     VALUE WORST THRESH TYPE      UPDATED  WHEN_FAILED RAW_VALUE
+  1 Raw_Read_Error_Rate     0x000b   100   100   016    Pre-fail  Always       -       0
+  2 Throughput_Performance  0x0005   141   141   054    Pre-fail  Offline      -       72
+  3 Spin_Up_Time            0x0007   124   124   024    Pre-fail  Always       -       184 (Average 186)
+  4 Start_Stop_Count        0x0012   096   096   000    Old_age   Always       -       17496
+  5 Reallocated_Sector_Ct   0x0033   100   100   005    Pre-fail  Always       -       0
+  7 Seek_Error_Rate         0x000b   100   100   067    Pre-fail  Always       -       0
+  8 Seek_Time_Performance   0x0005   113   113   020    Pre-fail  Offline      -       35
+  9 Power_On_Hours          0x0012   096   096   000    Old_age   Always       -       33405
+ 10 Spin_Retry_Count        0x0013   100   100   060    Pre-fail  Always       -       0
+ 12 Power_Cycle_Count       0x0032   100   100   000    Old_age   Always       -       3727
+192 Power-Off_Retract_Count 0x0032   086   086   000    Old_age   Always       -       17575
+193 Load_Cycle_Count        0x0012   086   086   000    Old_age   Always       -       17575
+194 Temperature_Celsius     0x0002   193   193   000    Old_age   Always       -       31 (Min/Max -1/50)
+196 Reallocated_Event_Count 0x0032   100   100   000    Old_age   Always       -       0
+197 Current_Pending_Sector  0x0022   100   100   000    Old_age   Always       -       8
+198 Offline_Uncorrectable   0x0008   100   100   000    Old_age   Offline      -       0
+199 UDMA_CRC_Error_Count    0x000a   200   200   000    Old_age   Always       -       0
+
+SMART Error Log Version: 1
+ATA Error Count: 17 (device log contains only the most recent five errors)
+	CR = Command Register [HEX]
+	FR = Features Register [HEX]
+	SC = Sector Count Register [HEX]
+	SN = Sector Number Register [HEX]
+	CL = Cylinder Low Register [HEX]
+	CH = Cylinder High Register [HEX]
+	DH = Device/Head Register [HEX]
+	DC = Device Command Register [HEX]
+	ER = Error register [HEX]
+	ST = Status register [HEX]
+Powered_Up_Time is measured from power on, and printed as
+DDd+hh:mm:SS.sss where DD=days, hh=hours, mm=minutes,
+SS=sec, and sss=millisec. It "wraps" after 49.710 days.
+
+Error 17 occurred at disk power-on lifetime: 31902 hours (1329 days + 6 hours)
+  When the command that caused the error occurred, the device was active or idle.
+
+  After command completion occurred, registers were:
+  ER ST SC SN CL CH DH
+  -- -- -- -- -- -- --
+  40 51 08 78 2c ae 05  Error: UNC at LBA = 0x05ae2c78 = 95300728
+
+  Commands leading to the command that caused the error were:
+  CR FR SC SN CL CH DH DC   Powered_Up_Time  Command/Feature_Name
+  -- -- -- -- -- -- -- --  ----------------  --------------------
+  60 08 b8 78 2c ae 40 00      05:32:12.126  READ FPDMA QUEUED
+  2f 00 01 10 00 00 e0 00      05:32:12.126  READ LOG EXT
+  60 08 b0 78 2c ae 40 00      05:32:08.350  READ FPDMA QUEUED
+  2f 00 01 10 00 00 e0 00      05:32:08.349  READ LOG EXT
+  60 08 a8 78 2c ae 40 00      05:32:04.573  READ FPDMA QUEUED
+
+Error 16 occurred at disk power-on lifetime: 31902 hours (1329 days + 6 hours)
+  When the command that caused the error occurred, the device was active or idle.
+
+  After command completion occurred, registers were:
+  ER ST SC SN CL CH DH
+  -- -- -- -- -- -- --
+  40 51 08 78 2c ae 05  Error: UNC at LBA = 0x05ae2c78 = 95300728
+
+  Commands leading to the command that caused the error were:
+  CR FR SC SN CL CH DH DC   Powered_Up_Time  Command/Feature_Name
+  -- -- -- -- -- -- -- --  ----------------  --------------------
+  60 08 b0 78 2c ae 40 00      05:32:08.350  READ FPDMA QUEUED
+  2f 00 01 10 00 00 e0 00      05:32:08.349  READ LOG EXT
+  60 08 a8 78 2c ae 40 00      05:32:04.573  READ FPDMA QUEUED
+  2f 00 01 10 00 00 e0 00      05:32:04.573  READ LOG EXT
+  60 08 a0 78 2c ae 40 00      05:32:00.797  READ FPDMA QUEUED
+
+Error 15 occurred at disk power-on lifetime: 31902 hours (1329 days + 6 hours)
+  When the command that caused the error occurred, the device was active or idle.
+
+  After command completion occurred, registers were:
+  ER ST SC SN CL CH DH
+  -- -- -- -- -- -- --
+  40 51 08 78 2c ae 05  Error: UNC at LBA = 0x05ae2c78 = 95300728
+
+  Commands leading to the command that caused the error were:
+  CR FR SC SN CL CH DH DC   Powered_Up_Time  Command/Feature_Name
+  -- -- -- -- -- -- -- --  ----------------  --------------------
+  60 08 a8 78 2c ae 40 00      05:32:04.573  READ FPDMA QUEUED
+  2f 00 01 10 00 00 e0 00      05:32:04.573  READ LOG EXT
+  60 08 a0 78 2c ae 40 00      05:32:00.797  READ FPDMA QUEUED
+  2f 00 01 10 00 00 e0 00      05:32:00.796  READ LOG EXT
+  60 08 98 78 2c ae 40 00      05:31:57.020  READ FPDMA QUEUED
+
+Error 14 occurred at disk power-on lifetime: 31902 hours (1329 days + 6 hours)
+  When the command that caused the error occurred, the device was active or idle.
+
+  After command completion occurred, registers were:
+  ER ST SC SN CL CH DH
+  -- -- -- -- -- -- --
+  40 51 08 78 2c ae 05  Error: UNC at LBA = 0x05ae2c78 = 95300728
+
+  Commands leading to the command that caused the error were:
+  CR FR SC SN CL CH DH DC   Powered_Up_Time  Command/Feature_Name
+  -- -- -- -- -- -- -- --  ----------------  --------------------
+  60 08 a0 78 2c ae 40 00      05:32:00.797  READ FPDMA QUEUED
+  2f 00 01 10 00 00 e0 00      05:32:00.796  READ LOG EXT
+  60 08 98 78 2c ae 40 00      05:31:57.020  READ FPDMA QUEUED
+  2f 00 01 10 00 00 e0 00      05:31:57.020  READ LOG EXT
+  60 08 90 78 2c ae 40 00      05:31:53.242  READ FPDMA QUEUED
+
+Error 13 occurred at disk power-on lifetime: 31902 hours (1329 days + 6 hours)
+  When the command that caused the error occurred, the device was active or idle.
+
+  After command completion occurred, registers were:
+  ER ST SC SN CL CH DH
+  -- -- -- -- -- -- --
+  40 51 08 78 2c ae 05  Error: UNC at LBA = 0x05ae2c78 = 95300728
+
+  Commands leading to the command that caused the error were:
+  CR FR SC SN CL CH DH DC   Powered_Up_Time  Command/Feature_Name
+  -- -- -- -- -- -- -- --  ----------------  --------------------
+  60 08 98 78 2c ae 40 00      05:31:57.020  READ FPDMA QUEUED
+  2f 00 01 10 00 00 e0 00      05:31:57.020  READ LOG EXT
+  60 08 90 78 2c ae 40 00      05:31:53.242  READ FPDMA QUEUED
+  2f 00 01 10 00 00 e0 00      05:31:48.180  READ LOG EXT
+  60 08 88 78 2c ae 40 00      05:31:44.404  READ FPDMA QUEUED
+
+SMART Self-test log structure revision number 1
+No self-tests have been logged.  [To run self-tests, use: smartctl -t]
+
+SMART Selective self-test log data structure revision number 1
+ SPAN  MIN_LBA  MAX_LBA  CURRENT_TEST_STATUS
+    1        0        0  Not_testing
+    2        0        0  Not_testing
+    3        0        0  Not_testing
+    4        0        0  Not_testing
+    5        0        0  Not_testing
+Selective self-test flags (0x0):
+  After scanning selected spans, do NOT read-scan remainder of disk.
+If Selective self-test is pending on power-up, resume after 0 minute delay.
+
+The above only provides legacy SMART information - try 'smartctl -x' for more
+

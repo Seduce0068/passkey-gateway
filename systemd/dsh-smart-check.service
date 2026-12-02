@@ -1,0 +1,7 @@
+[Unit]
+Description=Monthly SMART health capture (HDD/NVMe)
+After=local-fs.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/dsh-smart-check

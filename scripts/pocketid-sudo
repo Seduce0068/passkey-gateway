@@ -1,0 +1,232 @@
+#!/usr/bin/env python3
+"""Pocket ID device flow を使った sudo 用 PAM 認証スクリプト。
+
+- pam_exec.so から呼ばれる想定（root所有・0700）
+- 公開OIDCクライアント + device code grant を使用（秘密情報なし）
+- id_token を JWKS で署名検証し、issuer/audience/email を確認する
+"""
+import base64
+import json
+import os
+import sys
+import syslog
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+
+CONF = "/etc/pocketid-sudo.conf"
+LOG = "/var/log/pocketid-sudo.log"
+REQ_DIR = "/run/pocketid-sudo"
+REQ_FILE = REQ_DIR + "/latest"
+
+
+def log(msg):
+    syslog.openlog("pocketid-sudo")
+    syslog.syslog(syslog.LOG_INFO, msg)
+    try:
+        with open(LOG, "a", encoding="utf-8") as fh:
+            fh.write(time.strftime("%Y-%m-%dT%H:%M:%S%z ") + msg + "\n")
+        os.chmod(LOG, 0o600)
+    except Exception:
+        pass
+
+
+def read_conf(path):
+    conf = {}
+    with open(path, "r", encoding="utf-8") as fh:
+        for line in fh:
+            line = line.strip()
+            if not line or line.startswith("#") or line.startswith("["):
+                continue
+            if "=" in line:
+                k, v = line.split("=", 1)
+                conf[k.strip()] = v.strip()
+    return conf
+
+
+def post_form(url, data):
+    body = urllib.parse.urlencode(data).encode()
+    req = urllib.request.Request(url, data=body, method="POST",
+                                 headers={"Content-Type": "application/x-www-form-urlencoded"})
+    with urllib.request.urlopen(req, timeout=20) as resp:
+        return json.loads(resp.read().decode())
+
+
+def get_json(url):
+    with urllib.request.urlopen(url, timeout=20) as resp:
+        return json.loads(resp.read().decode())
+
+
+def notify_user(url, code):
+    """koppeのデスクトップへ通知し、ブラウザで承認ページを開く（失敗しても続行）"""
+    import subprocess
+    env = {
+        "PATH": "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+        "XDG_RUNTIME_DIR": "/run/user/1000",
+        "WAYLAND_DISPLAY": "wayland-0",
+        "DISPLAY": ":1",
+        "DBUS_SESSION_BUS_ADDRESS": "unix:path=/run/user/1000/bus",
+        "HOME": "/home/koppe",
+        "USER": "koppe",
+    }
+    base = ["/usr/sbin/runuser", "-u", "koppe", "--", "/usr/bin/env"]
+    try:
+        subprocess.run(base + [f"{k}={v}" for k, v in env.items()] +
+                       ["notify-send", "Pocket ID パスキー承認",
+                        f"コード: {code}\n{url}"],
+                       timeout=5, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    except Exception:
+        pass
+    try:
+        subprocess.Popen(base + [f"{k}={v}" for k, v in env.items()] +
+                         ["xdg-open", url],
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    except Exception:
+        pass
+
+
+def show(msg):
+    # 端末があれば /dev/tty、なければ stderr
+    for stream in (sys.stderr,):
+        try:
+            stream.write(msg + "\n")
+            stream.flush()
+        except Exception:
+            pass
+    try:
+        with open("/dev/tty", "w", encoding="utf-8") as tty:
+            tty.write(msg + "\n")
+            tty.flush()
+    except Exception:
+        pass
+
+
+def decode_payload(token):
+    part = token.split(".")[1]
+    part += "=" * (-len(part) % 4)
+    return json.loads(base64.urlsafe_b64decode(part.encode()))
+
+
+def main():
+    if os.geteuid() != 0:
+        show("pocketid-sudo: rootで実行してください")
+        return 1
+    if not os.path.exists(CONF):
+        show(f"pocketid-sudo: 設定がありません: {CONF}")
+        return 1
+    log(f"start PAM_USER={os.environ.get('PAM_USER','')}")
+    conf = read_conf(CONF)
+    issuer = conf.get("issuer", "").rstrip("/")
+    client_id = conf.get("client_id", "")
+    allowed_email = conf.get("allowed_email", "").lower()
+    timeout = int(conf.get("timeout", "120"))
+    if not issuer or not client_id or not allowed_email:
+        show("pocketid-sudo: issuer/client_id/allowed_email を設定してください")
+        return 1
+    # sudo対象ユーザー確認
+    pam_user = os.environ.get("PAM_USER", "")
+    if pam_user and pam_user != "koppe":
+        show(f"pocketid-sudo: ユーザー {pam_user} は対象外です")
+        return 1
+
+    try:
+        disco = get_json(issuer + "/.well-known/openid-configuration")
+        device_ep = disco["device_authorization_endpoint"]
+        token_ep = disco["token_endpoint"]
+        jwks_uri = disco["jwks_uri"]
+        dev = post_form(device_ep, {"client_id": client_id, "scope": "openid email profile"})
+    except Exception as exc:
+        show(f"pocketid-sudo: Pocket IDに接続できません: {exc}")
+        return 1
+
+    device_code = dev.get("device_code", "")
+    user_code = dev.get("user_code", "")
+    verify = dev.get("verification_uri_complete") or dev.get("verification_uri", "")
+    interval = max(2, int(dev.get("interval", 5)))
+    try:
+        os.makedirs(REQ_DIR, mode=0o755, exist_ok=True)
+        with open(REQ_FILE, "w", encoding="utf-8") as fh:
+            fh.write(f"{verify}\ncode={user_code}\n")
+        os.chmod(REQ_FILE, 0o644)
+    except Exception as exc:
+        log(f"request file write failed: {exc}")
+    log(f"device request issued")
+    notify_user(verify, user_code)
+    show("")
+    show("== Pocket IDでパスキー承認してください ==")
+    show(f"  URL : {verify}")
+    show(f"  コード: {user_code}")
+    show(f"  （{timeout}秒以内。キャンセルは Ctrl-C）")
+    show("")
+
+    deadline = time.time() + timeout
+    token = None
+    while time.time() < deadline:
+        time.sleep(interval)
+        try:
+            res = post_form(token_ep, {
+                "grant_type": "urn:ietf:params:oauth:grant-type:device_code",
+                "device_code": device_code,
+                "client_id": client_id,
+            })
+        except urllib.error.HTTPError as exc:
+            try:
+                err = json.loads(exc.read().decode())
+            except Exception:
+                err = {}
+            if err.get("error") == "authorization_pending":
+                continue
+            if err.get("error") == "slow_down":
+                interval += 2
+                continue
+            show(f"pocketid-sudo: 認証失敗: {err.get('error', exc.code)}")
+            return 1
+        except Exception as exc:
+            show(f"pocketid-sudo: ポーリング失敗: {exc}")
+            return 1
+        token = res
+        break
+    if token is None:
+        log("timeout")
+        show("pocketid-sudo: タイムアウトしました")
+        return 1
+
+    id_token = token.get("id_token", "")
+    if not id_token:
+        show("pocketid-sudo: id_tokenがありません（scope openid を確認）")
+        return 1
+
+    try:
+        import jwt
+        from jwt import PyJWKClient
+        jwks_client = PyJWKClient(jwks_uri)
+        signing_key = jwks_client.get_signing_key_from_jwt(id_token)
+        claims = jwt.decode(
+            id_token,
+            signing_key.key,
+            algorithms=["RS256", "ES256", "EdDSA"],
+            audience=client_id,
+            issuer=issuer,
+            options={"verify_exp": True},
+        )
+    except Exception as exc:
+        show(f"pocketid-sudo: id_token検証失敗: {exc}")
+        return 1
+
+    email = str(claims.get("email", "")).lower()
+    if email != allowed_email:
+        show(f"pocketid-sudo: 許可されていないユーザーです: {email or '(emailなし)'}")
+        return 1
+
+    try:
+        os.remove(REQ_FILE)
+    except Exception:
+        pass
+    log(f"success email={email}")
+    show("pocketid-sudo: パスキー承認 OK")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

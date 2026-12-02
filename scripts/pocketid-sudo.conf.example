@@ -1,0 +1,9 @@
+[pocketid]
+# Pocket IDのissuer（discoveryのissuerと一致）
+issuer = https://onoderakeita-systemproductname.tailb706b0.ts.net:8443
+# Pocket ID管理画面で作成した「公開クライアント」のClient ID
+client_id = <CLIENT_ID>
+# sudoを許可するユーザーのメールアドレス（Pocket IDのemail claim）
+allowed_email = keitaonodera0903@gmail.com
+# 承認待ちの最大秒数
+timeout = 120
