@@ -177,6 +177,16 @@ report="$(mktemp)"
 			[ "$wage" -le 10 ] && ok "watchdog heartbeat" "${wage}m" || ng "watchdog heartbeat" "${wage}m"
 			;;
 	esac
+	# 公開ホスト名と Cloudflare ingress の整合
+	ing=$(curl -q --noproxy '*' -s --max-time 5 http://127.0.0.1:20242/config 2>/dev/null \
+		| python3 -c 'import json,sys;print(",".join(sorted(h for h in (i.get("hostname") for i in json.load(sys.stdin).get("config",{}).get("ingress",[])) if h)))' 2>/dev/null)
+	want=$(printf '%s\n' "${PUBLIC_HOST:-}" "${ID_HOST:-}" "${CODE_HOST:-}" | grep -v '^$' | sort | paste -sd, -)
+	if [ -n "$ing" ] && [ "$ing" = "$want" ]; then
+		ok "ingress hosts" "$ing"
+	else
+		ng "ingress hosts" "expected=$want actual=${ing:-none}"
+	fi
+
 	# watchdog 自身の直近結果（timer が動いていても失敗している場合を拾う）
 	wres=$(systemctl --user show -p Result --value dsh-passkey-watchdog.service 2>/dev/null)
 	wcode=$(systemctl --user show -p ExecMainStatus --value dsh-passkey-watchdog.service 2>/dev/null)
@@ -253,7 +263,14 @@ report="$(mktemp)"
 	[ "$fu" -eq 0 ] && ok "failed system units" "$fu" || wrn "failed system units" "$fu"
 	uf=$(systemctl --user list-units --state=failed --no-legend --plain 2>/dev/null \
 		| awk '{print $1}' | grep -E '^(dsh-|cloudflared)' | grep -vc 'dsh-passkey-stack' || true)
-	[ "${uf:-0}" -eq 0 ] && ok "DSH関連の failed user units" "${uf:-0}" || ng "DSH関連の failed user units" "${uf:-0}"
+	if [ "${uf:-0}" -eq 0 ]; then
+		others=$(systemctl --user list-units --state=failed --no-legend --plain 2>/dev/null | grep -vcE '^(dsh-|cloudflared)' || true)
+		ok "DSH関連の failed user units" "0 (他 ${others:-0} は対象外)"
+	else
+		names=$(systemctl --user list-units --state=failed --no-legend --plain 2>/dev/null \
+			| awk '{print $1}' | grep -E '^(dsh-|cloudflared)' | paste -sd, - | cut -c1-90)
+		ng "DSH関連の failed user units" "${uf} (${names})"
+	fi
 } >"$report" 2>&1
 
 cat "$report"
