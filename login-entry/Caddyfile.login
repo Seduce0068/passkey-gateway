@@ -26,7 +26,7 @@
 	@wrong_host not host {$ID_HOST:invalid.invalid}
 	handle @wrong_host {
 		header Content-Type "text/html; charset=utf-8"
-		respond "<html lang=ja><head><meta charset=utf-8><title>400</title></head><body><h1>不正なホスト名です</h1><p>Invalid host. Please use https://{$PUBLIC_HOST:invalid.invalid}/</p></body></html>" 400
+		respond "<html lang=ja><head><meta charset=utf-8><title>400</title></head><body><h1>不正なホスト名です</h1><p>Invalid host. Please use https://{$ID_HOST:invalid.invalid}/</p></body></html>" 400
 	}
 
 	@stale_asset path /_assets/* /_app/immutable/*.*.map
@@ -45,6 +45,14 @@
 		# クライアント指定のXFFを反射せず、実接続元で上書き（ログ偽装防止）
 		header_up X-Forwarded-For {remote_host}
 	}
+	}
+
+	handle_errors {
+		@unavail expression {err.status_code} >= 502
+		handle @unavail {
+			header Content-Type "text/html; charset=utf-8"
+			respond "<!doctype html><html lang=ja><head><meta charset=utf-8><meta name=viewport content=width=device-width,initial-scale=1><title>一時的な障害 / Temporary error</title></head><body><h1>一時的な障害が発生しています</h1><p lang=en>Temporary error. Please reload in a moment.</p><p><a href=/>再読み込み / Retry</a></p></body></html>" 502
+		}
 	}
 }
 
