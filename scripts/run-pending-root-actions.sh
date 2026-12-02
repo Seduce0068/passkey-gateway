@@ -30,6 +30,23 @@ else
 	echo "  DRY: curl ... | sudo tee /etc/apt/trusted.gpg.d/warpdotdev.gpg"
 fi
 
+echo "-- 1b. pocketid-sudo の issuer を公開ホストへ同期（Tailscale 退役に追随）"
+# passkey sudo は /etc/pocketid-sudo.conf の issuer で discovery を引く。
+# 退役した ts.net を指したままだと、sudo は root 判定の直後に即失敗し
+# 承認 URL が出ない（2026-12-02 実測: 旧ホスト名は 0.5 秒で名前解決失敗）。
+if [ "$apply" -eq 1 ]; then
+	id_host=$(sed -n 's/^ID_HOST=//p' "$root/site.env" 2>/dev/null | head -1)
+	if sudo test -f /etc/pocketid-sudo.conf && [ -n "$id_host" ]; then
+		sudo cp -a /etc/pocketid-sudo.conf "/etc/pocketid-sudo.conf.bak-$(date +%Y%m%d-%H%M%S)"
+		sudo sed -i "s#^issuer *=.*#issuer = https://${id_host}#" /etc/pocketid-sudo.conf
+		echo "  issuer -> https://${id_host}"
+	else
+		echo "  SKIP: conf 不在、または site.env に ID_HOST が無い"
+	fi
+else
+	echo "  DRY: sudo cp -a /etc/pocketid-sudo.conf ...bak ; sudo sed -i 's#^issuer *=.*#issuer = https://<ID_HOST>#' /etc/pocketid-sudo.conf"
+fi
+
 echo "-- 2. apt update / autoremove"
 sudo_run apt-get update
 sudo_run apt-get -y autoremove --purge
