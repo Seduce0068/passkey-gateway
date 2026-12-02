@@ -204,8 +204,10 @@ React 19.3.1 の実装を読んで確認した。
    （`input-bar.client.spec.tsx:1729`）
 7. **切替ベンチの検出条件** — `data-conversation-session` の変化を待つため、
    常駐化すると成立しない（`session-switch.bench.ts`）
-8. **retain source と LRU 所有者** — 専用 source の宣言マージと所有者クラスが必要
-   （`sessions.ts:22`, `recent-views.ts:23`）
+8. ~~retain source と LRU 所有者~~ — **2026-12-02 に実装**（fork `1ca986b4e1`）。
+   ui-conversation に `keepAliveViews` Config（既定 1）、`keepAliveViews` retain source、
+   `KeepAliveSessionViews` 所有者、`Activity` による常駐描画を追加した。
+   既定 1 では無キー・Activity なしで現行 DOM と一致する
 
 ### 解消: 0 サイズ観測のガード（2026-12-02）
 

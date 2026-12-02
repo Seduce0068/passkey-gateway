@@ -15,3 +15,8 @@ services:
     restart: unless-stopped
     volumes:
       - ./oauth2-proxy/allowed-users.staging.txt:/etc/oauth2-proxy/allowed-users.txt:ro
+  oauth2-proxy-code:
+    network_mode: host
+    restart: unless-stopped
+    volumes:
+      - ./oauth2-proxy/allowed-users.staging.txt:/etc/oauth2-proxy/allowed-users.txt:ro

@@ -15,7 +15,7 @@
 	@wrong_host not host {$ID_HOST:id.serpent.pp.ua}
 	handle @wrong_host {
 		header Content-Type "text/html; charset=utf-8"
-		respond "<html lang=ja><head><meta charset=utf-8><title>400</title></head><body><h1>不正なホスト名です</h1><p>Invalid host. Please use https://{${PUBLIC_HOST:app.serpent.pp.ua}}/</p></body></html>" 400
+		respond "<html lang=ja><head><meta charset=utf-8><title>400</title></head><body><h1>不正なホスト名です</h1><p>Invalid host. Please use https://{$PUBLIC_HOST:app.serpent.pp.ua}/</p></body></html>" 400
 	}
 
 	@stale_asset path /_assets/* /_app/immutable/*.*.map
@@ -51,7 +51,7 @@
 	@wrong_host_agent not host {$PUBLIC_HOST:app.serpent.pp.ua}
 	handle @wrong_host_agent {
 		header Content-Type "text/html; charset=utf-8"
-		respond "<html lang=ja><head><meta charset=utf-8><title>400</title></head><body><h1>不正なホスト名です</h1><p>Invalid host. Please use https://{${PUBLIC_HOST:app.serpent.pp.ua}}/</p></body></html>" 400
+		respond "<html lang=ja><head><meta charset=utf-8><title>400</title></head><body><h1>不正なホスト名です</h1><p>Invalid host. Please use https://{$PUBLIC_HOST:app.serpent.pp.ua}/</p></body></html>" 400
 	}
 
 	header {
@@ -83,6 +83,51 @@
 		reverse_proxy 127.0.0.1:18889 {
 			header_up Host {hostport}
 			header_up X-Forwarded-Proto https
+		}
+	}
+	}
+}
+
+# :14446 の入口。opencode の Web UI（127.0.0.1:49374）をパスキーゲートの背後に置く。
+:14446 {
+	bind 127.0.0.1
+	route {
+	@wrong_host_code not host {$CODE_HOST:code.serpent.pp.ua}
+	handle @wrong_host_code {
+		header Content-Type "text/html; charset=utf-8"
+		respond "<html lang=ja><head><meta charset=utf-8><title>400</title></head><body><h1>不正なホスト名です</h1><p>Invalid host. Please use https://{$CODE_HOST:code.serpent.pp.ua}/</p></body></html>" 400
+	}
+
+	header {
+		Cache-Control "no-store"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "no-referrer"
+		Strict-Transport-Security "max-age=15552000; includeSubDomains"
+		-Via
+	}
+
+	handle /oauth2/* {
+		reverse_proxy 127.0.0.1:14183 {
+			header_up X-Real-IP {remote_host}
+			header_up X-Forwarded-Proto https
+			header_up X-Forwarded-Host {hostport}
+			header_up X-Forwarded-Uri {uri}
+		}
+	}
+
+	handle {
+		forward_auth 127.0.0.1:14183 {
+			uri /oauth2/auth
+			copy_headers X-Auth-Request-User X-Auth-Request-Email
+			@unauthorized status 401
+			handle_response @unauthorized {
+				redir * /oauth2/sign_in?rd=https://{hostport}/ 302
+			}
+		}
+		reverse_proxy 127.0.0.1:49374 {
+			header_up Host {hostport}
+			header_up X-Forwarded-Proto https
+			header_up X-Forwarded-For {remote_host}
 		}
 	}
 	}

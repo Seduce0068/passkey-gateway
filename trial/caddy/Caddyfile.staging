@@ -36,12 +36,12 @@
 		@wrong_host not host {$PUBLIC_HOST:app.serpent.pp.ua}
 		handle @wrong_host {
 			header Content-Type "text/html; charset=utf-8"
-			respond "<html lang=ja><head><meta charset=utf-8><title>400</title></head><body><h1>不正なホスト名です</h1><p>Invalid host. Please use https://{${PUBLIC_HOST:app.serpent.pp.ua}}/</p></body></html>" 400
+			respond "<html lang=ja><head><meta charset=utf-8><title>400</title></head><body><h1>不正なホスト名です</h1><p>Invalid host. Please use https://{$PUBLIC_HOST:app.serpent.pp.ua}/</p></body></html>" 400
 		}
 
 		# PWA cold launch fetches these shell assets before any session exists.
 		# Static/public only: no API or conversation data bypasses forward_auth.
-		@publicPwa path /sw.js /manifest.webmanifest /dsh-mobile-maxxing.webmanifest /icon-192.png /icon-512.png /icon-192-maskable.png /icon-512-maskable.png /apple-touch-icon.png /favicon.ico /favicon.svg /pwa/icon-192.png /pwa/icon-512.png /pwa/apple-touch-icon.png /pwa/favicon.svg
+		@publicPwa path /sw.js /manifest.webmanifest /dsh-mobile-maxxing.webmanifest /icon-192.png /icon-512.png /icon-maskable-512.png /apple-touch-icon.png /favicon.svg /pwa/icon-192.png /pwa/icon-512.png /pwa/apple-touch-icon.png /pwa/favicon.svg
 		handle @publicPwa {
 			reverse_proxy {$DSH_AGENT_UPSTREAM:127.0.0.1:3081} {
 				header_up Host {hostport}

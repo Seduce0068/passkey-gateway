@@ -41,9 +41,11 @@ healthy() {
 		[ "$(code http://127.0.0.1:14111/.well-known/openid-configuration)" = 200 ] &&
 		[ "$(code_host http://127.0.0.1:14445/ "$PUBLIC_HOST")" = 302 ] &&
 		# DSH answers 401 without a launch token; any HTTP status proves it listens.
-		[ "$(code http://127.0.0.1:3081/)" != 000 ] &&
-		tunnel_up
+		[ "$(code http://127.0.0.1:3081/)" != 000 ]
 }
+
+# トンネルは別系統で監視・復旧する（ゲート再起動では直らない）
+cloudflared_active() { [ "$(systemctl --user is-active cloudflared 2>/dev/null)" = active ]; }
 
 # DSH agentrouter (:3081) は認証前の 302 では死活を判定できないため直接確認する
 agent_upstream="$(code http://127.0.0.1:3081/)"
@@ -57,8 +59,26 @@ if [ "$agent_upstream" = 000 ]; then
 	fi
 fi
 
-if healthy; then
+if healthy && tunnel_up; then
 	exit 0
+fi
+
+# トンネルだけが落ちている場合は cloudflared を復旧し、ゲートは触らない
+if healthy && ! tunnel_up; then
+	log_line "UNHEALTHY tunnel: ready=$(curl -q --noproxy '*' -s --max-time 3 http://127.0.0.1:20242/ready 2>/dev/null)"
+	export XDG_RUNTIME_DIR=/run/user/1000 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus
+	systemctl --user reset-failed cloudflared 2>>"$log" || true
+	if systemctl --user restart cloudflared 2>>"$log"; then
+		log_line "recovery: cloudflared restarted"
+	else
+		log_line "recovery: cloudflared restart FAILED"
+	fi
+	for i in $(seq 1 20); do
+		sleep 1
+		if tunnel_up; then log_line "tunnel recovered in ${i}s"; exit 0; fi
+	done
+	log_line "tunnel recovery FAILED after 20s"
+	exit 1
 fi
 
 log_line "UNHEALTHY detected: gate=$(code http://127.0.0.1:14181/ping) idp=$(code http://127.0.0.1:14111/.well-known/openid-configuration) agent=$(code_host http://127.0.0.1:14445/ "$PUBLIC_HOST") agentrouter=$agent_upstream"

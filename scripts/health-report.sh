@@ -218,7 +218,7 @@ report="$(mktemp)"
 	[ "$fu" -eq 0 ] && ok "failed system units" "$fu" || wrn "failed system units" "$fu"
 	uf=$(systemctl --user list-units --state=failed --no-legend --plain 2>/dev/null \
 		| awk '{print $1}' | grep -E '^(dsh-|cloudflared)' | grep -vc 'dsh-passkey-stack' || true)
-	[ "${uf:-0}" -eq 0 ] && ok "failed user units" "${uf:-0}" || ng "failed user units" "${uf:-0}"
+	[ "${uf:-0}" -eq 0 ] && ok "DSH関連の failed user units" "${uf:-0}" || ng "DSH関連の failed user units" "${uf:-0}"
 } >"$report" 2>&1
 
 cat "$report"
