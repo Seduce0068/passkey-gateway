@@ -1,0 +1,11 @@
+[Unit]
+Description=Sample DSH gate ingress every 15 seconds
+
+[Timer]
+OnBootSec=60s
+OnUnitActiveSec=15s
+AccuracySec=1s
+Persistent=false
+
+[Install]
+WantedBy=timers.target
