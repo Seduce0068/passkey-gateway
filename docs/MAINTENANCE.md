@@ -11,6 +11,8 @@
 ## 毎週（月曜）
 - 05:00 バックアップ深部検証（`dsh-backup-verify.timer`）→ `docs/backup-verify.log`
 - 06:00 セキュリティスキャン＋リポジトリselftest（`dsh-security-scan.timer` → `security-scan.log`/`selftest.log`）
+  - スキャンは約 50 秒。ベンダー/キャッシュ/セッション保管庫を枝刈りし、設定・秘密の走査対象だけを読む
+    （2026-12-02 に `rglob` から `os.walk` 枝刈りへ変更。それ以前は 240 秒超で `verify-all` をタイムアウトさせていた）
 - 09:00 GitHub棚卸し（`dsh-github-inventory.timer`）
 - 手動確認（5分）:
   ```bash
