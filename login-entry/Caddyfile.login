@@ -158,6 +158,22 @@
 
 	
 
+	# 他サイトからの強制ログアウトを拒否
+	@cross_logout expression {http.request.header.Sec-Fetch-Site} == "cross-site" && {http.request.header.Sec-Fetch-Dest} != "document"
+	handle @cross_logout {
+		respond "クロスサイトからの操作は許可されていません。 / Cross-site request rejected." 403
+	}
+	handle /logged-out {
+		header Content-Type "text/html; charset=utf-8"
+		respond "<!doctype html><html lang=ja><head><meta charset=utf-8><meta name=viewport content=width=device-width,initial-scale=1><title>ログアウトしました / Signed out</title></head><body><h1>ログアウトしました</h1><p><a href=/>再度ログイン / Sign in again</a></p><p lang=en>You have been signed out.</p></body></html>" 200
+	}
+	handle /logout {
+		redir https://{hostport}/oauth2/sign_out?rd=https://{hostport}/after-logout 302
+	}
+	handle /after-logout {
+		redir https://{$ID_HOST:invalid.invalid}/api/oidc/end-session?post_logout_redirect_uri=https://{hostport}/logged-out 302
+	}
+
 	handle /oauth2/* {
 		reverse_proxy 127.0.0.1:14183 {
 				transport http {
@@ -174,6 +190,8 @@
 	}
 
 	handle {
+		request_header -X-Auth-Request-User
+		request_header -X-Auth-Request-Email
 		forward_auth 127.0.0.1:14183 {
 			lb_try_duration 15s
 			lb_try_interval 250ms
@@ -181,7 +199,7 @@
 			copy_headers X-Auth-Request-User X-Auth-Request-Email
 			@unauthorized status 401
 			handle_response @unauthorized {
-				redir * /oauth2/sign_in?rd=https://{hostport}/ 302
+				redir * /oauth2/sign_in?rd=https://{hostport}{path} 302
 			}
 		}
 		reverse_proxy 127.0.0.1:49374 {
@@ -193,7 +211,7 @@
 			lb_try_interval 250ms
 			header_up Host {hostport}
 			header_up X-Forwarded-Proto https
-			header_up X-Forwarded-For {remote_host}
+			header_up X-Forwarded-For {client_ip}
 		}
 	}
 	}
