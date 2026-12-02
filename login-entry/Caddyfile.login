@@ -76,6 +76,11 @@
 	}
 
 	# ログアウト: まずゲート Cookie を消し、その後に IdP のセッションを終了する
+	handle /logged-out {
+		header Content-Type "text/html; charset=utf-8"
+		respond "<html lang=ja><head><meta charset=utf-8><title>ログアウトしました</title></head><body><h1>ログアウトしました</h1><p>ご利用ありがとうございました。 <a href=/>再度ログイン</a></p><p>You have been signed out.</p></body></html>" 200
+	}
+
 	handle /logout {
 		redir https://{hostport}/oauth2/sign_out?rd=https://{hostport}/after-logout 302
 	}

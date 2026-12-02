@@ -1,6 +1,6 @@
 # 状況ダッシュボード
 
-更新: 2026-12-02T22:27:05+09:00
+更新: 2026-12-02T22:30:36+09:00
 
 ## 健康
       disk pending sectors                       WARN (/dev/sdb(8))
@@ -31,12 +31,12 @@
 - opencode: uncommitted=4 unpushed=121
 
 ## タイマー次回
-- 22:27:15 JST 6s dsh-token-export.service
-- 22:27:29 JST 21s dsh-passkey-watchdog.service
-- 03:02:07 JST 4h dsh-update.service
-- 04:06:50 JST 5h dsh-backup-offsite.service
-- 08:01:06 JST 9h dsh-health-report.service
-- 05:05:58 JST 4 dsh-backup-verify.service
+- 22:30:44 JST 5s dsh-token-export.service
+- 22:31:30 JST 51s dsh-passkey-watchdog.service
+- 03:04:11 JST 4h dsh-update.service
+- 04:08:07 JST 5h dsh-backup-offsite.service
+- 08:06:43 JST 9h dsh-health-report.service
+- 05:10:10 JST 4 dsh-backup-verify.service
 
 ## jarvisデプロイ
     == RESULT: DANGER（実行時機能不全・サービス停止によるE2E不能・危険な設定。SKIP は OK として扱わない。上記を解消してからデプロイ） ==
