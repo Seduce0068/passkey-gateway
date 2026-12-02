@@ -53,14 +53,14 @@ def strip(t):
             continue
         out.append(c); i+=1
     return ''.join(out)
-for p in list(root.glob('*.json')) + list(root.glob('*.jsonc')):
+for p in list(root.rglob('*.json')) + list(root.glob('*.jsonc')):
     try: json.loads(strip(p.read_text(errors='ignore')))
     except Exception: print('  NG(json):', p.name); bad+=1
 try:
     import yaml
     class L(yaml.SafeLoader): pass
     L.add_multi_constructor('tag:yaml.org,2002:js', lambda l,s,n: None)
-    for p in list(root.glob('*.yml')) + list(root.glob('*.yaml')) + list(root.glob('*.compose.yml')):
+    for p in list(root.glob('*.yml')) + list(root.rglob('*.yaml')) + list(root.glob('*.compose.yml')):
         t = p.read_text(errors='ignore')
         if '{{' in t: continue
         try: yaml.load(t, Loader=L)
