@@ -9,6 +9,7 @@ services:
     container_name: dsh-passkey-login-caddy
     restart: unless-stopped
     user: "1000:1000"
+    stop_grace_period: 20s
     read_only: true
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]

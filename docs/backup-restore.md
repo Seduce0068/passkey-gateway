@@ -123,3 +123,20 @@ docker start dsh-passkey-register-pocket-id
 - `*.env*` は除外されるため、`config.tar.gz` に **env は含まれない**。
   復元時に `ENCRYPTION_KEY` 等が必要なら別経路で保管した値を使う。
 - 稼働中 DB の整合コピーは `pocket-id.db`（`.backup` API 産物）のみを使う。
+
+## RTO / RPO と起動順（2026-12-02 実測）
+
+| 項目 | 値 |
+| --- | --- |
+| RPO | 日次バックアップ（04:00）＝最大 24 時間 |
+| RTO（再起動） | 約 25〜90 秒（boot → stack 25s、DSH 起動ログ 35s、モデル一覧 90s） |
+| RTO（復元） | **未測**（鍵の取得・ingress 再設定・イメージ取得の手作業を含む） |
+
+起動順の注意:
+
+- `oauth2-proxy` は起動時に `https://id.serpent.pp.ua` の discovery を取得するため、
+  **cloudflared → 入口 Caddy → Pocket ID の順に立ち上がっている必要**がある。
+- cloudflared は user unit、ゲートは system unit で起動順の定義がない。ブート直後に
+  ゲートのログインが一時的に失敗する場合は、cloudflared の起動を待ってから再試行する。
+- イメージは `pull_policy: never` のため、`docker prune` 後は復旧できない。
+  `docker save` で退避しておくこと。

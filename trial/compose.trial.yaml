@@ -93,6 +93,7 @@ services:
 
   caddy:
     <<: *restricted
+    stop_grace_period: 20s
     image: docker.io/library/caddy:2.11.9@sha256:0c2243efcf437ab7f7a978f1027fcf0d4f9be8a75df27b1b3fbc5dbe0ffa8cf0
     pull_policy: never
     command: ["caddy", "run", "--config", "/etc/caddy/Caddyfile", "--adapter", "caddyfile"]
