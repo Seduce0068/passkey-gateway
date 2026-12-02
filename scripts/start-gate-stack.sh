@@ -32,44 +32,6 @@ retry_up() {
 	return 1
 }
 
-# opencode ゲート(:18891)用に、Caddy の必要な Basic 認証情報を生成する。
-# opencode service.json は opencode service 起動時に password を含めて書かれる。
-# この値はローカルで HTTP Basic 認証を通すためだけに使われ、
-# ドキュメントやログには書き込まない。
-gen_opencode_auth() {
-	local service_json="/home/<user>/.local/state/opencode/service.json"
-	local env_file="$root/trial/caddy/caddy.env"
-	local tmp
-	command -v python3 >/dev/null 2>&1 || return 0  # 未生成でもゲート全体は起動する
-	[ -f "$service_json" ] || return 0
-	tmp="$(mktemp)" || return 0
-	chmod 0600 "$tmp"
-	if python3 - "$service_json" "$tmp" <<'PY' 2>/dev/null
-import json, base64, sys
-src, dst = sys.argv[1], sys.argv[2]
-d = json.load(open(src))
-pw = d.get('password')
-if not pw:
-    sys.exit(1)
-with open(dst, 'w') as f:
-    f.write('OPENCODE_AUTH=Basic %s\n' %
-            base64.b64encode(('opencode:%s' % pw).encode()).decode())
-PY
-	then
-		mv "$tmp" "$env_file"
-		chmod 0600 "$env_file"
-		# caddy コンテナは UID 1000 なので所有者を合わせる。
-		chown 1000:1000 "$env_file" 2>/dev/null || true
-		echo "opencode auth: generated for gate"
-	else
-		rm -f "$tmp"
-		# opencode が未起動でも compose は env_file を要求するため空プレースホルダーを置く。
-		printf 'OPENCODE_AUTH=\n' > "$env_file"
-		chmod 0600 "$env_file"
-		chown 1000:1000 "$env_file" 2>/dev/null || true
-		echo "opencode auth: placeholder generated (opencode not running)" >&2
-	fi
-}
 
 wait_docker
 
@@ -81,7 +43,6 @@ wait_http "http://127.0.0.1:14111/.well-known/openid-configuration"
 
 # opencode ゲート用の Basic 認証情報を env ファイルに事前生成
 # （ opencode service が起動していれば ）
-gen_opencode_auth
 
 # 2. :8443 と :8445 の入口Caddy
 retry_up -p dsh-passkey-login \
@@ -94,11 +55,6 @@ retry_up -p dsh-passkey-trial \
 	-f "$root/trial/compose.trial.yaml" \
 	-f "$root/trial/compose.trial.override.yaml"
 
-# 4. opencode ゲートの公開（Tailscale 稼働時のみ。撤去後はスキップ）
-if systemctl is-active --quiet tailscaled 2>/dev/null; then
-	tailscale serve --bg --https=8446 http://127.0.0.1:18891 >/dev/null 2>&1 || true
-fi
-curl -q --noproxy '*' -s -o /dev/null -w 'opencode gate:  %{http_code}\n' --max-time 5 http://127.0.0.1:18891/ || true
 
 # 5. 起動後の確認（ログに出すだけ。失敗してもDSHは無傷）
 curl -q --noproxy '*' -s -o /dev/null -w 'register /setup: %{http_code}\n' --max-time 5 http://127.0.0.1:14443/setup || true

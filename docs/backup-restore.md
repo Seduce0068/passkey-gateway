@@ -22,9 +22,16 @@ docker start dsh-passkey-register-pocket-id
 ## 復元（新しい環境/設定破損時）
 1. アーカイブを展開し、`config/` を元のパスへ戻す
 2. `register/data/` に DB バックアップを戻す（**同じ ENCRYPTION_KEY** が必須）
-3. `systemctl --user daemon-reload && systemctl --user restart dsh-passkey-stack.service`
-4. Serve/UFW は `state/` の記録と突き合わせて復元（`tailscale serve --bg --https=443 ...` 等）
-5. 3入口の疎通（`/` と `:8445` が302、`:8443/setup` が200）を確認
+3. スタック再起動（**system unit**。user unit は存在しない）
+   `sudo systemctl daemon-reload && sudo systemctl restart dsh-passkey-stack`
+4. 公開経路の復元: `cloudflared/` を元のパスへ戻して有効化する
+   `cp cloudflared/cloudflared*.service cloudflared/cloudflared-config-watch.path ~/.config/systemd/user/`
+   `systemctl --user daemon-reload && systemctl --user enable --now cloudflared cloudflared-config-watch.path`
+   `cloudflared/config.yml` は token のみ。ingress は `cloudflared/ingress.json` と
+   ダッシュボードの Public Hostname（app→14445 / id→14443 / code→14446）で復元する
+5. 疎通の期待値（2026-12-02 実測）: `id` が 200、`app` と `code` が 302（`/oauth2/sign_in` へ）、
+   `curl -s http://127.0.0.1:20242/ready` が `readyConnections >= 1`
+6. **`ENCRYPTION_KEY` を別媒体から取得済みか必ず確認**（アーカイブには含まれない）。無いと DB を開けない
 
 ## 未対応（要判断）
 - 外付け記憶域（sdb2: BUFFALO 447G NTFS / sda1: HDD 931G NTFS）への**オフディスク複製**は未実施。

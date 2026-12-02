@@ -98,6 +98,17 @@ fi
 [ -s "$stage/repos.err" ] && log_line "WARN: tar repos stderr: $(head -c 300 "$stage/repos.err" | tr '\n' ' ')"
 sudo -n /usr/local/sbin/dsh-root-helper collect-sudoers
 
+step=cloudflared
+# 公開経路（Tunnel の資格情報・unit・ingress）を同梱
+mkdir -p "$stage/cloudflared"
+cp -a /home/<user>/.cloudflared/config.yml "$stage/cloudflared/" 2>/dev/null || true
+for u in cloudflared.service cloudflared-reload.service cloudflared-config-watch.path; do
+	cp -a "/home/<user>/.config/systemd/user/$u" "$stage/cloudflared/" 2>/dev/null || true
+done
+cp -a "$root/site.env" "$stage/cloudflared/" 2>/dev/null || true
+curl -q --noproxy '*' -s --max-time 5 http://127.0.0.1:20242/config >"$stage/cloudflared/ingress.json" 2>/dev/null || true
+chmod -R 0700 "$stage/cloudflared" 2>/dev/null || true
+
 step=config-tar
 # 2. 設定とDSHデータのアーカイブ
 sudoers_args=()
