@@ -32,6 +32,8 @@ docker start dsh-passkey-register-pocket-id
 5. 疎通の期待値（2026-12-02 実測）: `id` が 200、`app` と `code` が 302（`/oauth2/sign_in` へ）、
    `curl -s http://127.0.0.1:20242/ready` が `readyConnections >= 1`
 6. **`ENCRYPTION_KEY` を別媒体から取得済みか必ず確認**（アーカイブには含まれない）。無いと DB を開けない
+   - 事前準備: `scripts/export-encryption-key.sh` でパスフレーズ暗号化した鍵を作り、別媒体へ移す
+   - 復号: `age --decrypt ~/ENCRYPTION_KEY.age`（パスフレーズ入力）
 
 ## 未対応（要判断）
 - 外付け記憶域（sdb2: BUFFALO 447G NTFS / sda1: HDD 931G NTFS）への**オフディスク複製**は未実施。

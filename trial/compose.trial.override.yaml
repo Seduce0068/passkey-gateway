@@ -5,7 +5,7 @@ services:
     restart: unless-stopped
     ports: []
     volumes:
-      - ./caddy/Caddyfile.staging:/etc/caddy/Caddyfile:ro
+      - ./caddy/Caddyfile.gate:/etc/caddy/Caddyfile:ro
       - ./caddy/dsh-token.txt:/etc/caddy/dsh-token.txt:ro
     env_file:
       - ./caddy/caddy.env

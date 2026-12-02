@@ -42,7 +42,7 @@ services:
       - --cookie-csrf-per-request=true
       - --cookie-csrf-per-request-limit=5
       - --insecure-oidc-skip-nonce=false
-      - --cookie-name=dsh-passkey-agent
+      - --cookie-name=__Host-dsh-passkey-agent
       - --cookie-secure=true
       - --cookie-httponly=true
       - --cookie-samesite=none
@@ -77,7 +77,7 @@ services:
       - --cookie-csrf-per-request=true
       - --cookie-csrf-per-request-limit=5
       - --insecure-oidc-skip-nonce=false
-      - --cookie-name=dsh-passkey-code
+      - --cookie-name=__Host-dsh-passkey-code
       - --cookie-secure=true
       - --cookie-httponly=true
       - --cookie-samesite=none
@@ -97,7 +97,7 @@ services:
     pull_policy: never
     command: ["caddy", "run", "--config", "/etc/caddy/Caddyfile", "--adapter", "caddyfile"]
     volumes:
-      - ./caddy/Caddyfile.staging:/etc/caddy/Caddyfile:ro
+      - ./caddy/Caddyfile.gate:/etc/caddy/Caddyfile:ro
       - ./caddy/dsh-token.txt:/etc/caddy/dsh-token.txt:ro
     env_file:
       - ./caddy/caddy.env
