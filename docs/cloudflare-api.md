@@ -46,6 +46,14 @@ chmod 600 ~/.config/cloudflare/api-token
 - 環境変数 `CLOUDFLARE_API_TOKEN` があればそちらを優先。
 - 書き込みを分離する場合のみ `~/.config/cloudflare/api-token-write`（または `CLOUDFLARE_WRITE_TOKEN`）。
 
+## 現在のトンネル
+
+| 項目 | 値 |
+| --- | --- |
+| Tunnel | `dsh`（`9d97b864-8d07-4b6f-a467-d6e48ae5730d`, healthy） |
+| ingress | app→14445 / id→14443 / code→14446 / ha→14447 / `*`→404 |
+| DNS | app/id/code/ha の CNAME → `9d97b864-….cfargotunnel.com` |
+
 ## 使い方（`scripts/cf-api.sh`）
 
 ```bash
