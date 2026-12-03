@@ -115,13 +115,10 @@ light__HassLightSet, climate__HassClimateSetTemperature, fan__HassFanSetSpeed
 - `Python-urllib` の User-Agent は Cloudflare WAF が 1010 で拒否する。検証時は `curl` か独自 UA を使う。
 - Gemini 側の書き込みは手動確認だが、Worker 側でも許可リストで二重に制限している。
 
-## GitHub 中継（gh-mcp）
+## GitHub（ネイティブ連携）
 
-- URL: `https://gh-mcp.serpent.pp.ua/mcp`
-- upstream: `https://api.githubcopilot.com/mcp/`（`Authorization: Bearer <PAT>`、`X-MCP-Toolsets: repos,pull_requests,issues`）
-- 許可（22）: `get_*`、`list_*`、`issue_read`、`pull_request_read`、`search_*`
-- 拒否: `create_*`、`update_*`、`delete_*`、`merge_*`、`push_files`、`fork_repository`
-- 秘密: `~/.config/cloudflare/gh-mcp.env`（承認コード・HMAC 鍵・`GH_TOKEN`）
+Gemini アプリの「連携サービス」に **GitHub が標準で用意**されている（リポジトリをインポートして質問できる）。
+専用の中継は不要なため、`gh-mcp` Worker とカスタムドメインは削除した。
 
 ## jarvis 中継（jarvis-gw）
 
