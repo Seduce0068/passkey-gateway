@@ -57,40 +57,66 @@ curl -s -X POST -H "Authorization: Bearer $T" -H 'Content-Type: application/json
 ## 外部（muse クラウド）からの接続
 
 muse はクラウドのため、公開ゲート（パスキー）ではなく **API 専用ホスト + Cloudflare Access** を使う。
+さらに muse は「1 リクエストにつき資格情報を 1 つだけ」という制約を持つため、
+Access と HA の 2 系統を muse に直接持たせられない。そこで **Cloudflare Worker の中継**を挟む。
+
+```text
+muse
+ └ Authorization: Bearer <RELAY_TOKEN>
+   → https://muse-relay.serpent.pp.ua/api/*
+     → Worker が Access ヘッダと HA トークンを注入
+       → https://ha-api.serpent.pp.ua/api/*
+         → Tunnel → http://127.0.0.1:8123
+```
 
 | 層 | 設定 |
 | --- | --- |
-| 公開ホスト | `ha-api.serpent.pp.ua`（Tunnel ingress → `http://127.0.0.1:8123`） |
+| muse が持つ秘密 | `RELAY_TOKEN` 1 本だけ（`~/.config/homeassistant/muse-relay.env`、0600） |
+| 中継 | Worker `muse-relay`（`workers/muse-relay`）。`/api/` 以外は 404 |
+| 中継先 | `ha-api.serpent.pp.ua`（Tunnel ingress → `http://127.0.0.1:8123`） |
 | エッジ認証 | Cloudflare Access（self-hosted、**Service Auth のみ**） |
 | HA 認証 | `Authorization: Bearer <HA トークン>` |
+| 許可メソッド | 既定は `GET` / `HEAD` のみ（読み取り専用）。書き込みは Worker の `ALLOW_WRITE=true` で有効化 |
 
 - Access app: `411a24c6-7851-4fc6-a910-2235c48d087a`（policy `d8e75138-e76c-4fc1-af13-af8864619c7a`）
 - サービス トークン: `8f85670e-b492-4549-b369-ff280a99312c`（値は `~/.config/homeassistant/` 配下の 0600 ファイル）
 - `ha.serpent.pp.ua` は従来どおり人向け（パスキーゲート）。API は `ha-api` のみ。
+- Worker の秘密（`RELAY_TOKEN` / `ACCESS_CLIENT_ID` / `ACCESS_CLIENT_SECRET` / `HA_TOKEN`）は
+  `secret_text` として保持し、リポジトリにも画面にも出さない。
 
-クライアント（muse）が送るヘッダ:
+muse の設定値は 2 つだけ:
 
 ```text
-CF-Access-Client-Id: <Access の client_id>
-CF-Access-Client-Secret: <Access の client_secret>
-Authorization: Bearer <HA の長期トークン>
+Base URL: https://muse-relay.serpent.pp.ua
+Authorization: Bearer <RELAY_TOKEN>
 ```
 
-### 実測
+### 実測（2026-12-03）
 
 | リクエスト | 結果 |
 | --- | --- |
-| Access ヘッダなし `/api/` | **403**（Access が拒否） |
-| Access のみ `/api/` | **401**（HA がトークン要求） |
-| Access + HA トークン `/api/` | **200** |
-| 同上 `/api/config` | `2026.12.0 RUNNING` |
-| 同上 `/api/states` | 57 entities |
+| リレートークンなし `/api/` | **401** |
+| 不正なリレートークン `/api/` | **401** |
+| 正しいリレートークン `/api/` | **200** |
+| 同 `/api/config` | `2026.12.0 RUNNING` |
+| 同 `/api/states` | 57 entities |
+| 同 `/api/` 以外のパス | **404** |
+| 同 `POST /api/services/...` | **405**（読み取り専用） |
+
+`ha-api` 単体の挙動（Access ヘッダなし 403 / Access のみ 401 / 両方 200）は維持している。
 
 ### 失効
 
-- Access を止める: Zero Trust → Access → Applications で `ha-api` を削除（またはポリシー無効化）。
-- サービス トークン: Zero Trust → Service Credentials → `muse-ha` を削除。
-- HA トークン: プロフィール → セキュリティ → `muse` を削除。
+| 対象 | 手順 |
+| --- | --- |
+| muse のリレートークン | `openssl rand -hex 32` で再生成し、`muse-relay.env` と Worker の `RELAY_TOKEN` を更新 |
+| Worker 全体 | Cloudflare → Workers & Pages → `muse-relay` を削除（カスタムドメインも消える） |
+| Access を止める | Zero Trust → Access → Applications で `ha-api` を削除（またはポリシー無効化） |
+| サービス トークン | Zero Trust → Service Credentials → `muse-ha` を削除 |
+| HA トークン | プロフィール → セキュリティ → `muse` を削除 |
+
+Worker の再デプロイは `scripts/deploy-muse-relay.sh`（`--token` 等の値はファイルから読む）。
+`dsh-cli` トークンには Account の **Workers Scripts: Edit** が必要（Routes は不要）。
 
 ## ローテーション・失効
 

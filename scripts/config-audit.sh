@@ -91,6 +91,14 @@ if docker inspect homeassistant >/dev/null 2>&1; then
 	else
 		kv "API token (muse)" "not configured"
 	fi
+	relay="$HOME/.config/homeassistant/muse-relay.env"
+	if [ -r "$relay" ]; then
+		rt=$(sed -n 's/^RELAY_TOKEN=//p' "$relay")
+		rcode=$(curl -s -o /dev/null -w '%{http_code}' --max-time 8 -H "Authorization: Bearer $rt" https://muse-relay.serpent.pp.ua/api/)
+		kv "relay (muse)" "configured (HTTP $rcode)"
+	else
+		kv "relay (muse)" "not configured"
+	fi
 else
 	bad "Home Assistant" "not running"
 fi
