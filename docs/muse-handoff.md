@@ -29,6 +29,7 @@ curl -s -H "Authorization: Bearer $RELAY_TOKEN" https://muse-relay.serpent.pp.ua
 ```
 
 - `200` + `{"message":"API running."}` なら疎通完了。
+- 2026-12-03 18:30 JST に Muse からの操作が成立済み（HA 側 `Muse` トークンの `last_used_at` で確認）。
 
 ## 使えるもの
 

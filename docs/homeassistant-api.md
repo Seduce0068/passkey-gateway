@@ -106,6 +106,12 @@ Authorization: Bearer <RELAY_TOKEN>
 
 `ha-api` 単体の挙動（Access ヘッダなし 403 / Access のみ 401 / 両方 200）は維持している。
 
+Worker のログは `observability` を有効化済み（Cloudflare → Workers & Pages → `muse-relay` → Logs）。
+リクエストの時刻・パス・ステータスはここで追跡でき、秘密値は出力されない。
+
+Muse からの実利用（2026-12-03 18:30 JST）: HA 側の `Muse` トークン `last_used_at` が更新され、
+Muse → relay → HA の経路で操作が成立したことを確認。
+
 ### 書き込み（有効化済み）
 
 - Worker の `ALLOW_WRITE=true` により、`POST` / `PUT` / `PATCH` / `DELETE` も通る。
