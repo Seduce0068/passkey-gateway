@@ -78,7 +78,7 @@ api-keys)
 		jq -r '.data[] | "\(.name)\tcreated=\(.createdAt)\tlastUsed=\(.lastUsedAt // "-")\texpires=\(.expiresAt)"'
 	;;
 audit)
-	fetch "${base}/api/audit-logs/all?pagination[limit]=50" |
+	fetch "${base}/api/audit-logs/all?pagination[limit]=50&sort[column]=createdAt&sort[direction]=desc" |
 		jq -r '.data[] | "\(.createdAt)\t\(.event)\t\(.ipAddress // "-")"'
 	;;
 config)
