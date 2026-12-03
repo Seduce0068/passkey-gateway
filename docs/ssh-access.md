@@ -34,7 +34,12 @@ Termux (cloud)
 端末には `TUNNEL_` で始まる 2 行だけを置く（`ACCESS_TOKEN_ID` は管理用）。
 
 ```bash
-pkg update && pkg install openssh
+pkg update && pkg install openssh curl
+# cloudflared の導入（arm64 の静的バイナリ）
+curl -L -o "$PREFIX/bin/cloudflared" \
+  https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-arm64
+chmod +x "$PREFIX/bin/cloudflared"
+cloudflared --version
 # cloudflared がリポジトリに無い場合:
 # curl -L -o $PREFIX/bin/cloudflared \
 #   https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-arm64
@@ -54,7 +59,7 @@ chmod 600 ~/.config/cloudflared/termux-ssh.env
 Host pc
   HostName ssh.serpent.pp.ua
   User <user>
-  ProxyCommand sh -c '. ~/.config/cloudflared/termux-ssh.env; exec cloudflared access ssh --hostname %h'
+  ProxyCommand sh -c 'set -a; . ~/.config/cloudflared/termux-ssh.env; exec cloudflared access ssh --hostname %h'
 ```
 
 接続:
@@ -66,7 +71,7 @@ ssh pc
 TCP フォワード方式（ProxyCommand が不安定な場合）:
 
 ```bash
-. ~/.config/cloudflared/termux-ssh.env
+set -a; . ~/.config/cloudflared/termux-ssh.env; set +a
 cloudflared access tcp --hostname ssh.serpent.pp.ua --url 127.0.0.1:2222 &
 ssh -p 2222 <user>@127.0.0.1
 ```
