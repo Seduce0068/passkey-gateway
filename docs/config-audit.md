@@ -33,7 +33,7 @@ scripts/config-audit.sh
 | Cloudflare | API（DNS/Tunnel/WAF/Access 等） | `~/.config/cloudflare/api-token`（`dsh-cli`） | 取得可（`cf-api.sh capabilities` で実測） |
 | 入口/ゲート Caddy | 設定ファイル + `gate-reload --check` | なし | 取得可 |
 | oauth2-proxy | `docker inspect` の引数 | docker アクセス | 取得可 |
-| Home Assistant | `docker exec` で `.storage` を読む | docker アクセス | 取得可（生 JSON） |
+| Home Assistant | `docker exec` で `.storage`、API は muse トークン | docker アクセス / `~/.config/homeassistant/muse-token` | 取得可 |
 | コンテナ | `docker ps/inspect` | docker アクセス | 取得可 |
 | systemd / ホスト | `systemctl` / `sysctl` / `df` / `sshd_config` | なし | 取得可 |
 | UFW | `dsh-root-helper ufw-status` | NOPASSWD | 取得可 |
