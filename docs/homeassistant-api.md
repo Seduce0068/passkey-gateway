@@ -54,6 +54,44 @@ curl -s -X POST -H "Authorization: Bearer $T" -H 'Content-Type: application/json
   http://127.0.0.1:8123/api/services/light/turn_on
 ```
 
+## 外部（muse クラウド）からの接続
+
+muse はクラウドのため、公開ゲート（パスキー）ではなく **API 専用ホスト + Cloudflare Access** を使う。
+
+| 層 | 設定 |
+| --- | --- |
+| 公開ホスト | `ha-api.serpent.pp.ua`（Tunnel ingress → `http://127.0.0.1:8123`） |
+| エッジ認証 | Cloudflare Access（self-hosted、**Service Auth のみ**） |
+| HA 認証 | `Authorization: Bearer <HA トークン>` |
+
+- Access app: `411a24c6-7851-4fc6-a910-2235c48d087a`（policy `d8e75138-e76c-4fc1-af13-af8864619c7a`）
+- サービス トークン: `8f85670e-b492-4549-b369-ff280a99312c`（値は `~/.config/homeassistant/` 配下の 0600 ファイル）
+- `ha.serpent.pp.ua` は従来どおり人向け（パスキーゲート）。API は `ha-api` のみ。
+
+クライアント（muse）が送るヘッダ:
+
+```text
+CF-Access-Client-Id: <Access の client_id>
+CF-Access-Client-Secret: <Access の client_secret>
+Authorization: Bearer <HA の長期トークン>
+```
+
+### 実測
+
+| リクエスト | 結果 |
+| --- | --- |
+| Access ヘッダなし `/api/` | **403**（Access が拒否） |
+| Access のみ `/api/` | **401**（HA がトークン要求） |
+| Access + HA トークン `/api/` | **200** |
+| 同上 `/api/config` | `2026.12.0 RUNNING` |
+| 同上 `/api/states` | 57 entities |
+
+### 失効
+
+- Access を止める: Zero Trust → Access → Applications で `ha-api` を削除（またはポリシー無効化）。
+- サービス トークン: Zero Trust → Service Credentials → `muse-ha` を削除。
+- HA トークン: プロフィール → セキュリティ → `muse` を削除。
+
 ## ローテーション・失効
 
 - HA → プロフィール → セキュリティ → 長期アクセストークン → `muse` を削除（即時失効）。
