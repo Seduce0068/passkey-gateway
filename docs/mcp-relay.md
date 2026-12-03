@@ -142,6 +142,28 @@ Gemini アプリ → https://jarvis-gw.serpent.pp.ua/mcp（OAuth）
 - `https://mcp.tavily.com/mcp/`（OAuth または keyless）
 - API キーを使う場合は `https://mcp.tavily.com/mcp/?tavilyApiKey=<key>`
 
+## memory（共有メモリ）
+
+標準 memory MCP（9 ツール）を Durable Object で提供する。
+
+| 用途 | URL | 認証 |
+| --- | --- | --- |
+| Gemini アプリ | `https://memory-gw.serpent.pp.ua/mcp` | OAuth（承認コード） |
+| opencode / Antigravity / DSH | `https://memory-mcp.serpent.pp.ua/mcp` | `Authorization: Bearer <MEMORY_TOKEN>` |
+
+- ツール: `create_entities` / `create_relations` / `add_observations` / `delete_*` / `read_graph` / `search_nodes` / `open_nodes`
+- 保存先: 単一の Durable Object（`graph`）。全ハーネスで同じ記憶を共有する。
+- 秘密: `~/.config/cloudflare/memory-mcp.env`（`MEMORY_TOKEN`）、`~/.config/cloudflare/memory-gw.env`（承認コード・HMAC 鍵）
+
+直接接続の設定例（Antigravity）:
+
+```json
+"memory": {
+  "serverUrl": "https://memory-mcp.serpent.pp.ua/mcp",
+  "headers": { "Authorization": "Bearer <MEMORY_TOKEN>" }
+}
+```
+
 ## 関連
 
 - [Home Assistant API トークン（muse 用）](homeassistant-api.md)
