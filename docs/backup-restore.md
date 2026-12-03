@@ -43,6 +43,23 @@ docker start dsh-passkey-register-pocket-id
 - Timeshift は `Device: Not Selected`（0件）。NTFS は rsync モードの保存先に適さないため、
   別途 ext4 領域かデータバックアップ方式の選択が必要。
 
+## Home Assistant 設定（2026-12-03 追加）
+
+`scripts/backup-offsite.sh` が、稼働中の `homeassistant` コンテナ内で
+`/config` を tar し（`home-assistant.log*` を除外）、`docker cp` で
+`homeassistant-config.tar.gz` としてステージへ取り出します。
+`.storage`（認証・デバイス登録・統合設定）を含みます。
+
+復元は HA を停止してから:
+
+```bash
+docker stop homeassistant
+sudo tar -xzf homeassistant-config.tar.gz -C /home/koppe/homeassistant
+docker start homeassistant
+```
+
+（`.storage` は root 所有のため展開は root で行う。展開前に現行 `/config` を退避すること。）
+
 ## 自動バックアップ（2026-11-08 追加）
 
 - スクリプト: `scripts/backup-offsite.sh`
