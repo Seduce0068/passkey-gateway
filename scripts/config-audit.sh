@@ -7,6 +7,16 @@ root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$root" || exit 1
 
 issues=0
+# systemd の timer は root で動くため、ユーザー側の設定は $HOME ではなく実ユーザーの
+# ホームを参照する（root 実行時のみ切り替える）。
+uhome="$HOME"
+if [ "$(id -u)" -eq 0 ]; then
+	if [ -n "${SUDO_USER:-}" ] && [ -d "/home/${SUDO_USER}" ]; then
+		uhome="/home/${SUDO_USER}"
+	elif [ -d /home/koppe ]; then
+		uhome="/home/koppe"
+	fi
+fi
 sec() { printf '\n## %s\n\n' "$1"; }
 kv() { printf -- '- %s: %s\n' "$1" "$2"; }
 bad() {
@@ -83,7 +93,7 @@ if docker inspect homeassistant >/dev/null 2>&1; then
 	auth=$(docker exec homeassistant sh -c 'cat /config/.storage/auth' 2>/dev/null)
 	kv "users" "$(printf '%s' "$auth" | jq -r '.data.users | length' 2>/dev/null)"
 	kv "refresh tokens" "$(printf '%s' "$auth" | jq -r '.data.refresh_tokens | length' 2>/dev/null)"
-	tok="$HOME/.config/homeassistant/muse-token"
+	tok="$uhome/.config/homeassistant/muse-token"
 	if [ -r "$tok" ]; then
 		t=$(tr -d '\n' <"$tok")
 		code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 -H "Authorization: Bearer $t" http://127.0.0.1:8123/api/)
@@ -91,7 +101,7 @@ if docker inspect homeassistant >/dev/null 2>&1; then
 	else
 		kv "API token (muse)" "not configured"
 	fi
-	relay="$HOME/.config/homeassistant/muse-relay.env"
+	relay="$uhome/.config/homeassistant/muse-relay.env"
 	if [ -r "$relay" ]; then
 		rt=$(sed -n 's/^RELAY_TOKEN=//p' "$relay")
 		rcode=$(curl -s -o /dev/null -w '%{http_code}' --max-time 8 -H "Authorization: Bearer $rt" https://muse-relay.serpent.pp.ua/api/)
@@ -99,6 +109,8 @@ if docker inspect homeassistant >/dev/null 2>&1; then
 	else
 		kv "relay (muse)" "not configured"
 	fi
+	stats=$(HOME="$uhome" "$root/scripts/muse-relay-stats.sh" 2>/dev/null)
+	[ -n "$stats" ] && kv "relay 24h" "$stats"
 else
 	bad "Home Assistant" "not running"
 fi

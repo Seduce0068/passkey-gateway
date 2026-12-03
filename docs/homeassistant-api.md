@@ -109,6 +109,16 @@ Authorization: Bearer <RELAY_TOKEN>
 Worker のログは `observability` を有効化済み（Cloudflare → Workers & Pages → `muse-relay` → Logs）。
 リクエストの時刻・パス・ステータスはここで追跡でき、秘密値は出力されない。
 
+### レート制限
+
+Free プランの rate limit ルールは 1 本まで（既存の `auth-throttle` が使用中）のため、
+Worker 内の Durable Object で **IP ごとに 60 リクエスト / 10 秒**を適用する。
+
+- 超過時は `429` + `Retry-After`。
+- カウンタは DO の storage（SQLite）に保持し、DO 側の障害時は fail-open（本経路を止めない）。
+- DO の利用には `workers.dev` サブドメインが必要（`dsh-serpent` を作成済み。公開ルートは無い）。
+- 実測: 並列 100 リクエスト → `60 × 200` / `40 × 429`、11 秒後に `200` へ復帰。
+
 Muse からの実利用（2026-12-03 18:30 JST）: HA 側の `Muse` トークン `last_used_at` が更新され、
 Muse → relay → HA の経路で操作が成立したことを確認。
 
