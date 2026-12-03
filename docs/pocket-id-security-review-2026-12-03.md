@@ -52,9 +52,10 @@ generated: 2026-12-03T15:05:00+09:00
 2. **`TRUST_PROXY=true` は全アドレスを信頼**（Medium / 適用済み）
    `TRUST_PROXY=127.0.0.1` に変更し、コンテナを再作成（2026-12-03）。
    Caddy（loopback）だけを信頼し、X-Forwarded-For から実 IP を取得する。
-3. **`sudo-pam` の callback が `http://127.0.0.1/`**（Low）
-   device flow では callback を使わないため実害は無いが、不要なら削除する。
-   `ALLOW_INSECURE_CALLBACK_URLS=false` と矛盾しない理由もここにある。
+3. **`sudo-pam` の callback が `http://127.0.0.1/`**（Low / 適用済み）
+   device flow では callback を使わないため、`callbackUrls` を空にした（2026-12-03）。
+   変更は管理 API（`PATCH /api/oidc/clients/{id}`）で実施し、device authorize が
+   200（user_code 発行）を返すことを確認。
 4. **同期パスキーを許可**（決定: 維持）
    端末間同期（iCloud/Google）を許す設定。ハードウェアキーを保有しないため `true` を維持する。
    同期アカウントの侵害がパスキー侵害に直結する点だけ認識しておく。
@@ -68,7 +69,7 @@ generated: 2026-12-03T15:05:00+09:00
 | 優先 | 対応 |
 | --- | --- |
 | 高 | 実 IP の監査ログ反映を次回ログインで確認（修正済み） |
-| 中 | `sudo-pam` の callback 削除（`TRUST_PROXY` は適用済み） |
+| 中 | なし（`TRUST_PROXY` と `sudo-pam` callback は適用済み） |
 | 低 | `AUDIT_LOG_RETENTION_DAYS` の見直し（同期パスキーは維持、2 人目管理者/ハードキーは対象外） |
 
 ## 関連
