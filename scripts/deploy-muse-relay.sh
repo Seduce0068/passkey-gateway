@@ -30,13 +30,16 @@ fi
 zid=$(curl -sS -H "Authorization: Bearer $key" "https://api.cloudflare.com/client/v4/zones?name=${zone}" | jq -r '.result[0].id // empty')
 [ -n "$zid" ] || { echo "zone id unavailable" >&2; exit 1; }
 
+aw="${ALLOW_WRITE:-false}"
 meta=$(mktemp)
-jq -n --arg r "$RELAY_TOKEN" --arg ci "$CF_ACCESS_CLIENT_ID" --arg cs "$CF_ACCESS_CLIENT_SECRET" --arg h "$ha" \
+jq -n --arg r "$RELAY_TOKEN" --arg ci "$CF_ACCESS_CLIENT_ID" --arg cs "$CF_ACCESS_CLIENT_SECRET" \
+	--arg h "$ha" --arg aw "$aw" \
 	'{main_module:"worker.js", compatibility_date:"2026-11-01", bindings:[
 		{type:"secret_text", name:"RELAY_TOKEN", text:$r},
 		{type:"secret_text", name:"ACCESS_CLIENT_ID", text:$ci},
 		{type:"secret_text", name:"ACCESS_CLIENT_SECRET", text:$cs},
-		{type:"secret_text", name:"HA_TOKEN", text:$h}]}' >"$meta"
+		{type:"secret_text", name:"HA_TOKEN", text:$h},
+		{type:"plain_text", name:"ALLOW_WRITE", text:$aw}]}' >"$meta"
 chmod 600 "$meta"
 
 echo "== deploy worker"
