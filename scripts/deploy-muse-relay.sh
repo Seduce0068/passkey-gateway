@@ -31,11 +31,15 @@ zid=$(curl -sS -H "Authorization: Bearer $key" "https://api.cloudflare.com/clien
 [ -n "$zid" ] || { echo "zone id unavailable" >&2; exit 1; }
 
 aw="${ALLOW_WRITE:-false}"
+# migrations は Durable Object 導入時に v1→v2 で適用済み。以後は送らない
+# （再送するとタグ不一致で 10079 になる）。
 meta=$(mktemp)
 jq -n --arg r "$RELAY_TOKEN" --arg ci "$CF_ACCESS_CLIENT_ID" --arg cs "$CF_ACCESS_CLIENT_SECRET" \
 	--arg h "$ha" --arg aw "$aw" \
 	'{main_module:"worker.js", compatibility_date:"2026-11-01",
-	  observability:{enabled:true, head_sampling_rate:1}, bindings:[
+	  observability:{enabled:true, head_sampling_rate:1},
+	  bindings:[
+		{type:"durable_object_namespace", name:"RATE_LIMITER", class_name:"RateLimiter"},
 		{type:"secret_text", name:"RELAY_TOKEN", text:$r},
 		{type:"secret_text", name:"ACCESS_CLIENT_ID", text:$ci},
 		{type:"secret_text", name:"ACCESS_CLIENT_SECRET", text:$cs},

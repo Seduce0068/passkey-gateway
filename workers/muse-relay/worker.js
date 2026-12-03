@@ -1,7 +1,10 @@
 // muse-relay: Muse からの 1 本のトークンを受け、Access と HA の資格情報を注入して
 // https://ha-api.serpent.pp.ua/api/* へ転送する。HA 側の二層認証はそのまま残す。
 // 既定は読み取り専用（GET/HEAD）。書き込みは ALLOW_WRITE=true で有効化する。
+// per-IP のレート制限は Durable Object で行う（Free プランの rate limit ルールは 1 本までで枯渇済み）。
 const TARGET = "https://ha-api.serpent.pp.ua";
+const RATE_LIMIT = 60; // requests
+const RATE_WINDOW_MS = 10000; // per 10s per IP
 
 function safeEqual(a, b) {
   if (a.length !== b.length) return false;
@@ -10,8 +13,50 @@ function safeEqual(a, b) {
   return diff === 0;
 }
 
+// 固定ウィンドウのカウンタ。IP ごとに 1 インスタンス。
+export class RateLimiter {
+  constructor(state) {
+    this.state = state;
+  }
+
+  async fetch(request) {
+    const url = new URL(request.url);
+    const limit = Number(url.searchParams.get("limit") || RATE_LIMIT);
+    const windowMs = Number(url.searchParams.get("window") || RATE_WINDOW_MS);
+    const now = Date.now();
+    let rec = await this.state.storage.get("rec");
+    if (!rec || now - rec.start >= windowMs) {
+      rec = { start: now, count: 0 };
+    }
+    rec.count += 1;
+    await this.state.storage.put("rec", rec);
+    const retryAfter = Math.max(1, Math.ceil((rec.start + windowMs - now) / 1000));
+    return Response.json({ allowed: rec.count <= limit, retryAfter, count: rec.count });
+  }
+}
+
+async function checkRate(env, ip) {
+  try {
+    const stub = env.RATE_LIMITER.get(env.RATE_LIMITER.idFromName(ip));
+    const res = await stub.fetch(`https://rate/check?limit=${RATE_LIMIT}&window=${RATE_WINDOW_MS}`);
+    return await res.json();
+  } catch (e) {
+    // 制限側の障害で本経路を止めない（fail-open）
+    return { allowed: true };
+  }
+}
+
 export default {
   async fetch(request, env) {
+    const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+    const rl = await checkRate(env, ip);
+    if (!rl.allowed) {
+      return new Response("too many requests", {
+        status: 429,
+        headers: { "Retry-After": String(rl.retryAfter || 1) },
+      });
+    }
+
     const url = new URL(request.url);
     if (!url.pathname.startsWith("/api/")) {
       return new Response("not found", { status: 404 });
