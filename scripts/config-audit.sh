@@ -83,6 +83,14 @@ if docker inspect homeassistant >/dev/null 2>&1; then
 	auth=$(docker exec homeassistant sh -c 'cat /config/.storage/auth' 2>/dev/null)
 	kv "users" "$(printf '%s' "$auth" | jq -r '.data.users | length' 2>/dev/null)"
 	kv "refresh tokens" "$(printf '%s' "$auth" | jq -r '.data.refresh_tokens | length' 2>/dev/null)"
+	tok="$HOME/.config/homeassistant/muse-token"
+	if [ -r "$tok" ]; then
+		t=$(tr -d '\n' <"$tok")
+		code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 -H "Authorization: Bearer $t" http://127.0.0.1:8123/api/)
+		kv "API token (muse)" "configured (HTTP $code)"
+	else
+		kv "API token (muse)" "not configured"
+	fi
 else
 	bad "Home Assistant" "not running"
 fi
