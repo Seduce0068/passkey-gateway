@@ -127,6 +127,15 @@ else
 	log_line "WARN: homeassistant not running; skipped"
 fi
 
+step=secrets
+# 2a. 復元に必要な秘密（ENCRYPTION_KEY 等）を公開鍵で暗号化して同梱する。
+# 秘密鍵はホストに無いため、このバックアップはオフラインの秘密鍵でのみ復号できる。
+if "$root/scripts/backup-secrets.sh" "$stage/secrets.tar.gz.gpg"; then
+	log_line "INFO: encrypted secrets included ($(stat -c %s "$stage/secrets.tar.gz.gpg") bytes)"
+else
+	log_line "WARN: encrypted secrets failed (recipient missing or gpg error)"
+fi
+
 step=config-tar
 # 2. 設定とDSHデータのアーカイブ
 sudoers_args=()
