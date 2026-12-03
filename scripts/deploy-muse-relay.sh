@@ -34,7 +34,8 @@ aw="${ALLOW_WRITE:-false}"
 meta=$(mktemp)
 jq -n --arg r "$RELAY_TOKEN" --arg ci "$CF_ACCESS_CLIENT_ID" --arg cs "$CF_ACCESS_CLIENT_SECRET" \
 	--arg h "$ha" --arg aw "$aw" \
-	'{main_module:"worker.js", compatibility_date:"2026-11-01", bindings:[
+	'{main_module:"worker.js", compatibility_date:"2026-11-01",
+	  observability:{enabled:true, head_sampling_rate:1}, bindings:[
 		{type:"secret_text", name:"RELAY_TOKEN", text:$r},
 		{type:"secret_text", name:"ACCESS_CLIENT_ID", text:$ci},
 		{type:"secret_text", name:"ACCESS_CLIENT_SECRET", text:$cs},
