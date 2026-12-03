@@ -58,6 +58,7 @@ chmod 600 ~/.config/cloudflare/api-token
 
 ```bash
 scripts/cf-api.sh verify          # トークンの有効性
+scripts/cf-api.sh capabilities    # 各 API（Zone/DNS/WAF/Access 等）の可否を実測
 scripts/cf-api.sh zone            # zone id
 scripts/cf-api.sh tunnels         # tunnel id / name / status
 scripts/cf-api.sh ingress <id>    # 現在の ingress

@@ -30,7 +30,7 @@ scripts/config-audit.sh
 | システム | 取得経路 | 認証・前提 | 状態 |
 | --- | --- | --- | --- |
 | Pocket ID | 管理 API `/api/...` | `~/.config/pocket-id/api-key` | 取得可 |
-| Cloudflare | API（DNS/Tunnel） | `~/.config/cloudflare/api-token`（`dsh-cli`） | 取得可 |
+| Cloudflare | API（DNS/Tunnel/WAF/Access 等） | `~/.config/cloudflare/api-token`（`dsh-cli`） | 取得可（`cf-api.sh capabilities` で実測） |
 | 入口/ゲート Caddy | 設定ファイル + `gate-reload --check` | なし | 取得可 |
 | oauth2-proxy | `docker inspect` の引数 | docker アクセス | 取得可 |
 | Home Assistant | `docker exec` で `.storage` を読む | docker アクセス | 取得可（生 JSON） |
@@ -42,7 +42,6 @@ scripts/config-audit.sh
 
 | ギャップ | 現状 | 対応 |
 | --- | --- | --- |
-| Cloudflare Zone Settings / WAF / Access | トークン未付与 | 必要になったら `dsh-cli` に Zone Settings Read / Zone WAF Read を追加 |
 | HA の統合設定（意味単位） | `.storage` の生 JSON のみ | HA の長期アクセストークンを発行して `/api/config` を読む（要判断） |
 | sudoers / `pocketid-sudo.conf` | root 専用 | `collect-sudoers` でバックアップ済み。監査用に read-only helper verb を追加する余地あり |
 | Cloudflare Access（Zero Trust） | 未使用/未取得 | 使う場合に Read を追加 |
