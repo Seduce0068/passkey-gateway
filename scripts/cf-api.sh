@@ -108,6 +108,22 @@ ingress-add)
 	api_write -X PUT "https://api.cloudflare.com/client/v4/accounts/${acct}/cfd_tunnel/${tunnel_id}/configurations" \
 		--data "$body" | jq -r '"success=\(.success)"'
 	;;
+capabilities)
+	zid=$(zone_id)
+	acct=$(account_id)
+	probe() {
+		local label="$1" url="$2" code
+		code=$(api_read -o /dev/null -w '%{http_code}' "$url")
+		printf '%-28s %s\n' "$label" "$([ "$code" = 200 ] && echo OK || echo "DENIED ($code)")"
+	}
+	probe "zone read" "https://api.cloudflare.com/client/v4/zones?name=${zone_name}"
+	[ -n "$zid" ] && probe "dns read" "https://api.cloudflare.com/client/v4/zones/${zid}/dns_records?per_page=1"
+	[ -n "$zid" ] && probe "zone settings read" "https://api.cloudflare.com/client/v4/zones/${zid}/settings"
+	[ -n "$zid" ] && probe "zone waf read" "https://api.cloudflare.com/client/v4/zones/${zid}/rulesets?per_page=1"
+	[ -n "$acct" ] && probe "tunnel read" "https://api.cloudflare.com/client/v4/accounts/${acct}/cfd_tunnel"
+	[ -n "$acct" ] && probe "account settings read" "https://api.cloudflare.com/client/v4/accounts"
+	[ -n "$acct" ] && probe "access apps read" "https://api.cloudflare.com/client/v4/accounts/${acct}/access/apps"
+	;;
 dns)
 	zid=$(zone_id)
 	[ -n "$zid" ] || die "zone id unavailable"
@@ -115,6 +131,6 @@ dns)
 		jq -r '.result[] | "\(.type)\t\(.name)\t\(.content)"'
 	;;
 *)
-	die "usage: $0 {verify|verify-write|zone|tunnels|ingress <id>|ingress-add <id> <host> <svc> [--apply]|dns}"
+	die "usage: $0 {verify|verify-write|capabilities|zone|tunnels|ingress <id>|ingress-add <id> <host> <svc> [--apply]|dns}"
 	;;
 esac
