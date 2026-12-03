@@ -94,11 +94,13 @@ PY
 fi
 # 暗号化した秘密（ENCRYPTION_KEY 等）が同梱されているか（復号はしない）
 if [ -f "$bk/secrets.tar.gz.gpg" ]; then
-  if [ -s "$bk/secrets.tar.gz.gpg" ] && gpg --list-packets "$bk/secrets.tar.gz.gpg" >/dev/null 2>&1; then
-    log_line "OK: encrypted secrets present"
-  else
-    log_line "FAIL: encrypted secrets invalid"; fail=1
-  fi
+  # 秘密鍵が無いと gpg は非0で終わるため、パケット出力に encrypted が
+  # 含まれるかで判定する（復号はしない）。
+  packets=$(LC_ALL=C gpg --list-packets "$bk/secrets.tar.gz.gpg" 2>/dev/null || true)
+  case "$packets" in
+  *encrypted*) log_line "OK: encrypted secrets present" ;;
+  *) log_line "FAIL: encrypted secrets invalid"; fail=1 ;;
+  esac
 else
   log_line "WARN: secrets.tar.gz.gpg missing"
 fi
