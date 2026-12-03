@@ -19,19 +19,30 @@ generated: 2026-12-03T15:55:00+09:00
 - `dsh-write` は TTL を短め（30〜90 日）にし、使わない間は Revoke してもよい。
 - Account の一覧取得に `Account Settings:Read` が無い場合は `CF_ACCOUNT_ID` を環境変数で渡す。
 
-## 作成（ダッシュボード）
+## 作成（2026-12 時点の UI）
 
-<https://dash.cloudflare.com/profile/api-tokens> → Create Token → Create Custom Token
+公式: <https://developers.cloudflare.com/fundamentals/api/get-started/create-token/>（2026-11-06 更新）
 
-1. `dsh-read`（読み取り）
-   - Zone → Zone → Read
-   - Zone → DNS → Read
-   - Account → Cloudflare Tunnel → Read
-2. `dsh-write`（変更時のみ）
-   - Zone → DNS → Edit
-   - Account → Cloudflare Tunnel → Edit
+<https://dash.cloudflare.com/profile/api-tokens> → **Create Token** → 名前を入力 →
+（テンプレートを使わず）**policy を追加**する。policy は「種類（Account / Zone / User）→
+対象リソース → 権限」の組で、**Account 権限は Account policy の中でのみ選べる**。
 
-Zone/Account Resources を特定のゾーン・アカウントに限定し、TTL を設定する。
+`dsh-read`:
+
+| policy 種類 | 対象 | 権限（UI 表記） |
+| --- | --- | --- |
+| Zone | `serpent.pp.ua` | Zone Read / DNS Read |
+| **Account** | 自分のアカウント | **Cloudflare Tunnel Read** |
+
+`dsh-write`（変更時のみ）:
+
+| policy 種類 | 対象 | 権限 |
+| --- | --- | --- |
+| Zone | `serpent.pp.ua` | DNS Edit |
+| Account | 自分のアカウント | Cloudflare Tunnel Edit |
+
+- Zone だけのトークンでは `/accounts` が 0 件になり、**tunnels / ingress は 10000 Authentication error** になる（実測）。
+- トークンは `cfut_` 接頭辞の新形式。TTL を設定する。
 
 ## 保管（チャットに貼らない）
 
