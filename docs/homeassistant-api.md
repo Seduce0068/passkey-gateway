@@ -76,7 +76,7 @@ muse
 | 中継先 | `ha-api.serpent.pp.ua`（Tunnel ingress → `http://127.0.0.1:8123`） |
 | エッジ認証 | Cloudflare Access（self-hosted、**Service Auth のみ**） |
 | HA 認証 | `Authorization: Bearer <HA トークン>` |
-| 許可メソッド | 既定は `GET` / `HEAD` のみ（読み取り専用）。書き込みは Worker の `ALLOW_WRITE=true` で有効化 |
+| 許可メソッド | `GET` / `HEAD` / `POST` / `PUT` / `PATCH` / `DELETE`（Worker の `ALLOW_WRITE=true` で有効化済み） |
 
 - Access app: `411a24c6-7851-4fc6-a910-2235c48d087a`（policy `d8e75138-e76c-4fc1-af13-af8864619c7a`）
 - サービス トークン: `8f85670e-b492-4549-b369-ff280a99312c`（値は `~/.config/homeassistant/` 配下の 0600 ファイル）
@@ -101,9 +101,18 @@ Authorization: Bearer <RELAY_TOKEN>
 | 同 `/api/config` | `2026.12.0 RUNNING` |
 | 同 `/api/states` | 57 entities |
 | 同 `/api/` 以外のパス | **404** |
-| 同 `POST /api/services/...` | **405**（読み取り専用） |
+| 同 `POST /api/template`（`{{ 1+1 }}`） | **200** / `2`（書き込み経路が通る） |
+| 同 `POST /api/template`（トークンなし） | **401** |
 
 `ha-api` 単体の挙動（Access ヘッダなし 403 / Access のみ 401 / 両方 200）は維持している。
+
+### 書き込み（有効化済み）
+
+- Worker の `ALLOW_WRITE=true` により、`POST` / `PUT` / `PATCH` / `DELETE` も通る。
+- これにより muse は `POST /api/services/<domain>/<service>` で家電操作（`light/turn_on` 等）ができる。
+- 実測: `POST /api/template` に `{{ 1+1 }}` → `2`（テンプレートが実行される＝HA が処理している）。
+- 読み取り専用に戻す場合は `ALLOW_WRITE` を外すか `false` にして再デプロイする:
+  `./scripts/deploy-muse-relay.sh`（既定 `false`）。
 
 ### 失効
 
@@ -128,6 +137,8 @@ Worker の再デプロイは `scripts/deploy-muse-relay.sh`（`--token` 等の�
 
 - このトークンは**管理者ユーザーの全権限**。muse の侵害＝HA の設定変更が可能。
   必要なら非管理者ユーザーを作り、そのユーザーで再発行して権限を下げる。
+- `RELAY_TOKEN` は書き込みも含む HA の全操作権限を持つ（`ALLOW_WRITE=true` のため）。
+  漏えい時は `muse-relay.env` と Worker の `RELAY_TOKEN` を同時に更新する。
 - HA は LAN 内 `:8123` で待受。UFW の `tailscale0` 向け許可は退役後も残っているため、
   整理する場合は別途対応する。
 
