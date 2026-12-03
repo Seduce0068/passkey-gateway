@@ -27,6 +27,11 @@ zone_id() {
 		jq -r 'if .success then .result[0].id // empty else empty end'
 }
 account_id() {
+	# トークンに Account 読み取りが無い場合は CF_ACCOUNT_ID を環境変数で渡す。
+	if [ -n "${CF_ACCOUNT_ID:-}" ]; then
+		printf '%s' "${CF_ACCOUNT_ID}"
+		return 0
+	fi
 	api "https://api.cloudflare.com/client/v4/accounts" |
 		jq -r '.result[0].id // empty'
 }
