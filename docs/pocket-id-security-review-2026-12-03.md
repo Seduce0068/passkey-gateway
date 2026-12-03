@@ -37,7 +37,7 @@ generated: 2026-12-03T15:05:00+09:00
 | `WEBAUTHN_USER_VERIFICATION` | required | OK |
 | `WEBAUTHN_ALLOW_SYNCED_PASSKEYS` | true | 方針次第（下記） |
 | レート制限 | 有効（既定） | OK |
-| 監査ログ保持 | 90 日（既定） | OK |
+| 監査ログ保持 | **365 日**（`AUDIT_LOG_RETENTION_DAYS=365`） | OK |
 
 - `/setup` は入口 Caddy で 404、HSTS/nosniff も付与済み。
 - バックアップは `backup-offsite.sh` が SQLite を無停止スナップショット。
@@ -70,7 +70,7 @@ generated: 2026-12-03T15:05:00+09:00
 | --- | --- |
 | 高 | 実 IP の監査ログ反映を次回ログインで確認（修正済み） |
 | 中 | なし（`TRUST_PROXY` と `sudo-pam` callback は適用済み） |
-| 低 | `AUDIT_LOG_RETENTION_DAYS` の見直し（同期パスキーは維持、2 人目管理者/ハードキーは対象外） |
+| 低 | なし（監査ログは 365 日に設定済み） |
 
 ## 関連
 
