@@ -37,13 +37,14 @@ scripts/config-audit.sh
 | コンテナ | `docker ps/inspect` | docker アクセス | 取得可 |
 | systemd / ホスト | `systemctl` / `sysctl` / `df` / `sshd_config` | なし | 取得可 |
 | UFW | `dsh-root-helper ufw-status` | NOPASSWD | 取得可 |
+| sudoers | `dsh-root-helper sudoers-audit` | NOPASSWD | 取得可（NOPASSWD 行のみ） |
+| pocketid-sudo.conf | `dsh-root-helper pocketid-sudo-audit` | NOPASSWD | 取得可（issuer/timeout/有無のみ） |
 
 ## ギャップと対応方針
 
 | ギャップ | 現状 | 対応 |
 | --- | --- | --- |
 | HA の統合設定（意味単位） | `.storage` の生 JSON のみ | HA の長期アクセストークンを発行して `/api/config` を読む（要判断） |
-| sudoers / `pocketid-sudo.conf` | root 専用 | `collect-sudoers` でバックアップ済み。監査用に read-only helper verb を追加する余地あり |
 | Cloudflare Access（Zero Trust） | 未使用/未取得 | 使う場合に Read を追加 |
 
 ## 運用

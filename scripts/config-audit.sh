@@ -76,13 +76,30 @@ if docker inspect homeassistant >/dev/null 2>&1; then
 	kv "use_x_forwarded_for" "$(printf '%s' "$http" | jq -r '.data.stable.use_x_forwarded_for // "unset"' 2>/dev/null)"
 	kv "trusted_proxies" "$(printf '%s' "$http" | jq -c '.data.stable.trusted_proxies // []' 2>/dev/null)"
 	kv "ip_ban / threshold" "$(printf '%s' "$http" | jq -r '"\(.data.stable.ip_ban_enabled) / \(.data.stable.login_attempts_threshold)"' 2>/dev/null)"
-	kv "integrations" "$(docker exec homeassistant sh -c 'grep -o "\"domain\":\"[a-z0-9_]*\"" /config/.storage/core.config_entries 2>/dev/null | wc -l')"
+	entries=$(docker exec homeassistant sh -c 'cat /config/.storage/core.config_entries' 2>/dev/null)
+	kv "integrations" "$(printf '%s' "$entries" | jq -r '.data.entries | length' 2>/dev/null)"
+	kv "disabled integrations" "$(printf '%s' "$entries" | jq -r '[.data.entries[] | select(.disabled_by != null)] | length' 2>/dev/null)"
+	kv "domains" "$(printf '%s' "$entries" | jq -r '[.data.entries[].domain] | unique | join(",")' 2>/dev/null | cut -c1-140)"
+	auth=$(docker exec homeassistant sh -c 'cat /config/.storage/auth' 2>/dev/null)
+	kv "users" "$(printf '%s' "$auth" | jq -r '.data.users | length' 2>/dev/null)"
+	kv "refresh tokens" "$(printf '%s' "$auth" | jq -r '.data.refresh_tokens | length' 2>/dev/null)"
 else
 	bad "Home Assistant" "not running"
 fi
 
 sec "コンテナ"
 docker ps --format '{{.Names}}\t{{.Status}}' 2>/dev/null | sed 's/^/  - /'
+
+sec "sudo / pocketid-sudo"
+sua=$(sudo -n /usr/local/sbin/dsh-root-helper sudoers-audit 2>/dev/null)
+if [ -n "$sua" ]; then
+	kv "sudoers" "$(printf '%s' "$sua" | grep -c 'NOPASSWD') NOPASSWD lines"
+	printf '%s' "$sua" | grep 'NOPASSWD' | sed 's/^/  - /' | head -10
+else
+	bad "sudoers" "helper sudoers-audit unavailable"
+fi
+psa=$(sudo -n /usr/local/sbin/dsh-root-helper pocketid-sudo-audit 2>/dev/null)
+kv "pocketid-sudo" "$(printf '%s' "$psa" | tr '\n' ' ')"
 
 sec "systemd / ホスト"
 failed=$(systemctl --failed --no-legend 2>/dev/null | wc -l)
@@ -99,8 +116,7 @@ ssh=$(grep -E '^(PermitRootLogin|PasswordAuthentication|PubkeyAuthentication)' /
 kv "sshd" "${ssh:-既定（明示設定なし）}"
 
 sec "監査できない設定（ギャップ）"
-kv "HA の API 設定（統合の詳細）" "長期トークンが無いため .storage の生 JSON のみ"
-kv "sudoers / pocketid-sudo.conf" "root 専用（helper の collect-sudoers で退避のみ）"
+kv "HA のエンティティ状態 / API" "長期トークン未発行（設定は .storage から読める）"
 
 printf '\n== 結果: %s (issues=%d) ==\n' "$([ "$issues" -eq 0 ] && echo OK || echo ATTENTION)" "$issues"
 exit 0
