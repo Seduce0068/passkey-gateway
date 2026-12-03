@@ -47,11 +47,12 @@ if ./scripts/cf-api.sh verify >/tmp/ca.cf 2>&1; then
 		bad "Cloudflare tunnel" "not listed"
 	fi
 	kv "dns records" "$(./scripts/cf-api.sh dns 2>/dev/null | wc -l)"
+	kv "capabilities" "各 API の可否"
+	./scripts/cf-api.sh capabilities 2>/dev/null | sed 's/^/  - /'
 else
 	bad "Cloudflare token" "$(tail -1 /tmp/ca.cf)"
 fi
 rm -f /tmp/ca.cf
-kv "未取得スコープ" "Zone Settings / WAF / Access（トークン未付与。必要なら追加）"
 
 sec "ゲート（Caddy / oauth2-proxy）"
 if ./scripts/gate-reload.sh --check >/tmp/ca.gate 2>&1; then
@@ -98,7 +99,6 @@ ssh=$(grep -E '^(PermitRootLogin|PasswordAuthentication|PubkeyAuthentication)' /
 kv "sshd" "${ssh:-既定（明示設定なし）}"
 
 sec "監査できない設定（ギャップ）"
-kv "Cloudflare Zone Settings / WAF / Access" "トークンに Read を追加すれば取得可能"
 kv "HA の API 設定（統合の詳細）" "長期トークンが無いため .storage の生 JSON のみ"
 kv "sudoers / pocketid-sudo.conf" "root 専用（helper の collect-sudoers で退避のみ）"
 
