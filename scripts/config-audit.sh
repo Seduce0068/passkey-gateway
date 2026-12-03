@@ -122,9 +122,10 @@ if [ -r "$uhome/.gemini/config/mcp_config.json" ]; then
 else
 	bad "Antigravity" "not configured"
 fi
-if [ -r "$uhome/.gemini/settings.json" ]; then
-	kv "Gemini CLI MCP" "$(jq -r '.mcpServers | length' "$uhome/.gemini/settings.json" 2>/dev/null)"
-	kv "Gemini CLI skills" "$(ls "$uhome/.gemini/skills" 2>/dev/null | wc -l)"
+if [ -x "$uhome/.local/bin/agy" ]; then
+	kv "Antigravity CLI" "$(timeout 5 "$uhome/.local/bin/agy" --version 2>/dev/null | head -1)"
+else
+	kv "Antigravity CLI" "not installed"
 fi
 kv "opencode MCP" "$(grep -cE '"(type)": "(remote|local)"' "$uhome/.config/opencode/opencode.jsonc" 2>/dev/null)"
 kv "DSH MCP clients" "$(grep -c 'dsh-mcp-client' "$uhome/.dsh/cordis.patch.yml" 2>/dev/null)"
