@@ -70,6 +70,21 @@ scripts/cf-api.sh ingress-add <tunnel-id> ha.serpent.pp.ua http://127.0.0.1:1444
 
 ingress は最後の catch-all の直前に挿入し、既存ルールの順序を保つ。同じ hostname はスキップ。
 
+## Workers へのデプロイ（実測 2026-12-03）
+
+`scripts/deploy-muse-relay.sh` は API だけで Worker を更新する。つまずいた点:
+
+- multipart のモジュール名は **filename** が使われる。`main_module` と一致させる
+  （`-F "worker.js=@path;filename=worker.js;type=application/javascript+module"`）。
+- Durable Object の束縛は `bindings` 内の `{type:"durable_object_namespace", name, class_name}`。
+  トップレベルの `durable_objects` は API では無視される。
+- `migrations` はオブジェクト（配列は 10021）。タグは前進のみで、再送すると 10079。
+  一度適用したら以後は送らない。
+- DO を使うには `workers.dev` サブドメインが必要（`dsh-serpent` を作成済み）。
+- 権限は Account の **Workers Scripts: Edit** で足りる。カスタムドメインは
+  `workers/domains` で割り当てる（Routes 権限は不要）。
+- 反映確認は `GET /accounts/<id>/workers/scripts/<name>/settings` の bindings。
+
 ## 注意
 
 - トークンは git・チャットに置かない。`~/.config` 配下で 0600。
