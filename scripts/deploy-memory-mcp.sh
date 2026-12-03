@@ -25,7 +25,6 @@ meta=$(mktemp)
 jq -n --arg t "$MEMORY_TOKEN" \
 	'{main_module:"worker.js", compatibility_date:"2026-11-01",
 	  observability:{enabled:true, head_sampling_rate:1},
-	  migrations:{new_tag:"v1", new_sqlite_classes:["MemoryStore"]},
 	  bindings:[
 		{type:"durable_object_namespace", name:"MEMORY", class_name:"MemoryStore"},
 		{type:"secret_text", name:"MEMORY_TOKEN", text:$t}]}' >"$meta"
