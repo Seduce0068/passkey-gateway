@@ -115,6 +115,21 @@ else
 	bad "Home Assistant" "not running"
 fi
 
+sec "AI ハーネス（MCP）"
+if [ -r "$uhome/.gemini/config/mcp_config.json" ]; then
+	kv "Antigravity MCP" "$(jq -r '.mcpServers | length' "$uhome/.gemini/config/mcp_config.json" 2>/dev/null)"
+	kv "Antigravity skills" "$(ls "$uhome/.gemini/config/skills" 2>/dev/null | wc -l)"
+else
+	bad "Antigravity" "not configured"
+fi
+if [ -r "$uhome/.gemini/settings.json" ]; then
+	kv "Gemini CLI MCP" "$(jq -r '.mcpServers | length' "$uhome/.gemini/settings.json" 2>/dev/null)"
+	kv "Gemini CLI skills" "$(ls "$uhome/.gemini/skills" 2>/dev/null | wc -l)"
+fi
+kv "opencode MCP" "$(grep -cE '"(type)": "(remote|local)"' "$uhome/.config/opencode/opencode.jsonc" 2>/dev/null)"
+kv "DSH MCP clients" "$(grep -c 'dsh-mcp-client' "$uhome/.dsh/cordis.patch.yml" 2>/dev/null)"
+kv "Antigravity launcher" "$(grep -c 'ozone-platform=x11' /usr/local/bin/antigravity 2>/dev/null)"
+
 sec "コンテナ"
 docker ps --format '{{.Names}}\t{{.Status}}' 2>/dev/null | sed 's/^/  - /'
 
