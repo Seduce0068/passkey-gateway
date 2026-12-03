@@ -49,9 +49,9 @@ generated: 2026-12-03T15:05:00+09:00
    接続元（loopback）が記録されていた。`{client_ip}`（CF-Connecting-IP 由来）へ変更し、
    無停止 reload。修正後のログインで `240a:61:1352:...`（実 IPv6）が記録されることを確認
    （2026-12-03T06:14Z / 06:24Z）。
-2. **`TRUST_PROXY=true` は全アドレスを信頼**（Medium / 推奨）
-   待受が loopback のみなので現状の実害は小さいが、`TRUST_PROXY=127.0.0.1` に狭めるのが望ましい
-   （変更はコンテナ再作成＝数秒の IdP 断）。
+2. **`TRUST_PROXY=true` は全アドレスを信頼**（Medium / 適用済み）
+   `TRUST_PROXY=127.0.0.1` に変更し、コンテナを再作成（2026-12-03）。
+   Caddy（loopback）だけを信頼し、X-Forwarded-For から実 IP を取得する。
 3. **`sudo-pam` の callback が `http://127.0.0.1/`**（Low）
    device flow では callback を使わないため実害は無いが、不要なら削除する。
    `ALLOW_INSECURE_CALLBACK_URLS=false` と矛盾しない理由もここにある。
@@ -68,7 +68,7 @@ generated: 2026-12-03T15:05:00+09:00
 | 優先 | 対応 |
 | --- | --- |
 | 高 | 実 IP の監査ログ反映を次回ログインで確認（修正済み） |
-| 中 | `TRUST_PROXY=127.0.0.1` へ（要再起動）、`sudo-pam` の callback 削除 |
+| 中 | `sudo-pam` の callback 削除（`TRUST_PROXY` は適用済み） |
 | 低 | `AUDIT_LOG_RETENTION_DAYS` の見直し（同期パスキーは維持、2 人目管理者/ハードキーは対象外） |
 
 ## 関連
