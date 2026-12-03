@@ -23,6 +23,7 @@ code_host() { curl -q --noproxy '*' -s -o /dev/null -w '%{http_code}' --max-time
 # ホスト名は site.env を正とする（無ければ既定値）
 [ -r /home/<user>/document/deepseek-harness/default-workspace/passkey-gateway/site.env ] && . /home/<user>/document/deepseek-harness/default-workspace/passkey-gateway/site.env
 PUBLIC_HOST="${PUBLIC_HOST:-app.serpent.pp.ua}"
+SEARCH_HOST="${SEARCH_HOST:-search.serpent.pp.ua}"
 
 # トンネルの現在接続数（3 回まで試す）
 tunnel_up() {
@@ -43,6 +44,9 @@ healthy() {
 		[ "$(code http://127.0.0.1:14490/__health)" = 200 ] &&
 		[ "$(code http://127.0.0.1:14491/__health)" = 200 ] &&
 		[ "$(code_host http://127.0.0.1:14445/ "$PUBLIC_HOST")" = 302 ] &&
+		# search（RustXNG）も同じ入口から 302（未認証→sign_in）を返すこと。
+		[ "$(code_host http://127.0.0.1:14445/ "$SEARCH_HOST")" = 302 ] &&
+		[ "$(code http://127.0.0.1:29484/config)" = 200 ] &&
 		# DSH answers 401 without a launch token; any HTTP status proves it listens.
 		[ "$(code http://127.0.0.1:3081/)" != 000 ]
 }
@@ -119,9 +123,11 @@ oauth_agent=$(state http://127.0.0.1:14181/ping 200 2)
 oauth_code=$(state http://127.0.0.1:14183/ping 200 2)
 idp=$(state http://127.0.0.1:14111/.well-known/openid-configuration 200 3)
 app=$(state http://127.0.0.1:14445/ 302 3 "Host: $PUBLIC_HOST")
+# 302 はゲート手前で返るため、RustXNG 自体は上流の /config で判定する。
+search=$(state http://127.0.0.1:29484/config 200 3)
 oc=$(state http://127.0.0.1:49374/ 2xx3xx 8)
 
-log_line "UNHEALTHY detected: entry=$entry gate=$gate oauth2-agent=$oauth_agent oauth2-code=$oauth_code idp=$idp app=$app dsh=$agent_upstream opencode=$oc"
+log_line "UNHEALTHY detected: entry=$entry gate=$gate oauth2-agent=$oauth_agent oauth2-code=$oauth_code idp=$idp app=$app search=$search dsh=$agent_upstream opencode=$oc"
 
 # opencode は自動再起動しない（実行中のセッションが切れる）。通知のみ。
 if [ "$oc" != OK ] && [ -x "$HOME/.local/bin/dsh-notify.sh" ]; then
@@ -147,6 +153,12 @@ else
 	[ "$oauth_agent" != OK ] && restart_container dsh-passkey-trial-oauth2-proxy-agent-1 "oauth2-agent:$oauth_agent"
 	[ "$oauth_code" != OK ] && restart_container dsh-passkey-trial-oauth2-proxy-code-1 "oauth2-code:$oauth_code"
 	[ "$idp" != OK ] && restart_container dsh-passkey-register-pocket-id "pocket-id:$idp"
+	[ "$search" != OK ] && {
+		systemctl --user restart rustxng-search >>"$log" 2>&1 && {
+			log_line "restart: rustxng-search"
+			restarted+=(rustxng)
+		}
+	}
 	[ "$agent_upstream" = 000 ] && {
 		systemctl --user restart dsh-web-agentrouter >>"$log" 2>&1 && {
 			log_line "restart: dsh-web-agentrouter"
