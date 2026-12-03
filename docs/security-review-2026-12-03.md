@@ -53,6 +53,13 @@ generated: 2026-12-03T23:45:00+09:00
   - entrypoint: `2b3271bc9373478d86741938afdb5d72`、overrides 44 件すべて `log`
   - 通常リクエストへの影響なし（app 302 / mcp・memory-mcp 404 / ha-api 403 を確認）
   - 1 日観察後、誤検知がなければ overrides を外して Block へ切り替える
+- **BIC の例外**: 機械間エンドポイントで Browser Integrity Check をスキップする
+  WAF カスタムルールを追加（2026-12-04）。
+  - 対象: `mcp` / `memory-gw` / `memory-mcp` / `jarvis-gw` / `jarvis-mcp` /
+    `ha-api` / `muse-relay` / `ssh`
+  - 背景: `memory-mcp` への User-Agent なしリクエストが BIC で 403
+  - 確認: `memory-mcp` は UA なしで `/` 404・`/mcp` 401（トークンなし）、
+    `app` は 302 のまま
 
 ### 検証方法の注意
 
