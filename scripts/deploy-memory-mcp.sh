@@ -27,6 +27,7 @@ jq -n --arg t "$MEMORY_TOKEN" \
 	  observability:{enabled:true, head_sampling_rate:1},
 	  bindings:[
 		{type:"durable_object_namespace", name:"MEMORY", class_name:"MemoryStore"},
+		{type:"durable_object_namespace", name:"RATE_LIMITER", class_name:"RateLimiter"},
 		{type:"secret_text", name:"MEMORY_TOKEN", text:$t}]}' >"$meta"
 chmod 600 "$meta"
 

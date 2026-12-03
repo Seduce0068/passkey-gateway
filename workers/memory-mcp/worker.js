@@ -268,6 +268,33 @@ export class MemoryStore {
   }
 }
 
+export class RateLimiter {
+  constructor(state) {
+    this.state = state;
+  }
+  async fetch(request) {
+    const url = new URL(request.url);
+    const limit = Number(url.searchParams.get("limit") || 120);
+    const windowMs = Number(url.searchParams.get("window") || 10000);
+    const now = Date.now();
+    let rec = await this.state.storage.get("rec");
+    if (!rec || now - rec.start >= windowMs) rec = { start: now, count: 0 };
+    rec.count += 1;
+    await this.state.storage.put("rec", rec);
+    return Response.json({ allowed: rec.count <= limit });
+  }
+}
+
+async function checkRate(env, ip) {
+  try {
+    const stub = env.RATE_LIMITER.get(env.RATE_LIMITER.idFromName(ip));
+    const res = await stub.fetch("https://rate/check?limit=120&window=10000");
+    return (await res.json()).allowed;
+  } catch {
+    return true;
+  }
+}
+
 function jsonRpc(id, result) {
   return { jsonrpc: "2.0", id, result };
 }
@@ -318,6 +345,14 @@ export default {
     const url = new URL(request.url);
     if (url.pathname !== "/mcp") return new Response("not found", { status: 404 });
     if (request.method !== "POST") return new Response("method not allowed", { status: 405 });
+
+    const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+    if (!(await checkRate(env, ip))) {
+      return new Response(JSON.stringify({ error: "too many requests" }), {
+        status: 429,
+        headers: { "Content-Type": "application/json", "Retry-After": "10" },
+      });
+    }
 
     const auth = request.headers.get(TOKEN_HEADER) || "";
     if (auth !== `Bearer ${env.MEMORY_TOKEN}`) {
