@@ -38,13 +38,30 @@ chmod 600 ~/.config/pocket-id/api-key
 ## 使い方（`scripts/pocket-id-api.sh`）
 
 ```bash
-scripts/pocket-id-api.sh verify     # キーの有効性とユーザー数
-scripts/pocket-id-api.sh users      # email / admin / disabled
-scripts/pocket-id-api.sh clients    # id / name / public
-scripts/pocket-id-api.sh api-keys   # 名前・作成日・最終使用
-scripts/pocket-id-api.sh audit      # 直近 50 件（時刻・イベント・IP）
-scripts/pocket-id-api.sh config     # アプリケーション設定
+scripts/pocket-id-api.sh verify        # キーの有効性とユーザー数
+scripts/pocket-id-api.sh users         # email / admin / disabled
+scripts/pocket-id-api.sh clients       # id / name / public / pkce
+scripts/pocket-id-api.sh client-audit  # セキュリティ設定の監査（HIGH で exit 1）
+scripts/pocket-id-api.sh api-keys      # 名前・作成日・最終使用・期限
+scripts/pocket-id-api.sh audit         # 直近 50 件（時刻・イベント・IP）
+scripts/pocket-id-api.sh config        # アプリケーション設定（全件）
 ```
+
+### クライアント設定の監査（`client-audit`）
+
+`GET /api/oidc/clients` の各クライアントについて、次のフラグを一覧し、危険な組み合わせを指摘する。
+
+| フラグ | 意味 | 判定 |
+| --- | --- | --- |
+| `isPublic` | クライアントシークレット無し | public かつ PKCE 無効は **HIGH** |
+| `pkceEnabled` | PKCE（S256） | 秘密クライアントでも有効化を推奨 |
+| `requiresPushedAuthorizationRequests` | PAR 必須 | oauth2-proxy 非対応のため **HIGH** |
+| `requiresReauthentication` | 毎回パスキー要求 | 高価値クライアントのみ |
+| `skipConsent` | 同意画面を省略 | ファーストパーティなら可 |
+| `callbackUrls` | 戻り先 | `http://`（localhost 以外）は **HIGH** |
+
+API 側でも `filters[pkceEnabled]=false`、`filters[requiresPushedAuthorizationRequests]=true` などの
+サーバー側フィルタが使える（`sort[column]` も同名のフラグを取れる）。
 
 ## 注意
 
