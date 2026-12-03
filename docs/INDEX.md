@@ -41,6 +41,7 @@
 - [Pocket ID セキュリティレビュー](pocket-id-security-review-2026-12-03.md) — 設定・クライアント・監査
 - [Home Assistant HTTP 設定](homeassistant-http-proxy.md) — 2026.12 の .storage/http と 400 の原因
 - [秘密情報の暗号化バックアップ](backup-secrets.md) — ENCRYPTION_KEY 等を GPG 公開鍵で同梱
+- [設定監査の原則](config-audit.md) — 横断監査 `config-audit.sh` と取得経路/ギャップ
 - [health.log](health.log) / [backup-verify.log](backup-verify.log) / [watchdog.log](watchdog.log) / [backup-offsite.log](backup-offsite.log)
 - `../scripts/health-report.sh` — 21項目点検（毎日08:00）
 - `../scripts/verify-backup.sh` — バックアップ深部検証（毎週月曜05:00）
