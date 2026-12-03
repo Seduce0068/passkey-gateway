@@ -124,6 +124,24 @@ capabilities)
 	[ -n "$acct" ] && probe "account settings read" "https://api.cloudflare.com/client/v4/accounts"
 	[ -n "$acct" ] && probe "access apps read" "https://api.cloudflare.com/client/v4/accounts/${acct}/access/apps"
 	;;
+dns-add)
+	# 使い方: dns-add <name> <target> [--apply]  （CNAME, proxied）
+	name="${2:-}"
+	target="${3:-}"
+	apply=0
+	[ "${4:-}" = "--apply" ] && apply=1
+	[ -n "$name" ] && [ -n "$target" ] || die "usage: $0 dns-add <name> <target> [--apply]"
+	zid=$(zone_id)
+	[ -n "$zid" ] || die "zone id unavailable"
+	if [ "$apply" -ne 1 ]; then
+		echo "DRY-RUN: CNAME $name.$zone_name -> $target (proxied)"
+		exit 0
+	fi
+	api_write -X POST "https://api.cloudflare.com/client/v4/zones/${zid}/dns_records" \
+		--data "$(jq -n --arg n "$name" --arg t "$target" --arg z "$zone_name" \
+			'{type:"CNAME", name:($n+"."+$z), content:$t, proxied:true}')" |
+		jq -r 'if .success then "created \(.result.name) -> \(.result.content)" else "error: \(.errors[0].message)" end'
+	;;
 dns)
 	zid=$(zone_id)
 	[ -n "$zid" ] || die "zone id unavailable"
@@ -131,6 +149,6 @@ dns)
 		jq -r '.result[] | "\(.type)\t\(.name)\t\(.content)"'
 	;;
 *)
-	die "usage: $0 {verify|verify-write|capabilities|zone|tunnels|ingress <id>|ingress-add <id> <host> <svc> [--apply]|dns}"
+	die "usage: $0 {verify|verify-write|capabilities|zone|tunnels|ingress <id>|ingress-add <id> <host> <svc> [--apply]|dns|dns-add <name> <target> [--apply]}"
 	;;
 esac
