@@ -1,0 +1,76 @@
+---
+type: Report
+title: "serpent.pp.ua セキュリティレビュー（2026-12-03）"
+description: "Cloudflare ゾーン・Tunnel・Access・公開ホストの設定を棚卸しし、TLS/WAF/ヘッダ/認証の観点で指摘と優先順をまとめた。"
+tags: [security, cloudflare, review, tunnel, access]
+generated: 2026-12-03T23:45:00+09:00
+---
+
+## 対象と方法
+
+- 対象: `serpent.pp.ua` の公開面（DNS、Tunnel ingress、Access、公開ホスト 13 件）
+- 方法: Cloudflare API の読み取り、外部からの HTTP/TLS 観測、ローカル設定の確認
+- 変更は行っていない（レビュー中に復旧が必要な 1 件のみ実施）
+
+## 構成の実測
+
+| ホスト | 経路 | 認証 |
+| --- | --- | --- |
+| app / code / ha / search | Tunnel → 14445/14446/14447 | パスキーゲート（oauth2-proxy） |
+| id | Tunnel → 14443 | Pocket ID |
+| ha-api | Tunnel → 8123 | Cloudflare Access（サービス トークン）＋ HA トークン |
+| ssh | Tunnel → ssh://localhost:22 | Access（サービス トークン） |
+| jarvis-mcp | Tunnel → 8082 | Access（サービス トークン） |
+| mcp / memory-gw / memory-mcp / muse-relay / jarvis-gw | Workers | OAuth または Bearer |
+
+- ゾーン設定: `ssl=full`、`min_tls_version=1.0`、`always_use_https=on`、`security_level=medium`、`browser_check=on`
+- WAF: カスタムルールなし、マネージドルールセット未適用
+- レート制限: `/oauth2/*` 10 回/10 秒（auth-throttle）のみ
+- Access アプリ: 3 件（ssh / ha-api / jarvis-mcp）。いずれもサービス トークンのみ
+- HSTS: 有効（max-age 15552000、includeSubDomains、preload なし）
+- DNSSEC: 無効、TXT レコードなし（SPF/DMARC なし）
+
+## 指摘
+
+| ID | 重大度 | 指摘 | 根拠 | 推奨 |
+| --- | --- | --- | --- | --- |
+| S-1 | 高 | TLS 1.0 / 1.1 を受け付ける | `min_tls_version=1.0`、`openssl -tls1` が成功 | `min_tls_version=1.2`（可能なら 1.3） |
+| S-2 | 高 | SSL モードが `full`（origin 証明書を検証しない） | ゾーン設定 | `full (strict)` ＋ Cloudflare Origin CA か有効な証明書 |
+| S-3 | 中 | マネージド WAF が未有効 | managed ruleset の entrypoint が空 | Cloudflare Managed Ruleset を有効化（Free 枠） |
+| S-4 | 中 | CSP がない | 全ホストで `content-security-policy` なし | ゲート/Worker に段階的に追加（まず `default-src 'self'`） |
+| S-5 | 中 | `memory-mcp` は静的 Bearer のみでレート制限なし | 公開ホスト、`/mcp` に制限なし | レート制限を追加するか Access 配下へ |
+| S-6 | 中 | DNSSEC 無効 | `dnssec.status=disabled` | 有効化（DS をレジストラへ） |
+| S-7 | 低 | SPF / DMARC がない | TXT レコード 0 件 | メールを送る場合のみ `v=spf1 -all` と `p=none` から開始 |
+| S-8 | 低 | `search.serpent.pp.ua` が `app` と同じ 14445 を指す | ingress | 不要なら削除して公開面を減らす |
+| S-9 | 低 | HSTS preload なし | `security_header` | 意図的なら維持。preload は全サブドメインの HTTPS 固定を約束するため慎重に |
+| S-10 | 低 | Pocket ID（id）が公開 | `/` が 200 | サインアップ無効・レート制限・管理者 MFA を確認 |
+
+## レビュー中に修正したもの
+
+- **Tunnel が 23:34 から down**（QUIC の接続タイムアウト）。全 Tunnel ホストが 502。
+  - 原因: この回線で UDP 7844（QUIC）が通らない。
+  - 対応: `~/.cloudflared/config.yml` に `protocol: http2` を追加し再起動。4 コネクションが `protocol=http2` で登録され、app/code/ha/search は 302（パスキーゲート）へ復帰。
+
+## 良い状態の点
+
+- 人間向けホストはすべてパスキーゲート配下（302 を確認）
+- SSH / HA API / jarvis は Access のサービス トークンで保護
+- Worker は OAuth または 256bit トークン必須、`/` は 404
+- HA API は Access ＋ HA トークンの二層
+- 証明書は 2027-03 まで有効（Let's Encrypt / Google Trust Services）
+- `/oauth2/*` の総当たり対策（10 回/10 秒）あり
+
+## 推奨アクション（優先順）
+
+1. `min_tls_version=1.2`、`ssl=full (strict)`（S-1, S-2）
+2. マネージド WAF の有効化（S-3）— MCP の POST を壊さないか、まず Log で確認
+3. `memory-mcp` のレート制限（S-5）
+4. CSP の段階導入（S-4）
+5. DNSSEC（S-6）
+6. `search` の整理（S-8）、Pocket ID の設定確認（S-10）
+
+## 対象外
+
+- オリジン OS の hardening（UFW の詳細、sshd 設定、コンテナ権限）
+- Home Assistant / Pocket ID のアプリ内部設定の網羅
+- 可用性監視（今回は Tunnel 断を手動で検知）
