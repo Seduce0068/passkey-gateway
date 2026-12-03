@@ -17,7 +17,9 @@ Termux (cloud)
 
 - Access app: `8b2d88e3-9f07-4393-a5a3-8f0682c3484e`（policy `8fc00940-18ac-4791-a6a0-79008feb0b99`）
 - サービス トークン: `termux-ssh`（`a31993ab-7099-427a-9d13-359ff1664411`）
-- 値: `~/.config/cloudflare/termux-ssh.env`（0600、`TUNNEL_SERVICE_TOKEN_ID` / `TUNNEL_SERVICE_TOKEN_SECRET`）
+- 値: `~/.config/cloudflare/termux-ssh.env`（0600、3 行）
+  - `TUNNEL_SERVICE_TOKEN_ID` / `TUNNEL_SERVICE_TOKEN_SECRET` … cloudflared が使う
+  - `ACCESS_TOKEN_ID` … 管理用（Revoke するときの ID。端末には不要）
 - UFW の 22/tcp は LAN のみ許可のまま（トンネルは loopback 接続）
 
 ## 検証（実測）
@@ -28,6 +30,8 @@ Termux (cloud)
 | トークンなし | `websocket: bad handshake`（Access が拒否） |
 
 ## Termux 側の設定
+
+端末には `TUNNEL_` で始まる 2 行だけを置く（`ACCESS_TOKEN_ID` は管理用）。
 
 ```bash
 pkg update && pkg install openssh
