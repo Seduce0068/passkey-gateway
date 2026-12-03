@@ -39,7 +39,6 @@ jq -n --arg url "https://memory-mcp.serpent.pp.ua/mcp" --arg hd "$headers" --arg
 	--arg ac "$APPROVAL_CODE" --arg ts "$TOKEN_SECRET" \
 	'{main_module:"worker.js", compatibility_date:"2026-11-01",
 	  observability:{enabled:true, head_sampling_rate:1},
-	  migrations:{new_tag:"v1", new_sqlite_classes:["RateLimiter"]},
 	  bindings:[
 		{type:"durable_object_namespace", name:"RATE_LIMITER", class_name:"RateLimiter"},
 		{type:"plain_text", name:"UPSTREAM_URL", text:$url},
