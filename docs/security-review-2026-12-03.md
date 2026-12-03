@@ -36,7 +36,7 @@ generated: 2026-12-03T23:45:00+09:00
 | --- | --- | --- | --- | --- |
 | S-1 | ~~高~~ 解消 | TLS 1.0 / 1.1 を受け付けていた | 当初は `min_tls_version=1.0`。2026-12-03 に 1.2 へ変更し、13 ホストすべてで TLS 1.1 が `alert 70 (protocol version)` で拒否されることを実測 | 完了 |
 | S-2 | 情報 | SSL モードが `full` | ゾーン設定。ただし全ホストが Tunnel 経由（cloudflared → ローカルは HTTP）で、edge→origin の TLS 検証は実質使われない | 非トンネルのオリジンを追加する場合のみ `full (strict)`。現状は変更不要 |
-| S-3 | 中 | マネージド WAF が未有効 | managed ruleset の entrypoint が空 | Cloudflare Managed Ruleset を有効化（Free 枠） |
+| S-3 | 中 → 観察中 | マネージド WAF が未有効 | 2026-12-04 に Cloudflare Managed Free Ruleset（44 ルール）を **Log モード**で配備。1 日観察してから Block へ | 誤検知がなければ overrides を外して Block 化 |
 | S-4 | 中 | CSP がない | 全ホストで `content-security-policy` なし | ゲート/Worker に段階的に追加（まず `default-src 'self'`） |
 | S-5 | ~~中~~ 解消 | `memory-mcp` は静的 Bearer のみでレート制限なし | 2026-12-03 に per-IP 120 req / 10 秒の Durable Object 制限を追加。200 並列で 120 成功 / 80 拒否（429）を実測 | 完了 |
 | S-6 | 中 | DNSSEC 無効 | `dnssec.status=disabled` | 有効化（DS をレジストラへ） |
@@ -45,10 +45,14 @@ generated: 2026-12-03T23:45:00+09:00
 | S-9 | 低 | HSTS preload なし | `security_header` | 意図的なら維持。preload は全サブドメインの HTTPS 固定を約束するため慎重に |
 | S-10 | 低 | Pocket ID（id）が公開 | `/` が 200 | サインアップ無効・レート制限・管理者 MFA を確認 |
 
-## 適用した修正（2026-12-03）
+## 適用した修正（2026-12-03 / 12-04）
 
 - **S-1**: `min_tls_version` を `1.0` → `1.2` に変更。全 13 ホストで TLS 1.1 が拒否、TLS 1.2 / 1.3 は許可されることを実測。
 - **S-5**: `memory-mcp` に per-IP レート制限（120 req / 10 秒、超過時 429 + `Retry-After: 10`）を追加。
+- **S-3**: `Cloudflare Managed Free Ruleset`（44 ルール）を **Log モード**でゾーン entrypoint に配備（2026-12-04）。
+  - entrypoint: `2b3271bc9373478d86741938afdb5d72`、overrides 44 件すべて `log`
+  - 通常リクエストへの影響なし（app 302 / mcp・memory-mcp 404 / ha-api 403 を確認）
+  - 1 日観察後、誤検知がなければ overrides を外して Block へ切り替える
 
 ### 検証方法の注意
 
@@ -73,7 +77,7 @@ OpenSSL 3.x は既定の security level 2 で TLS 1.0/1.1 を無効化するた�
 
 ## 推奨アクション（優先順）
 
-1. マネージド WAF の有効化（S-3）— MCP の POST を壊さないか、まず Log で確認
+1. WAF を Log で観察（S-3、2026-12-05 まで）→ 誤検知がなければ Block 化
 2. CSP の段階導入（S-4）
 3. DNSSEC（S-6）
 4. `search` の整理（S-8）、Pocket ID の設定確認（S-10）
