@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Cloudflare API の最小操作（Tunnel ingress / DNS の確認・追加）。
 #
-# トークンは 2 本使い分ける（最小権限）:
-#   読み取り: ~/.config/cloudflare/api-token        (Zone:Read, DNS:Read, Tunnel:Read)
-#   書き込み: ~/.config/cloudflare/api-token-write  (DNS:Edit, Tunnel:Edit) ※変更時のみ
+# 既定は 1 本のトークン（読み取り+書き込み）: ~/.config/cloudflare/api-token
+#   Zone: Zone Read / DNS Edit, Account: Cloudflare Tunnel Edit
+# 分離したい場合のみ ~/.config/cloudflare/api-token-write を置くと書き込みで優先される。
 # 環境変数 CLOUDFLARE_API_TOKEN / CLOUDFLARE_WRITE_TOKEN があればそちらを優先。
 set -euo pipefail
 
@@ -27,9 +27,10 @@ api_read() {
 		-H 'Content-Type: application/json' "$@"
 }
 api_write() {
-	[ -n "$write_token" ] ||
-		die "write token not configured ($write_file or CLOUDFLARE_WRITE_TOKEN)"
-	curl -sS --max-time 20 -H "Authorization: Bearer $write_token" \
+	# 書き込み専用トークンがあればそれを使い、無ければ共通トークンで実行する。
+	local t="${write_token:-$read_token}"
+	[ -n "$t" ] || die "token not configured"
+	curl -sS --max-time 20 -H "Authorization: Bearer $t" \
 		-H 'Content-Type: application/json' "$@"
 }
 
@@ -59,8 +60,9 @@ verify)
 		jq -r '"read: success=\(.success) status=\(.result.status)"'
 	;;
 verify-write)
-	[ -n "$write_token" ] || die "write token not configured ($write_file)"
-	curl -sS --max-time 20 -H "Authorization: Bearer $write_token" \
+	t="${write_token:-$read_token}"
+	[ -n "$t" ] || die "token not configured"
+	curl -sS --max-time 20 -H "Authorization: Bearer $t" \
 		https://api.cloudflare.com/client/v4/user/tokens/verify |
 		jq -r '"write: success=\(.success) status=\(.result.status)"'
 	;;
