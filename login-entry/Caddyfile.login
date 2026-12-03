@@ -224,6 +224,67 @@
 	}
 }
 
+# :14447 の入口。Home Assistant（127.0.0.1:8123）をパスキーゲートの背後に置く。
+:14447 {
+	bind 127.0.0.1
+	route {
+	header {
+		Cache-Control "no-store"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "no-referrer"
+		Strict-Transport-Security "max-age=15552000; includeSubDomains"
+		-Via
+	}
+
+	@wrong_host_ha not host {$HA_HOST:invalid.invalid}
+	handle @wrong_host_ha {
+		header Content-Type "text/html; charset=utf-8"
+		respond "<!doctype html><html lang=ja><head><meta charset=utf-8><meta name=viewport content=width=device-width,initial-scale=1><title>このURLでは開けません / Invalid host</title></head><body><h1>このURLでは開けません</h1><p>正しいURLは <a href=https://{$HA_HOST:invalid.invalid}/>https://{$HA_HOST:invalid.invalid}/</a> です。</p><p lang=en>Invalid host. Please open https://{$HA_HOST:invalid.invalid}/</p></body></html>" 400
+	}
+
+	handle /oauth2/* {
+		reverse_proxy 127.0.0.1:14184 {
+			lb_try_duration 15s
+			lb_try_interval 250ms
+			header_up X-Real-IP {client_ip}
+			header_up X-Forwarded-Proto https
+			header_up X-Forwarded-Host {hostport}
+			header_up X-Forwarded-Uri {uri}
+		}
+	}
+
+	handle {
+		request_header -X-Auth-Request-User
+		request_header -X-Auth-Request-Email
+		forward_auth 127.0.0.1:14184 {
+			lb_try_duration 15s
+			lb_try_interval 250ms
+			uri /oauth2/auth
+			copy_headers X-Auth-Request-User X-Auth-Request-Email
+			@unauthorized status 401
+			handle_response @unauthorized {
+				redir * /oauth2/sign_in?rd=https://{hostport}{path} 302
+			}
+		}
+		reverse_proxy 127.0.0.1:8123 {
+			lb_try_duration 15s
+			lb_try_interval 250ms
+			header_up Host {host}
+			header_up X-Real-IP {client_ip}
+			header_up X-Forwarded-For {client_ip}
+			header_up X-Forwarded-Proto https
+		}
+	}
+	}
+	handle_errors {
+		@unavail expression {err.status_code} >= 502
+		handle @unavail {
+			header Content-Type "text/html; charset=utf-8"
+			respond "<html lang=ja><head><meta charset=utf-8><title>一時的な障害</title></head><body><h1>一時的な障害が発生しています</h1><p>数十秒おいて再読み込みしてください。<br>If this persists, check the gate stack.</p></body></html>" 502
+		}
+	}
+}
+
 # 監視用の最小エンドポイント。loopback のみで、Cloudflare の ingress には無い。
 # Docker healthcheck とローカル監視がここを見る（プロキシ処理を経由しない）。
 :14490 {
