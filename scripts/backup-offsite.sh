@@ -111,6 +111,22 @@ cp -a "$root/site.env" "$stage/cloudflared/" 2>/dev/null || true
 curl -q --noproxy '*' -s --max-time 5 http://127.0.0.1:20242/config >"$stage/cloudflared/ingress.json" 2>/dev/null || true
 chmod -R 0700 "$stage/cloudflared" 2>/dev/null || true
 
+step=homeassistant
+# 2a. Home Assistant 設定（.storage を含む）。ファイルは root 所有のため、
+# コンテナ内で tar を作り docker cp で取り出す（ユーザー権限で読める）。
+if docker inspect -f '{{.State.Running}}' homeassistant 2>/dev/null | grep -q true; then
+	if docker exec homeassistant sh -c 'cd /config && tar -czf /tmp/ha-config.tgz --exclude="home-assistant.log*" .' >/dev/null 2>&1 &&
+		docker cp homeassistant:/tmp/ha-config.tgz "$stage/homeassistant-config.tar.gz" >/dev/null 2>&1; then
+		chmod 600 "$stage/homeassistant-config.tar.gz"
+		log_line "INFO: homeassistant config archived ($(stat -c %s "$stage/homeassistant-config.tar.gz") bytes)"
+	else
+		log_line "WARN: homeassistant archive failed"
+	fi
+	docker exec homeassistant rm -f /tmp/ha-config.tgz >/dev/null 2>&1 || true
+else
+	log_line "WARN: homeassistant not running; skipped"
+fi
+
 step=config-tar
 # 2. 設定とDSHデータのアーカイブ
 sudoers_args=()
