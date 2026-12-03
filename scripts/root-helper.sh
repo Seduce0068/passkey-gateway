@@ -95,5 +95,21 @@ verify-backup)
 	trap umount_if_mounted EXIT
 	( cd "$MNT/$dir" && sha256sum -c SHA256SUMS )
 	;;
-*) die "usage: $0 <mount-disk|umount-disk|block-tailnet|check-block|ufw-status|restart-stack|collect-sudoers|publish-backup|verify-backup> (no arguments)" ;;
+sudoers-audit)
+	# 読み取り専用: sudoers のファイルと NOPASSWD 行を表示（秘密は含まない）
+	for f in /etc/sudoers /etc/sudoers.d/*; do
+		[ -f "$f" ] || continue
+		printf '%s mode=%s\n' "$f" "$(stat -c %a "$f")"
+		grep -hE 'NOPASSWD' "$f" 2>/dev/null | sed 's/^/  /' || true
+	done
+	;;
+pocketid-sudo-audit)
+	# 読み取り専用: issuer/timeout と、値の有無だけを表示（client_id/email は出さない）
+	conf=/etc/pocketid-sudo.conf
+	[ -r "$conf" ] || { echo "missing $conf"; exit 0; }
+	grep -E '^[[:space:]]*(issuer|timeout)[[:space:]]*=' "$conf"
+	grep -qE '^[[:space:]]*client_id[[:space:]]*=[[:space:]]*[^[:space:]]' "$conf" && echo "client_id=set" || echo "client_id=missing"
+	grep -qE '^[[:space:]]*allowed_email[[:space:]]*=[[:space:]]*[^[:space:]]' "$conf" && echo "allowed_email=set" || echo "allowed_email=missing"
+	;;
+*) die "usage: $0 <mount-disk|umount-disk|block-tailnet|check-block|ufw-status|restart-stack|collect-sudoers|publish-backup|verify-backup|sudoers-audit|pocketid-sudo-audit> (no arguments)" ;;
 esac
