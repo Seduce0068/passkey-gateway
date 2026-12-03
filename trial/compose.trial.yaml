@@ -43,6 +43,9 @@ services:
       - --cookie-csrf-per-request-limit=5
       - --insecure-oidc-skip-nonce=false
       - --cookie-name=dsh-passkey-agent
+      # search.serpent.pp.ua（RustXNG）でも同じセッションを使うため、
+      # ゾーン全体に Cookie を配る。redirect URL は app のまま（IdP 登録済み）。
+      - --cookie-domain=.serpent.pp.ua
       - --cookie-secure=true
       - --cookie-httponly=true
       - --cookie-samesite=none
@@ -51,6 +54,7 @@ services:
       - --scope=openid email profile offline_access
       - --redirect-url=https://${PUBLIC_HOST:?}/oauth2/callback
       - --whitelist-domain=${PUBLIC_HOST:?}
+      - --whitelist-domain=search.serpent.pp.ua
       - --request-logging=false
       - --auth-logging=false
     volumes:
