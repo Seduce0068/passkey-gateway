@@ -35,7 +35,7 @@ generated: 2026-12-03T23:45:00+09:00
 | ID | 重大度 | 指摘 | 根拠 | 推奨 |
 | --- | --- | --- | --- | --- |
 | S-1 | 高 | TLS 1.0 / 1.1 を受け付ける | `min_tls_version=1.0`、`openssl -tls1` が成功 | `min_tls_version=1.2`（可能なら 1.3） |
-| S-2 | 高 | SSL モードが `full`（origin 証明書を検証しない） | ゾーン設定 | `full (strict)` ＋ Cloudflare Origin CA か有効な証明書 |
+| S-2 | 情報 | SSL モードが `full` | ゾーン設定。ただし全ホストが Tunnel 経由（cloudflared → ローカルは HTTP）で、edge→origin の TLS 検証は実質使われない | 非トンネルのオリジンを追加する場合のみ `full (strict)`。現状は変更不要 |
 | S-3 | 中 | マネージド WAF が未有効 | managed ruleset の entrypoint が空 | Cloudflare Managed Ruleset を有効化（Free 枠） |
 | S-4 | 中 | CSP がない | 全ホストで `content-security-policy` なし | ゲート/Worker に段階的に追加（まず `default-src 'self'`） |
 | S-5 | 中 | `memory-mcp` は静的 Bearer のみでレート制限なし | 公開ホスト、`/mcp` に制限なし | レート制限を追加するか Access 配下へ |
@@ -62,7 +62,7 @@ generated: 2026-12-03T23:45:00+09:00
 
 ## 推奨アクション（優先順）
 
-1. `min_tls_version=1.2`、`ssl=full (strict)`（S-1, S-2）
+1. `min_tls_version=1.2`（S-1）
 2. マネージド WAF の有効化（S-3）— MCP の POST を壊さないか、まず Log で確認
 3. `memory-mcp` のレート制限（S-5）
 4. CSP の段階導入（S-4）
