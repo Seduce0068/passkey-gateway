@@ -44,10 +44,11 @@ generated: 2026-12-03T15:05:00+09:00
 
 ## 指摘
 
-1. **監査ログの IP がすべて `127.0.0.1`**（High / 修正済み）
+1. **監査ログの IP がすべて `127.0.0.1`**（High / 修正・検証済み）
    入口 Caddy が `X-Forwarded-For: {remote_host}` を渡していたため、cloudflared の
    接続元（loopback）が記録されていた。`{client_ip}`（CF-Connecting-IP 由来）へ変更し、
-   無停止 reload 済み。次回ログインで実 IP が入ることを確認する。
+   無停止 reload。修正後のログインで `240a:61:1352:...`（実 IPv6）が記録されることを確認
+   （2026-12-03T06:14Z / 06:24Z）。
 2. **`TRUST_PROXY=true` は全アドレスを信頼**（Medium / 推奨）
    待受が loopback のみなので現状の実害は小さいが、`TRUST_PROXY=127.0.0.1` に狭めるのが望ましい
    （変更はコンテナ再作成＝数秒の IdP 断）。
