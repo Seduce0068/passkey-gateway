@@ -53,8 +53,9 @@
 		header_up Host {host}
 		header_up X-Forwarded-Proto https
 		header_up X-Real-IP {client_ip}
-		# クライアント指定のXFFを反射せず、実接続元で上書き（ログ偽装防止）
-		header_up X-Forwarded-For {remote_host}
+		# クライアント指定のXFFは反射せず、Cloudflare の CF-Connecting-IP から
+		# 解決した実クライアント IP を渡す（Pocket ID の監査ログ/レート制限用）。
+		header_up X-Forwarded-For {client_ip}
 	}
 	}
 
