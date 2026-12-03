@@ -30,6 +30,13 @@
 
 ## デプロイ
 
+- MCP 中継は `workers/mcp-gateway` に集約する。`UPSTREAM_URL` / `UPSTREAM_HEADERS` /
+  `ALLOWED_TOOLS` を env で切り替え、HA・jarvis・memory で同一コードを使う。
+- 中継先は Access サービス トークンか Bearer で守り、公開側は OAuth（承認コード）にする。
+- Gemini アプリのカスタム MCP は**日本でも動作する**（ヘルプの米国限定表記は古い）。
+  GitHub は標準の連携サービスを使うため、専用中継は作らない。
+- Gemini のスキルは **PDF / CSV / PY / TXT / MD** のみ受け付ける。
+  `SKILL.md` を含む kebab-case フォルダで、`.pyc` や `Cargo.toml` を混ぜない。
 - Worker: `ALLOW_WRITE=true ./scripts/deploy-muse-relay.sh`
   - `migrations` は適用済みのため送らない（再送すると 10079）。
   - Durable Object は `bindings` 内の `durable_object_namespace` で束縛する。
