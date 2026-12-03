@@ -115,6 +115,36 @@ light__HassLightSet, climate__HassClimateSetTemperature, fan__HassFanSetSpeed
 - `Python-urllib` の User-Agent は Cloudflare WAF が 1010 で拒否する。検証時は `curl` か独自 UA を使う。
 - Gemini 側の書き込みは手動確認だが、Worker 側でも許可リストで二重に制限している。
 
+## GitHub 中継（gh-mcp）
+
+- URL: `https://gh-mcp.serpent.pp.ua/mcp`
+- upstream: `https://api.githubcopilot.com/mcp/`（`Authorization: Bearer <PAT>`、`X-MCP-Toolsets: repos,pull_requests,issues`）
+- 許可（22）: `get_*`、`list_*`、`issue_read`、`pull_request_read`、`search_*`
+- 拒否: `create_*`、`update_*`、`delete_*`、`merge_*`、`push_files`、`fork_repository`
+- 秘密: `~/.config/cloudflare/gh-mcp.env`（承認コード・HMAC 鍵・`GH_TOKEN`）
+
+## jarvis 中継（jarvis-gw）
+
+```text
+Gemini アプリ → https://jarvis-gw.serpent.pp.ua/mcp（OAuth）
+  → Worker（Access ヘッダ付与）
+  → https://jarvis-mcp.serpent.pp.ua/mcp（Cloudflare Access: サービス トークン）
+  → http://127.0.0.1:8082/mcp（jarvis-mcp-gw）
+```
+
+- 許可（5）: `filesystem.list`、`filesystem.read`、`git.diff`、`git.status`、`homeassistant.get_state`
+- 拒否: `shell.execute`、`filesystem.write`、`git.commit`、`github.create_pr`、`web.*`
+- `filesystem.*` のパスは jarvis の基準ディレクトリ（`/opt/jarvis/repo`）からの相対パス。
+- Access: アプリ `jarvis-mcp`、サービス トークン `jarvis-mcp-relay`（`~/.config/cloudflare/jarvis-mcp-access.env`）
+- 秘密: `~/.config/cloudflare/jarvis-gw.env`（承認コード・HMAC 鍵）
+
+## Tavily
+
+中継不要。Gemini アプリから直接接続できる。
+
+- `https://mcp.tavily.com/mcp/`（OAuth または keyless）
+- API キーを使う場合は `https://mcp.tavily.com/mcp/?tavilyApiKey=<key>`
+
 ## 関連
 
 - [Home Assistant API トークン（muse 用）](homeassistant-api.md)
