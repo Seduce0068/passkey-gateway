@@ -25,7 +25,8 @@ services:
       PORT: "14111"
       ACTORS_HOST: 127.0.0.1
       ACTORS_PORT: "1414"
-      TRUST_PROXY: "true"
+      # Caddy（loopback）だけを信頼し、X-Forwarded-For から実 IP を取る。
+      TRUST_PROXY: "127.0.0.1"
       UI_CONFIG_DISABLED: "true"
       ALLOW_USER_SIGNUPS: disabled
       WEBAUTHN_USER_VERIFICATION: required
