@@ -7,6 +7,7 @@ log="$root/docs/health.log"
 [ -r /home/koppe/document/deepseek-harness/default-workspace/passkey-gateway/site.env ] && . /home/koppe/document/deepseek-harness/default-workspace/passkey-gateway/site.env
 H="${PUBLIC_HOST:-app.serpent.pp.ua}"
 ID_HOST="${ID_HOST:-id.serpent.pp.ua}"
+S="${SEARCH_HOST:-search.serpent.pp.ua}"
 
 warn=0
 fail=0
@@ -32,16 +33,21 @@ report="$(mktemp)"
 		[ "$c" = 200 ] && ok "gate ping :$p" "$c" || ng "gate ping :$p" "$c"
 	done
 	# 入口
-	for pair in "https://$H/|302" "https://$ID_HOST/.well-known/openid-configuration|200"; do
+	for pair in "https://$H/|302" "https://$S/|302" "https://$ID_HOST/.well-known/openid-configuration|200"; do
 		u="${pair%|*}"
 		want="${pair#*|}"
 		c=$(code "$u")
-		[ "$c" = "$want" ] && ok "entry $(printf '%s' "$u" | sed "s|https://$H||")" "$c" || ng "entry $u" "$c"
+		case "$u" in
+		https://"$S"/*) label="search" ;;
+		https://"$ID_HOST"/*) label="id ${u#https://$ID_HOST}" ;;
+		*) label="${u#https://$H}" ;;
+		esac
+		[ "$c" = "$want" ] && ok "entry $label" "$c" || ng "entry $u" "$c"
 	done
 	c=$(codeh "http://127.0.0.1:14443/setup" "$ID_HOST")
 	[ "$c" = 404 ] && ok "setup blocked" "$c" || wrn "setup status" "$c"
 	# ホスト検証
-	for pair in "18889 $H" "14443 ${ID_HOST:-id.serpent.pp.ua}" "14445 $H" "14446 ${CODE_HOST:-code.serpent.pp.ua}"; do
+	for pair in "18889 $H" "18891 $S" "14443 ${ID_HOST:-id.serpent.pp.ua}" "14445 $H" "14446 ${CODE_HOST:-code.serpent.pp.ua}"; do
 		set -- $pair
 		c=$(codeh "http://127.0.0.1:$1/" "attacker.invalid")
 		[ "$c" = 400 ] && ok "host check :$1" "$c" || ng "host check :$1" "$c"
@@ -49,6 +55,9 @@ report="$(mktemp)"
 	# DSH 本体と opencode ゲート（未認証の 401/302 は正常）
 	c=$(code http://127.0.0.1:3081/)
 	[ "$c" != 000 ] && ok "dsh :3081" "$c" || ng "dsh :3081" "$c"
+	# RustXNG（search.serpent.pp.ua の上流）
+	c=$(code http://127.0.0.1:29484/config)
+	[ "$c" = 200 ] && ok "rustxng :29484" "$c" || ng "rustxng :29484" "$c"
 	# opencode 遮断
 	if sudo -n /usr/local/sbin/dsh-root-helper check-block 2>/dev/null; then ok "opencode tailnet block" "rule"; else wrn "opencode tailnet block" "missing"; fi
 	if ss -lntH '( sport = :49374 )' 2>/dev/null | grep -q '127.0.0.1:49374'; then
@@ -205,9 +214,9 @@ report="$(mktemp)"
 	# 公開ホスト名と Cloudflare ingress の整合（ホスト→サービス対応まで比較）
 	ing=$(curl -q --noproxy '*' -s --max-time 5 http://127.0.0.1:20242/config 2>/dev/null |
 		python3 -c 'import json,sys;d=json.load(sys.stdin);print(",".join(sorted("%s->%s" % (i.get("hostname"), i.get("service")) for i in d.get("config",{}).get("ingress",[]) if i.get("hostname"))))' 2>/dev/null)
-	want="app.serpent.pp.ua->http://127.0.0.1:14445,code.serpent.pp.ua->http://127.0.0.1:14446,id.serpent.pp.ua->http://127.0.0.1:14443"
+	want="app.serpent.pp.ua->http://127.0.0.1:14445,code.serpent.pp.ua->http://127.0.0.1:14446,ha-api.serpent.pp.ua->http://127.0.0.1:8123,ha.serpent.pp.ua->http://127.0.0.1:14447,id.serpent.pp.ua->http://127.0.0.1:14443,jarvis-mcp.serpent.pp.ua->http://127.0.0.1:8082,search.serpent.pp.ua->http://127.0.0.1:14445,ssh.serpent.pp.ua->ssh://localhost:22"
 	if [ "$ing" = "$want" ]; then
-		ok "ingress hosts" "3 hosts mapped"
+		ok "ingress hosts" "8 hosts mapped"
 	else
 		wrn "ingress hosts" "unexpected mapping"
 	fi
