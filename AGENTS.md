@@ -19,6 +19,22 @@
 - 変更後は実リクエストで確認し、結果を `docs/` に「実測」として残す。
 - 数値・時刻は Runtime Proof を優先し、推測を実測として書かない。
 
+## 公開ホストの追加
+
+公開面は Cloudflare Tunnel → 入口 Caddy → ゲート Caddy。
+入口の待受は `:14443` id / `:14445` app・search / `:14446` code / `:14447` ha。
+
+- 新ホストは次の4点を同じ変更で揃える。
+  1. `login-entry/Caddyfile.login` の Host 許可と `:14445` の分岐
+  2. `trial/caddy/Caddyfile.gate` のサイト（Host 検査 → `forward_auth 14181` → upstream）
+  3. oauth2-proxy の `--whitelist-domain`。Cookie を共有するなら `--cookie-domain=.serpent.pp.ua`
+  4. Cloudflare Tunnel の Public Hostname（ダッシュボード、`127.0.0.1:14445`）
+- IdP の callback は app の登録済み URL を共用できる（新クライアントは不要）。
+- 変更後は `curl -H 'Host: <host>' http://127.0.0.1:14445/` で 302、外部は `https://<host>/` で確認する。
+- 監視は `scripts/watchdog.sh`（`healthy` と個別復旧）と `scripts/health-report.sh`
+  （entry / host check / upstream / ingress 期待値）を同時に更新する。
+- 302 はゲート手前で返るため、上流アプリの死活はそのアプリのヘルス URL で判定する。
+
 ## ドメイン判断
 
 - 公開ホストのパスキーゲートは外さない。API は別ホスト + Cloudflare Access（Service Auth）。
