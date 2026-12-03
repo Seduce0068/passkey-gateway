@@ -20,23 +20,37 @@ die() {
 
 api() { curl -g -sS --max-time 20 -H "X-API-KEY: $key" "$@"; }
 
+# 非 2xx を明示的に失敗させる（jq が無言で空を返すのを防ぐ）
+fetch() {
+	local tmp code
+	tmp=$(mktemp)
+	code=$(api -o "$tmp" -w '%{http_code}' "$1" || echo 000)
+	if [ "$code" != "200" ]; then
+		echo "pocket-id-api: HTTP $code $(jq -r '.code // .error // ""' "$tmp" 2>/dev/null)" >&2
+		rm -f "$tmp"
+		return 1
+	fi
+	cat "$tmp"
+	rm -f "$tmp"
+}
+
 cmd="${1:-verify}"
 case "$cmd" in
 verify)
-	api "${base}/api/users?pagination[limit]=1" |
+	fetch "${base}/api/users?pagination[limit]=1" |
 		jq -r 'if .pagination then "ok total_users=\(.pagination.totalItems)" else "error: \(.error // "unknown")" end'
 	;;
 users)
-	api "${base}/api/users?pagination[limit]=100" |
+	fetch "${base}/api/users?pagination[limit]=100" |
 		jq -r '.data[] | "\(.email)\tadmin=\(.isAdmin)\tdisabled=\(.disabled)"'
 	;;
 clients)
-	api "${base}/api/oidc/clients?pagination[limit]=100" |
+	fetch "${base}/api/oidc/clients?pagination[limit]=100" |
 		jq -r '.data[] | "\(.id)\t\(.name)\tpublic=\(.isPublic)\tpkce=\(.pkceEnabled)"'
 	;;
 # OIDC クライアントのセキュリティ設定を監査する（読み取りのみ）。
 client-audit)
-	out=$(api "${base}/api/oidc/clients?pagination[limit]=100")
+	out=$(fetch "${base}/api/oidc/clients?pagination[limit]=100")
 	printf '%-38s %-14s %-6s %-6s %-4s %-4s %-4s\n' "id" "name" "public" "pkce" "par" "reau" "skip"
 	high=0
 	while IFS=$'\t' read -r id name is_public pkce par reauth skip cbs; do
@@ -60,15 +74,15 @@ client-audit)
 	exit "$high"
 	;;
 api-keys)
-	api "${base}/api/api-keys?pagination[limit]=100" |
+	fetch "${base}/api/api-keys?pagination[limit]=100" |
 		jq -r '.data[] | "\(.name)\tcreated=\(.createdAt)\tlastUsed=\(.lastUsedAt // "-")\texpires=\(.expiresAt)"'
 	;;
 audit)
-	api "${base}/api/audit-logs/all?pagination[limit]=50" |
+	fetch "${base}/api/audit-logs/all?pagination[limit]=50" |
 		jq -r '.data[] | "\(.createdAt)\t\(.event)\t\(.ipAddress // "-")"'
 	;;
 config)
-	api "${base}/api/application-configuration/all" | jq .
+	fetch "${base}/api/application-configuration/all" | jq .
 	;;
 *)
 	die "usage: $0 {verify|users|clients|client-audit|api-keys|audit|config}"
