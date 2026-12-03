@@ -4,7 +4,7 @@
 // - tools/list と tools/call を許可リストで制限（既定は読み取り専用）
 const UPSTREAM_PATH = "/api/mcp";
 
-const READ_ONLY_TOOLS = new Set([
+const ALLOWED_TOOLS = new Set([
   "homeassistant__GetLiveContext",
   "llm__GetDateTime",
   "homeassistant__render_template",
@@ -29,6 +29,12 @@ const READ_ONLY_TOOLS = new Set([
   "trace__get_trace",
   "repairs__get_issues",
   "system_log__get_entries",
+  // 書き込み（明示的に許可したものだけ）
+  "intent__HassTurnOn",
+  "intent__HassTurnOff",
+  "light__HassLightSet",
+  "climate__HassClimateSetTemperature",
+  "fan__HassFanSetSpeed",
 ]);
 
 const enc = new TextEncoder();
@@ -152,7 +158,7 @@ function guardRequest(message) {
     }
     return null;
   }
-  if (message?.method === "tools/call" && !READ_ONLY_TOOLS.has(message.params?.name)) {
+  if (message?.method === "tools/call" && !ALLOWED_TOOLS.has(message.params?.name)) {
     return {
       jsonrpc: "2.0",
       id: message.id ?? null,
@@ -165,7 +171,7 @@ function guardRequest(message) {
 function filterResponse(message) {
   if (Array.isArray(message)) return message.map(filterResponse);
   if (message?.result?.tools) {
-    message.result.tools = message.result.tools.filter((t) => READ_ONLY_TOOLS.has(t.name));
+    message.result.tools = message.result.tools.filter((t) => ALLOWED_TOOLS.has(t.name));
   }
   return message;
 }
