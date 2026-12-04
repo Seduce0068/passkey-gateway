@@ -44,6 +44,7 @@ status: approved
 | 2026-12-04 | AI 環境のエンタープライズ版を新設する | 設計 | `docs/enterprise-policy-edition.md` | watch | core と adapter を分離し、個人要素を持ち込まない | 準備チェック / パイロット | 文書化 | 不要 |
 | 2026-12-04 | Muse のポイ活は管理自動化に限定 | 調査 | `docs/muse-point-activities-research.md` | adopt | 申請代行は追跡・IP・本人確認・規約のリスクが高い | リスク / ポイント付与 | 文書化 | 不要 |
 | 2026-12-04 | AI エージェントの wallet / 決済基盤を調査 | 調査 | `docs/ai-agent-wallet-and-jpyc-research.md` | watch | JPYC / マイナウォレット / HashPort / MetaMask / Trust Wallet を比較 | 安全性 / 規制 / 実装コスト | 文書化 | 不要 |
+| 2026-12-04 | LINE Unifi はリワード／決済の正規導線 | 調査 | `docs/line-unifi-research.md` | watch | Mission & Reward と Unifi Pay を事業者向けに検討。個人は少額 | リワード / 金利 / 規制 | 文書化 | 不要 |
 
 ## 次の記入例
 

@@ -160,6 +160,10 @@ Muse Supplemental Terms of Service（2026-11-17 発効）には、次の制約�
 4. VM ブラウザでの申込は、規約が明示的に許す場合だけ。追跡・IP・本人確認のリスクを理解して行う。
 5. 「放置で稼ぐ」ではなく「管理の時短」として評価する。
 
+正規のリワード導線としては、LINE Unifi の **Mission & Reward** がある。
+パートナーがミッションを作成し、Unifi が USDT / JPYC を支払う仕組みで、
+ポイントサイトの自動化より規約的に安全。詳細は `docs/line-unifi-research.md`。
+
 ## 参照
 
 - [Muse Supplemental Terms of Service](https://muse.ai/terms)（2026-11-17 発効）
