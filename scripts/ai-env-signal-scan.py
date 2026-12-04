@@ -91,14 +91,29 @@ def main() -> int:
                 lines.append(f"- {item.get('title')} — {item.get('url')} ({item.get('updatedAt', '')[:10]})")
         lines.append("")
 
+    lines += ["## Model catalog diff", ""]
+    snapshot = Path(__file__).with_name("model-catalog-snapshot.py")
+    try:
+        p = run([sys.executable, str(snapshot)], timeout=180)
+        output = (p.stdout or "").strip().splitlines()
+        if output:
+            lines.extend(f"- {line}" for line in output[-4:])
+        if p.returncode != 0:
+            detail = (p.stderr or p.stdout).strip().splitlines()
+            lines.append(f"- ERROR: {detail[-1] if detail else p.returncode}")
+    except Exception as exc:  # best-effort; the weekly scan must still finish
+        lines.append(f"- ERROR: {type(exc).__name__}")
+    lines.append("")
+
     lines += [
         "## Triage",
         "",
         "- [ ] 公式の変更を確認した",
-        "- [ ] コミュニティの主張を一次情報で裏取りした",
+        "- [ ] コミュニティの主張を一次情報で裏付けした",
         "- [ ] 0〜3 件に絞り、`docs/ai-env-improvement-log.md` に記録した",
         "- [ ] 週次では採用を決めず、watch / test / reject のいずれかにした",
         "- [ ] セキュリティ・認証・決済・データ破壊はセキュリティレビューへ回した",
+        "- [ ] キャンペーン枠は低リスク作業だけに限定し、終了日を決めた",
         "",
     ]
     path.write_text("\n".join(lines))

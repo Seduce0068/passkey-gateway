@@ -34,6 +34,7 @@ GitHub の release / code で確定する。この順番を固定する。
 | Qiita | 発見・実装例 | 日本語、検索しやすい、入門記事 | 古い記事、コピペ、版の不一致 | 日付とバージョンを確認 |
 | GitHub | 一次確認・発見 | コード、release、issue、一次情報 | discovery は弱い、ノイズ | release atom / `gh` / code 検索 |
 | 公式ブログ・changelog | 一次確認 | 権威、日付、版、移行手順 | 発表が遅い、PR を含む | 最終判断 |
+| モデルカタログ / キャンペーン | 発見・一次確認 | 新モデル、無料・高速・枠緩和 | 期間・条件が変わりやすい | `opencode models` 差分と公式告知 |
 | arXiv / HF | 発見・一次確認 | 論文、model card、重み | 実装・運用の情報は薄い | 論文→コード→再現 |
 | Hacker News / Reddit | 発見 | 技術者の議論、失敗談、反例 | ノイズ、偏り、RSS 不安定 | 候補発見のみ |
 | Discord / Slack | 発見 | 一次に近い、速い | ログ検索が弱い、非公開 | 参加時のみ |
@@ -98,6 +99,7 @@ GitHub の release / code で確定する。この順番を固定する。
 
 1. **5 分**: 前回の台帳を開く。未処理と期限切れを確認。
 2. **15 分**: Scan。X リスト → GitHub Releases → ZENN / Qiita → HN / HF / arXiv。
+   `opencode models` の差分（`scripts/model-catalog-snapshot.py`）も確認する。
 3. **15 分**: Verify。候補の一次ソースを開き、根拠をメモ。
 4. **5 分**: Triage。0〜3 件を選び、次アクションと期限を書く。
 5. **5 分**: 次回の確認日を決める。
@@ -109,6 +111,8 @@ GitHub の release / code で確定する。この順番を固定する。
 - `<製品> 変更点 2026`
 - `<製品> 移行 失敗`
 - `<製品> ベンチ 比較`
+- `<モデル> 無料 キャンペーン`
+- `<プロバイダ> クオータ 緩和`
 - `site:zenn.dev <topic>`
 - `site:qiita.com <topic>`
 
@@ -117,6 +121,8 @@ GitHub の release / code で確定する。この順番を固定する。
 - `<product> changelog 2026`
 - `<product> breaking changes`
 - `<product> benchmark`
+- `<model> free unlimited campaign`
+- `<provider> rate limit increase`
 - `site:github.com <topic>`
 - `<product> issue <error>`
 
@@ -194,6 +200,7 @@ GitHub の release / code で確定する。この順番を固定する。
 | arXiv cs.AI | <https://rss.arxiv.org/rss/cs.AI> | RSS |
 | Hacker News | <https://news.ycombinator.com/rss> | RSS |
 | OpenAI News | <https://openai.com/news/rss.xml> | RSS |
+| モデルカタログ | `opencode models` + `scripts/model-catalog-snapshot.py` | 週次で差分 |
 | Anthropic News | <https://www.anthropic.com/news> | RSS なし。Web で確認 |
 | X | リスト + 検索 | API 制限が強い。自動収集を前提にしない |
 | Reddit | Web / 検索 | RSS は不安定。必要時のみ |
@@ -205,6 +212,7 @@ GitHub の release / code で確定する。この順番を固定する。
 - 自動収集: `ai-env-signal-weekly.timer`（月曜 08:00）
 - 台帳: `docs/ai-env-improvement-log.md`
 - プラグイン・スキル候補: `docs/plugin-review-policy.md`
+- モデルキャンペーン: `docs/model-campaign-tracker.md`
 
 ## 参照
 

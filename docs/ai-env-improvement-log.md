@@ -30,6 +30,8 @@ status: approved
 | 2026-12-04 | 旧パスのスキル複製が正本を上書き | 内部計測 + 公式 | inventory / opencode skills precedence | watch | 12 件を整理するか、意図的 override か確認 | 重複数 / 発見性 | 未着手 | 不要 |
 | 2026-12-04 | opencode v2.4.4 が公開（local 2.4.2） | 公式 | GitHub release | watch | 2.4.3 / 2.4.4 の変更点を確認し、アップデート可否を test | 互換性 / 不具合 | 未着手 | 不要 |
 | 2026-12-04 | 既存スキル 70 件、旧パス複製 12 件、trigger 未検証 | 内部計測 + 公式 | inventory / opencode skills precedence | watch | 棚卸し・重複整理・新規セッションで trigger 評価 | 重複数 / 発火率 | 未着手 | 不要 |
+| 2026-12-04 | opencode の hy4 flash free（無制限）キャンペーン | ユーザー報告 | 未確認 | watch | 期間・枠・データ利用を公式で確認し、低リスク作業で試す | 期間 / 品質 / 失敗率 | 未確認 | 既定モデルへ戻す |
+| 2026-12-04 | 無料・高速・枠緩和キャンペーンを追跡する | 設計 | `docs/model-campaign-tracker.md` | adopt | 発見→検証→低リスク活用→終了時撤退を定型化 | 検出漏れ / コスト削減 | スクリプト追加 | 不要 |
 
 ## 次の記入例
 

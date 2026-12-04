@@ -126,6 +126,7 @@ AI 環境を「動く」だけでなく、快適・整頓・効率的・高品�
 - GitHub の Issues / Discussions / Releases
 - コミュニティのブログ・比較記事（一次情報で裏取りする）
 - X / ZENN / Qiita（発見用。根拠にはしない）
+- モデルキャンペーン（無料・高速・枠緩和）: `docs/model-campaign-tracker.md`
 
 ## 成果物
 
