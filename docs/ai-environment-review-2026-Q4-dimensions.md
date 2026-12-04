@@ -153,10 +153,11 @@ AI 環境レビューの観点を固定せず、2026-Q4 に必要な観点を事
 - 見るもの: クリティカルパス、契約、認証境界、バージョン整合、障害時の挙動、
   ペアワイズ/3 要素の組み合わせ。
 - 今期: `docs/service-combination-matrix.md` を起点に、WAF/BIC + MCP、
-  DSH + plugin、Gemini + memory、gcalcli + Calendar、backup + restore を確認する。
+  DSH + plugin、Gemini + memory、gcalcli + Calendar、backup + restore、
+  Muse の Secure VM / connectors / Tailscale / SSH を確認する。
 - 合格: 主要経路の end-to-end 結果、契約、失敗モード、次アクションがある。
   単体の成功を統合の成功とみなさない。
-- 詳細: `docs/integration-review-design.md`
+- 詳細: `docs/integration-review-design.md` / `docs/muse-capabilities-and-review.md`
 
 ## 落とした・統合した観点
 
