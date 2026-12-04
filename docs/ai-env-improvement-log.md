@@ -38,7 +38,7 @@ status: approved
 | 2026-12-04 | ハーネス移行に備え可搬性を測る | 設計 + 計測 | `docs/portability-and-exit-design.md` / inventory | adopt | 正本を標準形式にし、アダプタを薄くする | スコアカード / 移行工数 | 12 スキルがハーネス名を含む | 不要 |
 | 2026-12-04 | Google Cloud を読み取り専用で全量監査 | 実測 | `scripts/gcp-readonly-audit.py` | adopt | 変更なしで IAM / API / 資産 / 課金を把握する | high / medium / 未監査 | 7 projects / 154 assets / medium 1 | 不要 |
 | 2026-12-04 | 新環境をワンシェルで復元する | 設計 + dry-run | `~/.agents/bin/bootstrap.sh` | adopt | 既存 installer を再利用し、秘密は名前だけ確認 | セットアップ時間 / 失敗数 | dry-run 成功 | 不要 |
-| 2026-12-04 | 所有スクリプトの Rust 化を段階化 | 設計 | `docs/rust-conversion-assessment.md` | watch | Python のデータ収集を `ai-env` CLI に統合。Shell と外部 skill は残す | 行数 / 実行時間 / 保守時間 | パイロット未着手 | Python を残す |
+| 2026-12-04 | 所有スクリプトの Rust 化を段階化 | 設計 | `docs/rust-conversion-assessment.md` | watch | 定型作業を決定的に実行し、LLM に渡す出力を絞ってトークンを減らす。Shell と外部 skill は残す | 会話トークン / 実行時間 / 保守時間 | パイロット未着手 | Python を残す |
 | 2026-12-04 | Gemini API の無料枠は課金・デポジットで拡大しない | 公式 | Pricing / Billing / Free Trial | adopt | Free → Paid は $5 プリペイド。$300 は Gemini API 対象外 | 誤解の訂正 / コスト | 文書化 | 不要 |
 | 2026-12-04 | `gemini` / `agy` / `gemini-api` を分離して把握 | 実測 | `docs/gemini-api-cli.md` | adopt | 無料/Pro は `agy`、API は `gemini-api`、`gemini` は Enterprise | 誤用の防止 | `gemini-api` 0.5.1 導入、キー無効を検出 | 不要 |
 
