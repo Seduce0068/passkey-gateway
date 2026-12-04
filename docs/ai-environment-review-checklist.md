@@ -43,9 +43,26 @@ python3 scripts/ai-env-inventory.py
 | --- | --- | --- | --- |
 |  |  |  |  |
 
+## 週次（30〜45 分）
+
+- [ ] 公式 changelog / release notes（opencode / DSH / MCP / Agent Skills / モデル提供元）
+- [ ] GitHub Issues / Discussions / Releases
+- [ ] コミュニティの新パターン（一次情報で裏取り）
+- [ ] シグナルを 0〜3 件に絞り、`docs/ai-env-improvement-log.md` に 1 行で記録
+- [ ] `watch` / `test` の期限切れを処理
+- [ ] 採用は月次に回す（週次では決めない）
+
+```bash
+python3 scripts/ai-env-signal-scan.py
+gh release list -R sst/opencode --limit 5
+gh release list -R deepseek-ai/deepseek-harness --limit 5
+gh release list -R modelcontextprotocol/modelcontextprotocol --limit 5
+```
+
 ## 月次（30 分）
 
 - [ ] インベントリの `WARN` を確認
+- [ ] 週次シグナルと改善ログの未処理（watch / test）を確認
 - [ ] 前月との差分（スキル数、MCP 数、AGENTS.md サイズ、プラグイン）
 - [ ] 新しいプラグイン・スキル・MCP・モデルの有無
 - [ ] Claude / Neon / DeepSeek のクオータ消費と high-value 比率
@@ -188,6 +205,14 @@ rust-script ~/.agents/bin/mcp-sync.rs --check-dsh
 - [ ] GitHub Issues / Discussions / Releases を確認した
 - [ ] コミュニティの新パターンを一次情報で裏取りした
 - [ ] アンチパターン（下記）に該当していない
+
+### 11. 自己改善ループ
+
+- [ ] 週次シグナルの未処理がない
+- [ ] `watch` の期限切れがない
+- [ ] `test` の実験ノートが結果まで書かれている
+- [ ] 採用 / 却下 / 退役が改善ログに反映されている
+- [ ] 1 四半期の採用は 3〜5 件に収まっている
 
 ## アンチパターン早見表
 
