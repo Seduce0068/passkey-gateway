@@ -28,6 +28,31 @@ opencode、DSH、Muse、Antigravity、Gemini アプリなどを**相互に呼び
 5. 自動化できない部分は、**ユーザーに明確な指示を出す**（プロンプトプロキシ）。
 6. どの経路でも、タスク ID・入力・出力・失敗を監査できるようにする。
 
+## 全体像
+
+```text
+opencode（対話の親）
+  ├─ CLI  → dsh --profile headless
+  ├─ MCP  → ツール / memory / gateway
+  └─ 依頼 → プロンプトプロキシ
+
+DSH（ワーカー / 並列の親）
+  ├─ ACP  → opencode acp
+  ├─ subagent → Claude Code / Codex
+  ├─ API  → Gemini API
+  └─ 依頼 → プロンプトプロキシ
+
+プロンプトプロキシ（人間中継）
+  ├─ Muse
+  ├─ Antigravity
+  └─ Gemini アプリ
+```
+
+- **opencode** は対話と最終判断に向く。重い並列作業は DSH に渡す。
+- **DSH** は ACP / subagent / MCP のハブに向く。
+- **Gemini API** はモデル呼び出し。**Gemini アプリ**とは別物として扱う。
+- **Muse / Antigravity / Gemini アプリ**は、まずプロンプトプロキシで人間中継する。
+
 ## 呼び出しのはしご
 
 | 層 | 方式 | 使う場面 | 例 |
@@ -66,8 +91,24 @@ L4 を使う場合も、ユーザーの明示的な同意とレート制限を�
 - opencode は **サーバ**（`opencode acp`）を持つ。
 - したがって **DSH → opencode** は ACP で接続できる可能性が高い。
 - 逆方向（opencode → DSH）は、まず `dsh headless` の CLI 連携で十分か確認する。
-- ACP は「セッションを保持して何度も prompt を送る」用途に向く。
-  単発のタスクは CLI の方が簡単。
+- DSH の `subagent-acp` は **1 run = 1 プロセス**。同じ子セッションへ追加入力はできない。
+  複数ターンが必要なら opencode の server API か `opencode run --session` を使う。
+
+DSH 側の設定例（未検証）:
+
+```yaml
+- id: subagent-acp-opencode
+  name: '@deepseek-ai/dsh-subagent-acp'
+  config:
+    providerName: opencode
+    command: opencode
+    args: ['acp']
+    permission: reject
+```
+
+- `permission: reject` は、子の許可要求を自動承認しない。
+- opencode 側の認証・モデル・作業ディレクトリは子プロセス側で解決される。
+- まずは読み取りタスクで試し、書き込み・削除・送信は許可しない。
 
 ## プロンプトプロキシ（meet-proxy）
 
