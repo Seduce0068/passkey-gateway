@@ -36,6 +36,7 @@ status: approved
 | 2026-12-04 | `knowledge_concepts` の RAG 検索が動作 | 実測 | Qdrant + ragcore + ruri | adopt | `knowledge` を基準コーパスとして維持 | recall / nDCG | 56 points / 768 dims | 不要 |
 | 2026-12-04 | `workflows` を public 化し共有 CI を復旧 | 実測 | GitHub 可視性 / betterleaks | adopt | private 再利用ワークフローの解決失敗を解消 | CI 解決 / 検出 0 | 2 リポジトリで参照復旧 | 可視性を private に戻す |
 | 2026-12-04 | ハーネス移行に備え可搬性を測る | 設計 + 計測 | `docs/portability-and-exit-design.md` / inventory | adopt | 正本を標準形式にし、アダプタを薄くする | スコアカード / 移行工数 | 12 スキルがハーネス名を含む | 不要 |
+| 2026-12-04 | Google Cloud を読み取り専用で全量監査 | 実測 | `scripts/gcp-readonly-audit.py` | adopt | 変更なしで IAM / API / 資産 / 課金を把握する | high / medium / 未監査 | 7 projects / 154 assets / medium 1 | 不要 |
 
 ## 次の記入例
 

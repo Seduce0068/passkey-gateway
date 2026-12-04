@@ -281,6 +281,19 @@ rust-script ~/.agents/bin/mcp-sync.rs --check-dsh
 
 参照: `docs/portability-and-exit-design.md`
 
+### 14. クラウド状態（Google Cloud）
+
+- [ ] `gcp-readonly-audit.py` を実行した
+- [ ] 対象プロジェクトと組織を確認した
+- [ ] high / medium の所見を triage した
+- [ ] API 無効で未監査の項目を記録した
+- [ ] 監査のために API を有効化していない
+- [ ] 公開 IAM / 公開バケット / 開放ファイアウォールを確認した
+- [ ] サービスアカウントのユーザー管理鍵を確認した
+- [ ] 課金・クォータ・監視の状態を確認した
+
+参照: `docs/gcp-readonly-audit.md`
+
 ## アンチパターン早見表
 
 - [ ] AGENTS.md の肥大化

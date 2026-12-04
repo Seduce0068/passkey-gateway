@@ -46,6 +46,7 @@ status: draft
 | jarvis → MCP | jarvis + opencode + MCP gateway | UNKNOWN | `jarvis-gw` と `passkey-gateway` の MCP 中継の重複を確認 |
 | GitHub → CI | workflows + Actions | OK | public の共通 Rust CI を委譲 |
 | Google Cloud → OAuth | OAuth client + Calendar API + gcalcli | OK | Personal mode。`service.json` の履歴は要ローテーション |
+| Google Cloud → 監査 | `gcp-readonly-audit.py` + gcloud | OK / WATCH | 7 projects / 154 assets。high 0、medium 1（API Keys API 無効で制限未監査） |
 
 ## 相互呼び出し
 
