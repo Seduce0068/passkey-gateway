@@ -35,6 +35,7 @@ python3 scripts/ai-env-inventory.py
 - [ ] アンチパターン集を確認（MCP / プロンプト / エージェント設計 / セキュリティ）
 - [ ] 前回の観点を残す / 削る / 追加する
 - [ ] 8〜12 個に絞り、理由・根拠・重みを書く
+- 例: `docs/ai-environment-review-2026-Q4-dimensions.md`
 
 ### Dimension Brief
 
