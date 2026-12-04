@@ -22,7 +22,23 @@ status: approved
 3. **触らない**: 外部 skill の同梱スクリプト（Azure / yomiyasu など）。
    上流追従を壊すため、Rust 化しない。
 
+## 実装状況（2026-12-05）
+
+- 設計・承認まで完了。`tools/ai-env/` は未作成で、パイロットは未着手。
+- 対象の Python 6 本は現役のまま。
+  `gcp-readonly-audit.py` 695 行、`github-repo-review.py` 367 行、
+  `security-review-weekly.py` 309 行、`ai-env-inventory.py` 258 行、
+  `model-catalog-snapshot.py` 140 行、`ai-env-signal-scan.py` 125 行。
+- すでに Rust: `~/.agents/bin/mcp-sync.rs`、`agents-sync.rs`、`rag-poc`、
+  `system_all_update`。
+- 新規の Python は規約上は候補だが、仕様が動いている間は Python のまま。
+  `gemini-proxy.py` 453 行、`session-links-export.py` 236 行、`jev-score.py` 180 行。
+  特に `gemini-proxy.py` は窓口の仕様が固まってから Phase 2 以降で検討する。
+- Shell（`bootstrap.sh` / `check.sh` / `health-report.sh` / `backup-offsite.sh` /
+  `watchdog.sh`）は対象外のまま。
+
 ## 判断基準
+
 
 Rust に移す条件は、次のうち **2 つ以上**を満たすもの。
 
