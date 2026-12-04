@@ -58,6 +58,7 @@ AI 環境レビューの観点を固定せず、2026-Q4 に必要な観点を事
 | 10 | マルチハーネス parity | 0.8 | opencode / DSH / Antigravity / Gemini / Muse の差がドリフトを生む | 12 vs 17 サーバ、symlink、profile 分岐 |
 | 11 | 公式・コミュニティ整合 | 0.9 | 非推奨・新パターン・アンチパターンの取り込み遅れを防ぐ | 公式 changelog、コミュニティ合成 |
 | 12 | モデル編成とクオータ規律 | 1.1 | Neon / DeepSeek / Claude の配役、Claude の独立枠、規約・データの扱い | Antigravity のモデル表・Plans、Anthropic 公式、DeepSeek レジストリ |
+| 13 | 組み合わせ・統合 | 1.1 | 単体で動いても、認証・データ・バージョン・障害時の組み合わせで壊れる | integration-review-design、service-combination-matrix、BIC/DSH/opencode の事例 |
 
 ## 各観点の焦点
 
@@ -147,6 +148,16 @@ AI 環境レビューの観点を固定せず、2026-Q4 に必要な観点を事
   モデル名と thinking level がレビュー記録に残る。
 - 詳細: `docs/model-orchestration-review-design.md`
 
+### 13. 組み合わせ・統合（1.1）
+
+- 見るもの: クリティカルパス、契約、認証境界、バージョン整合、障害時の挙動、
+  ペアワイズ/3 要素の組み合わせ。
+- 今期: `docs/service-combination-matrix.md` を起点に、WAF/BIC + MCP、
+  DSH + plugin、Gemini + memory、gcalcli + Calendar、backup + restore を確認する。
+- 合格: 主要経路の end-to-end 結果、契約、失敗モード、次アクションがある。
+  単体の成功を統合の成功とみなさない。
+- 詳細: `docs/integration-review-design.md`
+
 ## 落とした・統合した観点
 
 - **セキュリティ全体**: セキュリティレビューに任せる。ここでは供給網とプラグイン信頼だけ残す。
@@ -160,8 +171,9 @@ AI 環境レビューの観点を固定せず、2026-Q4 に必要な観点を事
 
 - 月次: `python3 scripts/ai-env-inventory.py` の差分と警告だけ見る。
 - 月次: Neon / DeepSeek / Claude のクオータ消費と、Claude の high-value 比率を確認する。
-- 四半期: この 12 観点を 1〜5 で採点し、改善を 3〜5 件に絞る。
-- 最初の改善候補: 旧スキル複製 12、`@latest` 3 ファイル、バックアップ 74。
+- 四半期: この 13 観点を 1〜5 で採点し、改善を 3〜5 件に絞る。
+- 最初の改善候補: 旧スキル複製 12、`@latest` 3 ファイル、バックアップ 74、
+  組み合わせ行列の未検証経路。
 - 次回の観点見直し: 2027-Q1。今回のスコアと指摘を見て、観点を足す/削る。
 
 ## 未確認・要調査
