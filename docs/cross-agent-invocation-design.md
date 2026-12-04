@@ -26,7 +26,8 @@ opencode、DSH、Muse、Antigravity、Gemini アプリなどを**相互に呼び
 3. 規約・クォータ・地域制限を回避しない。
 4. 資格情報を代理サービスに預けない。認証の境界は人間に残す。
 5. 自動化できない部分は、**ユーザーに明確な指示を出す**（プロンプトプロキシ）。
-6. どの経路でも、タスク ID・入力・出力・失敗を監査できるようにする。
+6. 人間にブラウザ操作を依頼するときは、**先に最新 UI を web grounding する**。
+7. どの経路でも、タスク ID・入力・出力・失敗を監査できるようにする。
 
 ## 全体像
 
@@ -144,6 +145,20 @@ UI しかない、または規約上自動化できないサービス向けの**
     "秘密情報を含めない"
   ],
   "expected": "markdown",
+  "ui_grounding": {
+    "service": "Muse",
+    "version": "2026-12",
+    "locale": "ja-JP",
+    "device": "Android",
+    "evidence": [
+      "https://official.example/help/...",
+      "https://official.example/releases/..."
+    ],
+    "verified_at": "2026-12-04T13:40:00+09:00",
+    "confidence": "confirmed",
+    "labels": ["設定", "接続", "保存"],
+    "fallback": "「設定」が見えない場合は、右上のプロフィールから開く"
+  },
   "ttl_seconds": 86400,
   "created_at": "2026-12-04T13:20:00+09:00"
 }
@@ -172,15 +187,33 @@ meet-proxy result mp-20261204-0001 --file /tmp/result.md
 meet-proxy list --status waiting_user
 ```
 
+### UI グラウンディング
+
+人間にブラウザ操作を依頼する前に、最新の UI を確認する。
+
+- 公式ヘルプ、リリースノート、公式スクリーンショット、公開ページの実ブラウザ確認を使う。
+- 版・プラン・言語・端末を特定する。
+- 2 つ以上の証拠を突き合わせる。一致しなければ「未確認」とする。
+- 確認日と証拠 URL を `ui_grounding` に残す。
+- `confidence` が `unverified` 以下なら、手順を出さず「現在の画面を確認」から始める。
+- 30 日以上経過した手順は再確認する。
+- 詳細: `docs/ui-grounding-for-human-instructions.md`
+
 ### ユーザーへの指示
 
 `submit` は次のような文を出す。ユーザーはこれを読んで、対象アプリへ貼る。
+手順には、確認日・版・分岐・停止条件を含める。
 
 ```text
 [Muse への依頼]
+この手順は 2026-12-04 時点の UI を確認済みです（Android / ja-JP）。
 1. 下のプロンプトを Muse アプリに貼り付けてください。
 2. 結果をコピーし、`meet-proxy result mp-20261204-0001 --file result.md` で戻してください。
 3. 秘密情報は貼らないでください。送信・決済・削除は Muse 側の承認に従ってください。
+
+[画面が違う場合]
+- 「設定」が見えない場合は、右上のプロフィールから開いてください。
+- 手順と違う画面が出たら、操作を止めて、表示されている文言を共有してください。
 
 --- prompt ---
 あなたは Muse として振る舞ってください。...
@@ -210,7 +243,7 @@ meet-proxy list --status waiting_user
 | フェーズ | 内容 | 完了条件 |
 | --- | --- | --- |
 | 0 | エンベロープと手順を文書化 | この文書 |
-| 1 | CLI + SQLite。サーバなし | `submit` / `next` / `result` / `list` が動く |
+| 1 | CLI + SQLite。サーバなし | `submit` / `next` / `result` / `list` が動く。`ui_grounding` 必須 |
 | 2 | ローカル HTTP + 最小 Web UI | ブラウザでキューを処理できる |
 | 3 | MCP ツール化 | opencode / DSH から直接 `meet-proxy` を呼べる |
 | 4 | アダプタと評価 | Muse / Gemini アプリ / Antigravity で 1 週間試す |
@@ -240,12 +273,16 @@ API がある経路をプロキシで置き換えない。
 - プロンプトに秘密情報を入れる
 - キューを無期限に貯める
 - 規約を読まずに「便利だから」で接続する
+- 古い記憶やスクリーンショットでブラウザ操作を指示する
+- 確認日・版・言語を書かずに手順を出す
+- 画面が違うのに「おそらくこう」で進める
 
 ## 関連
 
 - `docs/integration-review-design.md`
 - `docs/service-combination-matrix.md`
 - `docs/muse-capabilities-and-review.md`
+- `docs/ui-grounding-for-human-instructions.md`
 - `docs/ai-info-collection-method.md`
 - `docs/security-review-2026-12-03.md`
 

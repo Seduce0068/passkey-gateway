@@ -172,8 +172,21 @@ rust-script ~/.agents/bin/mcp-sync.rs --check-dsh
 - [ ] DeepSeek のピーク時間と ZDR を確認
 - [ ] モデル名・バージョン・thinking level をレビュー記録に残す
 - [ ] 規約・データ利用（Google / Anthropic / DeepSeek）を確認
+- [ ] モデルキャンペーンの追跡と終了日を確認（`docs/model-campaign-tracker.md`）
 
 詳細: `docs/model-orchestration-review-design.md`
+
+### 7.5 人間向け UI 指示
+
+- [ ] ブラウザ操作の指示は、最新 UI を web grounding した
+- [ ] 対象サービス・版・プラン・言語・端末を特定した
+- [ ] 公式ヘルプ / リリースノート / 実画面の 2 つ以上を突き合わせた
+- [ ] 確認日・証拠 URL・確信度を記録した
+- [ ] 画面が違う場合の分岐と停止条件を書いた
+- [ ] ログイン・OTP・パスワードを自動化していない
+- [ ] 30 日以上前の手順を再利用していない
+
+詳細: `docs/ui-grounding-for-human-instructions.md`
 
 ### 8. 端末
 

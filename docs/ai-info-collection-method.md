@@ -78,6 +78,8 @@ GitHub の release / code で確定する。この順番を固定する。
   - 論文 / model card
 - 確認する項目: 日付、バージョン、再現手順、ライセンス、利害関係、反例。
 - 一次ソースが見つからないものは「未確認」として保留し、主張にしない。
+- 人間にブラウザ操作を指示する場合は、最新 UI を web grounding する
+  （`docs/ui-grounding-for-human-instructions.md`）。
 - ツール: `context7`（ライブラリ仕様）、`deepwiki`（リポジトリ理解）、
   `gh`（release / issue / code）、`exa` / `tavily`（探索）、Firefox（ログイン必須ページ）。
 
