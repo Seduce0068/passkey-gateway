@@ -51,6 +51,7 @@ READ_ONLY = (
     ("iam", "service-accounts", "get-iam-policy"),
     ("iam", "service-accounts", "keys", "list"),
     ("asset", "search-all-resources"),
+    ("asset", "search-all-iam-policies"),
     ("logging", "sinks", "list"),
     ("logging", "metrics", "list"),
     ("monitoring", "policies", "list"),
@@ -189,6 +190,30 @@ class Audit:
                         "over-privileged service account",
                         f"{member} has {role}",
                     )
+
+    def audit_asset_iam(self, project: str, policies: Any) -> None:
+        if not isinstance(policies, list):
+            return
+        for item in policies:
+            policy = item.get("policy") or {}
+            resource = item.get("resource", item.get("name", ""))
+            for binding in policy.get("bindings") or []:
+                role = binding.get("role", "")
+                for member in binding.get("members") or []:
+                    if member in PUBLIC_MEMBERS:
+                        self.finding(
+                            "high",
+                            project,
+                            "public resource IAM",
+                            f"{resource} grants {role} to {member}",
+                        )
+                    if member.startswith("serviceAccount:") and role in HIGH_RISK_ROLES:
+                        self.finding(
+                            "high",
+                            project,
+                            "over-privileged resource service account",
+                            f"{resource}: {member} has {role}",
+                        )
 
     def audit_service_accounts(self, project: str, accounts: Any) -> dict[str, Any]:
         details: dict[str, Any] = {}
@@ -391,6 +416,13 @@ class Audit:
                 ["asset", "search-all-resources", f"--scope=projects/{pid}"],
                 timeout=300,
             )
+            info["iam_policies"] = self.capture(
+                pid,
+                "iam_policies",
+                ["asset", "search-all-iam-policies", f"--scope=projects/{pid}"],
+                timeout=300,
+            )
+            self.audit_asset_iam(pid, info.get("iam_policies"))
             asset_keys = [
                 a for a in (info.get("assets") or [])
                 if a.get("assetType") == "apikeys.googleapis.com/Key"
@@ -616,6 +648,7 @@ class Audit:
             lines.append(f"- Enabled APIs: {len(info.get('enabled_services') or [])}")
             lines.append(f"- Service accounts: {len(info.get('service_accounts') or [])}")
             lines.append(f"- API keys: {len(info.get('api_keys') or [])}")
+            lines.append(f"- Resource IAM policies: {len(info.get('iam_policies') or [])}")
             lines.append(f"- Assets: {len(info.get('assets') or [])}")
             billing = info.get("billing")
             if isinstance(billing, dict):
