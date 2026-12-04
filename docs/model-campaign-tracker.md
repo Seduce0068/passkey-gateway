@@ -131,10 +131,13 @@ status: approved
 
 | キャンペーン | モデル | 状態 | 根拠 / 次の行動 |
 | --- | --- | --- | --- |
-| opencode の hy4 flash free（無制限） | `aihubmix/hy4-preview`（現行カタログ） | **ended / 未確認** | ユーザー報告。現行の無制限キャンペーンは未確認。公式告知と `opencode models` を確認 |
+| opencode の hy4 flash free（無制限） | `console-openrouter/tencent/hy4-flash` / `console-deepinfra/tencent/Hy4-flash` / `aihubmix/hy4-preview` | **ended / 未確認** | ユーザー報告。現行の無制限キャンペーンは未確認。公式告知と `opencode models` を確認 |
 | aihubmix の `*-free` 群 | `aihubmix/*-free` | **watch** | 現行カタログに複数。無料の条件・期間・データ利用は未確認 |
 | DeepSeek オフピーク | `deepseek-v4.1-flash` | **watch** | ピーク時間は 2 倍。時間帯をずらすと安い（キャンペーンではなく価格差） |
 
+> 2026-12-04 時点の `opencode models` では 52 件が `free` を含む。
+> すべてがキャンペーンではない。公式の期間・条件を確認してから登録する。
+>
 > `hy4` の正式名・提供元・期間は未確認。推測で断定しない。
 
 ## 自動化
