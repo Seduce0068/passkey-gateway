@@ -40,13 +40,13 @@ status: approved
 | `agents` | 設定正本 | 12-03 | AGPL | 1 | 0 | 維持。`mcp.json` / skills の正本 |
 | `rag-poc` | 実験 | 12-03 | AGPL | 1 | 0 | 維持（RAG の検証） |
 | `Policy_...` | 文書 | 12-03 | AGPL | 1 | 0 | 維持 |
-| `passkey-gateway` | **本番** | 12-02 | **なし** | **0** | 0 | **ライセンス追加 + CI**。README は良好 |
+| `passkey-gateway` | **本番** | 12-02 | **AGPL-3.0-or-later 追加済み** | **1** | 0 | ライセンスと shell CI を追加（`d5fa0943`）。push は履歴確認後 |
 | `jarvis` | 本番/実験 | 12-02 | AGPL | 2 | 0 | 維持。`passkey-gateway` の MCP 中継と重複を整理 |
 | `system_all_update` | 小物 | 12-01 | AGPL | 0 | 0 | 低優先。CI は必要になったら |
 | `deepseek-harness` | fork | 12-01 | MIT | 36 | 0 | 上流追従。keep-alive はローカルのみ、#3/#4 後に push |
 | `dsh-config` | 設定 | 12-01 | AGPL | 1 | 0 | 維持。復元資料として使う |
 | `gpui-task-manager` | アプリ | 11-29 | AGPL | 1 | 2 | issue 2 件を triage |
-| `dsh-mobile-maxxing` | fork/plugin | 11-29 | MIT | 0 | 0 | **fork の branch は 1.0.9、release は 1.0.20**。上流を使い、DSH 0.2.3 で test |
+| `dsh-mobile-maxxing` | fork/plugin | 11-29 | MIT | 0 | 0 | **fork の main は上流 1.0.9、release は 1.0.20**。1.0.20 は DSH 0.2.3 で動作。配布既定の修正が必要 |
 | `bitwarden-gpui-poc` | PoC | 11-28 | AGPL | 1 | 3 | issue 3 件を triage。不要なら archive |
 | `dsh-gpui-client-poc` | PoC | 11-28 | AGPL | 1 | 0 | watch（ACP/GPUI） |
 | `openrustbooks` | アプリ | 11-28 | AGPL | 1 | 0 | watch |
@@ -70,8 +70,7 @@ status: approved
 
 ### 1. ライセンス
 
-- `passkey-gateway` だけライセンスがない。個人リポジトリの既定は
-  **AGPL-3.0-or-later** なので追加する。
+- `passkey-gateway` に AGPL-3.0-or-later を追加済み（`d5fa0943`）。
 - fork は上流の MIT を維持する（`deepseek-harness` / `opencode` / `OpenCodeRust` /
   `dsh-mobile-maxxing` / `UserScripts`）。
 
@@ -81,15 +80,18 @@ status: approved
 | --- | --- | --- |
 | `deepseek-harness` | 上流 0.2.3-alpha.3。keep-alive はローカルのみ | #3/#4 修正後に patch を push。上流追従を記録 |
 | `opencode` | 2.2.5、上流 2.4.4 | archive か rebase。差分 1 コミットの価値を再評価 |
-| `dsh-mobile-maxxing` | branch は 1.0.9、release は 1.0.20 | 上流 `kuraneko1` の 1.0.20 を使う。DSH 0.2.3 で test |
+| `dsh-mobile-maxxing` | main は上流 1.0.9、release は fork の 1.0.20 | 1.0.20 は DSH 0.2.3 で動作。install script と README の既定を 1.0.20 に揃え、1.0.21 を出す |
 | `OpenCodeRust` | 上流 fork | watch |
 | `ZenzaWatch` / `UserScripts` | ミラー的 | 不要なら archive |
 
 ### 3. CI と issue
 
-- `passkey-gateway` は本番なのに CI がない。最低限の shell 検証か、
-  `workflows` の再利用 CI を追加する。
-- `gpui-task-manager` 2 件、`bitwarden-gpui-poc` 3 件の open issue を triage。
+- `passkey-gateway` に shell CI（`bash -n` + advisory ShellCheck）を追加済み（`d5fa0943`）。
+- open issue は実 issue ではなく Dependabot PR だった。
+  `gpui-task-manager` 2 件、`bitwarden-gpui-poc` 3 件。詳細は
+  `docs/repo-triage-2026-12-04.md`。
+- 共有 reusable workflow が 2026-12-04 に解決できなくなり、
+  2 リポジトリはゲートを vendoring して復旧した。
 - 小物（`system_all_update` / `howdy-notifier` / `Kubun...`）は CI なしでも可。
 
 ### 4. セキュリティ
@@ -109,14 +111,15 @@ status: approved
 
 ## 優先アクション
 
-1. `passkey-gateway` に AGPL-3.0-or-later と最小 CI を追加。
-2. `dsh-mobile-maxxing` は上流 1.0.20 を DSH 0.2.3 で test。
+1. `passkey-gateway` の履歴を確認し、push の承認を得る。
+2. `dsh-mobile-maxxing` の install script と README の既定を 1.0.20 に揃え、1.0.21 を出す。
 3. `opencode` fork を archive か 2.4.4 に rebase。
 4. `deepseek-harness` の keep-alive を #3/#4 後に push。
-5. `gpui-task-manager` / `bitwarden-gpui-poc` の issue を triage。
+5. Dependabot PR の CI が green になったらマージする。
 6. 不要な fork（`ZenzaWatch` / `UserScripts`）を archive 候補に。
 7. `passkey-gateway` と `jarvis` の MCP 中継の重複を整理。
-8. 公開リポジトリの secret scanning / Dependabot を確認。
+8. 共有 `workflows` の access を直すか、public 化の承認を得る。
+9. 公開リポジトリの secret scanning / Dependabot を確認。
 
 ## 頻度
 
