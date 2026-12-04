@@ -1,29 +1,32 @@
 ---
 type: Playbook
-title: "プラグイン提案・採用・フォーク維持のレビュー"
-description: "各サービスの著名/新興プラグインを発見・評価し、不要なら却下し、OSS は公式追従と最小パッチで維持する。"
+title: "プラグイン・スキル・拡張の提案・採用・フォーク維持"
+description: "各サービスのプラグイン・スキル・コマンド・エージェント・MCP を発見・評価し、不要なら却下し、OSS は公式追従と最小パッチで維持する。"
 tags:
   - plugins
+  - skills
+  - extensions
   - review
   - fork
   - upstream
   - supply-chain
-generated: 2026-12-04T11:30:00+09:00
+generated: 2026-12-04T12:40:00+09:00
 status: approved
 ---
 
 ## 目的
 
-各サービスで使えるプラグインを定期的に発見し、必要性・保守性・安全性で採否を決める。
-OSS プラグインは公式追従を維持し、必要な場合だけ最小のセルフ改修を行う。
+各サービスで使える**プラグイン・スキル・コマンド・エージェント・MCP**を定期的に発見し、
+必要性・保守性・安全性で採否を決める。
+OSS は公式追従を維持し、必要な場合だけ最小のセルフ改修を行う。
 ベースツール自体の改修も、上流追従を壊さない最小フォークに限定する。
 
 ## 対象
 
 | 領域 | 例 |
 | --- | --- |
-| opencode | plugins、commands、skills、MCP、TUI 拡張 |
-| DSH | Cordis plugins、client UI、profiles、MCP、subagents |
+| opencode | plugins、skills、commands、agents、MCP、TUI 拡張 |
+| DSH | Cordis plugins、skills、commands、subagents、MCP、client UI |
 | Antigravity | 拡張、MCP、モデル/effort 設定 |
 | Gemini / Muse | Skills、Connected Apps、MCP |
 | ブラウザ | Firefox / Edge 拡張、userscript |
@@ -33,6 +36,8 @@ OSS プラグインは公式追従を維持し、必要な場合だけ最小の�
 ## 発見
 
 - 公式 marketplace / plugin 一覧 / release notes
+- Skill カタログ: `npx skills`、Agent Skills 仕様、GitHub topic `agent-skills`、`SKILL.md`
+- opencode / DSH / Gemini の公式 skill 例
 - GitHub Topics、Awesome リスト、trending、Issue/Discussion
 - コミュニティの比較記事（一次情報で裏取り）
 - 自分のリポジトリ（fork、PoC、過去の実験）
@@ -43,6 +48,9 @@ OSS プラグインは公式追従を維持し、必要な場合だけ最小の�
 | 観点 | 問い |
 | --- | --- |
 | 必要性 | 既存機能で足りないか。重複していないか |
+| 発見性 | スキルの description が発火するか、trigger が具体的か |
+| 重複/上書き | 既存スキルと重複しないか、source precedence で上書きしないか |
+| 評価 | 代表タスクで品質・誤発火・トークンコストを測れるか |
 | 成熟度 | リリース、テスト、利用実績、破壊的変更の頻度 |
 | 保守 | 最終更新、メンテナ、Issue 対応、アーカイブ有無 |
 | 安全 | 権限、秘密の扱い、外部送信、sandbox、既知脆弱性 |
@@ -65,11 +73,13 @@ OSS プラグインは公式追従を維持し、必要な場合だけ最小の�
 - 1 プラグイン = 1 実験。仮説、指標、期限、ロールバックを先に書く。
 - サンドボックスまたは隔離した profile で試す。
 - **単体ではなく、実際の組み合わせ**（ハーネス + MCP + 認証 + データ）で試す。
+- スキルは**新しいセッション**で trigger を試す（作成セッションは評価に使わない）。
+- 誤発火・未発火・出力品質・トークン消費を記録する。
 - 2 週間で価値が説明できなければ却下。
 - 採用時はバージョン/コミットを固定し、設定とアップグレード手順を記録する。
 - 採用/却下は `docs/ai-env-improvement-log.md` に残す。
 
-## OSS プラグインの追従
+## OSS プラグイン / スキルの追従
 
 1. 上流を正とし、タグ/コミットを固定する。
 2. 変更は 1 関心 1 コミットの最小パッチにする。
@@ -77,6 +87,8 @@ OSS プラグインは公式追従を維持し、必要な場合だけ最小の�
 4. fork には `upstream` remote を置き、四半期ごとに rebase する。
 5. パッチ、テスト、差分理由、アップグレード手順を文書化する。
 6. 上流の破壊的変更を検知したら、追従 or 退役を決める。
+7. スキルは upstream の `SKILL.md` を正とし、差分は最小の追記/修正にする。
+8. `description` の変更は trigger に影響するため、前後で発火率を測る。
 
 ## ベースツールの最小フォーク
 
@@ -120,6 +132,10 @@ OSS プラグインは公式追従を維持し、必要な場合だけ最小の�
 - 著名だから入れる（必要性の説明がない）
 - 単体で動いたから採用する（組み合わせ未検証）
 - 重複プラグインを入れる
+- スキルを増やしすぎる（skill sprawl）
+- `description` が発火しない、または曖昧
+- 旧パスの複製で正本を上書きする
+- すべてのスキルを AGENTS.md に貼る
 - バージョンを固定しない
 - fork を放置し、上流との差分が分からなくなる
 - 配備物とソースの差分を記録しない

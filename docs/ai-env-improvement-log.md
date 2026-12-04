@@ -29,6 +29,7 @@ status: approved
 | 2026-12-04 | ワーカーは DSH が向く | 実装 + コミュニティ | DSH workflow / dsh-swarm | adopt | goal / fresh context / reasoningEffort を活かす | 成功率 / 反復速度 | 同上 | 不要 |
 | 2026-12-04 | 旧パスのスキル複製が正本を上書き | 内部計測 + 公式 | inventory / opencode skills precedence | watch | 12 件を整理するか、意図的 override か確認 | 重複数 / 発見性 | 未着手 | 不要 |
 | 2026-12-04 | opencode v2.4.4 が公開（local 2.4.2） | 公式 | GitHub release | watch | 2.4.3 / 2.4.4 の変更点を確認し、アップデート可否を test | 互換性 / 不具合 | 未着手 | 不要 |
+| 2026-12-04 | 既存スキル 70 件、旧パス複製 12 件、trigger 未検証 | 内部計測 + 公式 | inventory / opencode skills precedence | watch | 棚卸し・重複整理・新規セッションで trigger 評価 | 重複数 / 発火率 | 未着手 | 不要 |
 
 ## 次の記入例
 
