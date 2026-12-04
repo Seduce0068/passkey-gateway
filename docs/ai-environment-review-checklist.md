@@ -229,6 +229,9 @@ rust-script ~/.agents/bin/mcp-sync.rs --check-dsh
 - [ ] モデル/plugin/MCP/API のバージョン整合を確認した
 - [ ] 新規・変更の組み合わせをペアワイズ/3 要素で試した
 - [ ] 失敗モード（FMEA）と次アクションを記録した
+- [ ] Muse の connectors / スコープ / 承認 / 監査を確認した
+- [ ] Muse の Tailscale / SSH は専用ユーザー・鍵のみ・sudo なし・ACL
+- [ ] Muse の memory / MCP 経路は未確認として扱った
 - [ ] 証拠にバージョン・環境・結果を残した
 
 参照: `docs/integration-review-design.md` / `docs/service-combination-matrix.md`

@@ -30,6 +30,11 @@ status: draft
 | Gemini → memory | Gemini + memory-gw OAuth + memory-mcp | WATCH | OAuth 経路は設計済み。トークン ローテーション後の実測を再確認 |
 | Gemini → Skills | Gemini Skills + アプリ全体のカスタム指示 | OK / WATCH | 適用済み。自動使用は保証されない。明示 `/` 併用 |
 | Muse → brief | Muse + `muse-brief.md` | UNKNOWN | 適用済みの申告のみ。実画面での追従は未確認 |
+| Muse → Secure VM → browser | Muse + Secure VM + connectors | WATCH | 公式は browser / connectors。ローカル実測は未確認 |
+| Muse → Gmail / Calendar | Muse connectors | WATCH | スコープ・承認・監査を確認 |
+| Muse → Tailscale → home SSH | Muse VM + Tailscale + 制限ユーザー | WATCH / UNKNOWN | コミュニティ例。専用ユーザー・鍵のみ・sudo なし・ACL が必要 |
+| Muse → muse-relay | Muse + 自前 relay | UNKNOWN | 用途・認証・経路を確認 |
+| Muse → memory | Muse + memory | UNKNOWN | 接続経路は未確認 |
 | 家庭 → HA | Gemini/Muse → MCP relay → HA | OK（読み取り） | HA 中継は読み取り 24・書き込み 5。Access + HA トークン |
 | 予定 → Google | gcalcli 4.5.1 + Personal mode + Calendar API | OK | 4 カレンダー、agenda exit 0。旧 JSON は削除、新 JSON は 600 |
 | 公開面 → パスキー | 利用者 → oauth2-proxy → Pocket ID | OK | app/code/ha/search は 302。TLS 1.2 以上 |
@@ -53,6 +58,7 @@ status: draft
 | Claude 枠 + Orchestrator | 一瞬でクオータが消える | 1 タスク 1〜2 回、medium/high 中心 |
 | Gemini Skill + カスタム指示 | 指示の衝突 | 新規チャットで環境・文体を確認 |
 | userscript + ブラウザ更新 | DOM 変更で壊れる | v0.3.0 の live test を再実行 |
+| Muse VM + Tailscale/SSH | VM 外への権限拡大 | 専用ユーザー、鍵のみ、ACL、sudo なし |
 | backup + 秘密 + restore | 復元時に秘密が欠ける | 復元テストと秘密の復号を確認 |
 
 ## 次のアクション
@@ -64,6 +70,7 @@ status: draft
 5. バックアップの復元テストを 1 回実施。
 6. `jarvis` と `passkey-gateway` の MCP 中継の重複を整理。
 7. モデル編成（Neon/DeepSeek/Claude）のクオータと品質を 1 週間計測。
+8. Muse の VM / connectors / Tailscale / SSH を実測し、専用ユーザーと ACL を設計する。
 
 ## 参照
 
