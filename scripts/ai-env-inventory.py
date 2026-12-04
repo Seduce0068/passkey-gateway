@@ -204,7 +204,7 @@ def main() -> int:
         lines.append("- none")
     lines += [
         "",
-        "## Quarterly scorecard (fill in)",
+        "## Quarterly scorecard (starter set; replace with the Dimension Brief)",
         "",
         "| Dimension | Score 1-5 | Evidence |",
         "| --- | --- | --- |",
