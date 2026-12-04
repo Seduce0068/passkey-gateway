@@ -43,6 +43,7 @@ status: approved
 | 2026-12-04 | `gemini` / `agy` / `gemini-api` を分離して把握 | 実測 | `docs/gemini-api-cli.md` | adopt | 無料/Pro は `agy`、API は `gemini-api`、`gemini` は Enterprise | 誤用の防止 | `gemini-api` 0.5.1 導入、キー無効を検出 | 不要 |
 | 2026-12-04 | AI 環境のエンタープライズ版を新設する | 設計 | `docs/enterprise-policy-edition.md` | watch | core と adapter を分離し、個人要素を持ち込まない | 準備チェック / パイロット | 文書化 | 不要 |
 | 2026-12-04 | Muse のポイ活は管理自動化に限定 | 調査 | `docs/muse-point-activities-research.md` | adopt | 申請代行は追跡・IP・本人確認・規約のリスクが高い | リスク / ポイント付与 | 文書化 | 不要 |
+| 2026-12-04 | AI エージェントの wallet / 決済基盤を調査 | 調査 | `docs/ai-agent-wallet-and-jpyc-research.md` | watch | JPYC / マイナウォレット / HashPort / MetaMask / Trust Wallet を比較 | 安全性 / 規制 / 実装コスト | 文書化 | 不要 |
 
 ## 次の記入例
 
