@@ -29,6 +29,9 @@ status: draft
 | opencode fork | `Seduce0068/opencode` 2.2.5 + 上流 2.4.4 | WATCH | ローカル差分 1 コミット。上流が進んでおり、rebase か archive |
 | Gemini → memory | Gemini + memory-gw OAuth + memory-mcp | WATCH | OAuth 経路は設計済み。トークン ローテーション後の実測を再確認 |
 | Gemini → Skills | Gemini Skills + アプリ全体のカスタム指示 | OK / WATCH | 適用済み。自動使用は保証されない。明示 `/` 併用 |
+| Gemini API → `gemini-api` | `gemini-api` 0.5.1 + `GEMINI_API_KEY` | **FAIL（キー無効）** | `API_KEY_INVALID` / exit 3。AI Studio で再発行が必要 |
+| Free / Pro 対話 → `agy` | Antigravity CLI 1.5.23 | OK | `agy models` / `agy usage` が応答。認証済み |
+| Enterprise → `gemini` | Gemini CLI 0.49.0 | WATCH | 最新 0.72.0。PATH 外。Enterprise Code Assist 利用時のみ |
 | Muse → brief | Muse + `muse-brief.md` | UNKNOWN | 適用済みの申告のみ。実画面での追従は未確認 |
 | Muse → Secure VM → browser | Muse + Secure VM + connectors | WATCH | 公式は browser / connectors。ローカル実測は未確認 |
 | Muse → Gmail / Calendar | Muse connectors | WATCH | スコープ・承認・監査を確認 |
