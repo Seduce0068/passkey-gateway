@@ -132,6 +132,10 @@ dsh --profile web --dump-config >/dev/null; echo "dsh rc=$?"
 ### 5. プラグイン・設定
 
 - [ ] プラグインの用途・保守状況・権限を確認
+- [ ] 各サービスの新着/著名プラグインを候補に出した
+- [ ] 不要な候補を理由付きで却下した
+- [ ] OSS プラグインの上流追従・固定・パッチを確認した
+- [ ] ベースツールの fork が最小パッチで、配備差分を記録している
 - [ ] バージョンが固定されている（`@latest` を避ける）
 - [ ] 競合・重複したプラグインがない
 - [ ] 設定が正本（`~/.agents` / `mcp.json`）と一致
@@ -142,6 +146,8 @@ dsh --profile web --dump-config >/dev/null; echo "dsh rc=$?"
 grep -rn '@latest' ~/.config/opencode/opencode.jsonc ~/.dsh/profiles/web/cordis.patch.yml ~/.agents/mcp.json
 rust-script ~/.agents/bin/mcp-sync.rs --check-dsh
 ```
+
+参照: `docs/plugin-review-policy.md` / `docs/plugin-candidates.md`
 
 ### 6. 快適さ・美しさ
 
