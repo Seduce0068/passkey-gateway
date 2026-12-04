@@ -156,6 +156,23 @@ Gemini アプリ → https://jarvis-gw.serpent.pp.ua/mcp（OAuth）
 - レート制限: per-IP **120 リクエスト / 10 秒**（超過時 429）。実測で 200 並列 → 120 成功 / 80 拒否。
 - 秘密: `~/.config/cloudflare/memory-mcp.env`（`MEMORY_TOKEN`）、`~/.config/cloudflare/memory-gw.env`（承認コード・HMAC 鍵）
 
+### OAuth 再実測（2026-12-05）
+
+サーバ側の流れを `curl` で確認した。承認コードは入力せず、秘密は記録していない。
+
+- `GET /.well-known/oauth-protected-resource`: 200。resource と
+  authorization_servers を返す。
+- `GET /.well-known/oauth-authorization-server`: 200。
+  `/authorize`・`/token`・`/register`、S256。
+- `POST /mcp`（トークンなし）: 401 +
+  `WWW-Authenticate: Bearer resource_metadata=...`。
+- `POST /register`（DCR）: 201。`client_id` を発行（public client）。
+- `GET /authorize`（正しい client と PKCE）: 200。承認コード入力画面。
+- `POST /token`（偽 code）: 400 `invalid_grant`。
+
+- 承認コード入力より先には進めない。Gemini 側の再認証はアプリで行う。
+- `Python-urllib` の既定 UA は WAF が 1010 で拒否する。検証は `curl` か独自 UA を使う。
+
 直接接続の設定例（Antigravity）:
 
 ```json
