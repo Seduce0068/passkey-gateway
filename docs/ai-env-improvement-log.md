@@ -40,6 +40,7 @@ status: approved
 | 2026-12-04 | 新環境をワンシェルで復元する | 設計 + dry-run | `~/.agents/bin/bootstrap.sh` | adopt | 既存 installer を再利用し、秘密は名前だけ確認 | セットアップ時間 / 失敗数 | dry-run 成功 | 不要 |
 | 2026-12-04 | 所有スクリプトの Rust 化を段階化 | 設計 | `docs/rust-conversion-assessment.md` | watch | Python のデータ収集を `ai-env` CLI に統合。Shell と外部 skill は残す | 行数 / 実行時間 / 保守時間 | パイロット未着手 | Python を残す |
 | 2026-12-04 | Gemini API の無料枠は課金・デポジットで拡大しない | 公式 | Pricing / Billing / Free Trial | adopt | Free → Paid は $5 プリペイド。$300 は Gemini API 対象外 | 誤解の訂正 / コスト | 文書化 | 不要 |
+| 2026-12-04 | `gemini` / `agy` / `gemini-api` を分離して把握 | 実測 | `docs/gemini-api-cli.md` | adopt | 無料/Pro は `agy`、API は `gemini-api`、`gemini` は Enterprise | 誤用の防止 | `gemini-api` 0.5.1 導入、キー無効を検出 | 不要 |
 
 ## 次の記入例
 

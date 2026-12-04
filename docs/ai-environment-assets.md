@@ -113,6 +113,16 @@ Google Cloud の状態は `docs/gcp-readonly-audit.md` と
   - 稼働中の長時間タスクと重ねない。ロールバック手順を用意する。
 - 状態: **use（保守）**
 
+### Gemini CLI / Antigravity CLI / Gemini API CLI
+
+- `gemini`（旧 CLI）0.49.0 はインストール済みだが PATH 外。
+  Enterprise Code Assist / 旧 API・Vertex キー向け。最新は 0.72.0。
+- `agy`（Antigravity CLI）1.5.23 は PATH 上で認証済み。
+  Free / Google AI Pro / Ultra の対話利用はこちら。
+- `gemini-api` 0.5.1 はステートレスな API CLI。今回導入した。
+  `GEMINI_API_KEY` が現在無効（`API_KEY_INVALID`）なので、キーの再発行が必要。
+- 詳細: `docs/gemini-api-cli.md`
+
 ### Jev（TypeSafe の System One model）
 
 - 役割: 状態と質問から型付きの確率判断を返す。文章生成はしない。
