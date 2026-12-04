@@ -30,25 +30,18 @@ status: draft
 | 自作スキル（`review-flow` / `test-spec` / `doc-create` など） | 既存スキル | opencode / DSH | 運用中 | **audit** | 使用実績・trigger・記述の鮮度を確認 |
 | 新規スキル候補（調査・レビュー・文書・テスト） | 外部/自作 | 全般 | 未調査 | **watch** | ギャップがあるものだけ試す |
 
-## 個人リポジトリの候補
+## 個人リポジトリ由来のプラグイン候補
 
-| リポジトリ | 種別 | 対象 | 状態 | 判断 | 理由 / 次の行動 |
-| --- | --- | --- | --- | --- | --- |
-| `dsh-mobile-maxxing` | DSH プラグイン束 | DSH Web UI | v1.0.9 / DSH 0.2.2-rc.4 まで検証 | **test / watch** | PWA・通知・モバイル UX・CJK。現行 0.2.3-alpha.3 で動くか確認。壊れるなら最小パッチ＋上流 PR |
-| `dsh-config` | 設定・環境のバックアップ | DSH | サニタイズ済み | **use（参照）** | 新環境の復元・差分確認に使う。ランタイムプラグインではない |
-| `jarvis` | 個人 AI システム | OpenCode V2 + Rust sidecar | 活発（12-02） | **use / consolidate** | `jarvis-mcp-gw` などが既存の MCP 中継と重複しないか確認。二重実装を避ける |
-| `deepseek-harness` (fork) | ベースツール | DSH | keep-alive 8 コミットはローカルのみ | **patch / fork 維持** | #3/#4 を直し、再ビルド・配備・テスト・ベンチ。上流追従とロールバックを記録 |
-| `opencode` (fork) | ベースツール | opencode | v2.2.5、上流は 2.4.4 | **archive / watch** | 1 コミットのローカル差分。上流が進んでおり、保守コストが高い。必要なら 2.4.4 に rebase |
-| `dsh-gpui-client-poc` | PoC | DSH GUI | 実験中 | **watch** | ACP/GPUI クライアント。実用前に ACP の安定性を確認 |
-| `cordis-rs` | PoC | DSH プラグインランタイム | 実験中 | **watch** | Cordis 互換ランタイム。DSH 本体の置き換えではなく、実験として追う |
-| `OpenCodeRust` | 代替実装 | opencode | 開発中 | **watch** | Rust 実装。TUI/サーバ/MCP の成熟を待つ |
-| `dsh-gitbash-win` | DSH プラグイン | Windows | 公開済み | **reject（Linux）** | Windows 専用。Windows を使う場合だけ watch |
-| `passkey-gateway` | インフラ | Cloudflare/HA | 運用中 | **use** | プラグインではなく基盤。既に使用 |
-| `agents` | 設定正本 | 全ハーネス | 運用中 | **use** | プラグインではなく設定正本 |
-| `grobalOpencodeSettings` | 設定 | opencode | 運用中 | **use** | プラグインではなく設定 |
-| `workflows` | CI | GitHub Actions | 運用中 | **use** | プラグインではなく CI 基盤 |
-| `userscript` / `UserScripts` / `ZenzaWatch` | ブラウザ | Firefox/Edge | 別ドメイン | **out of scope** | AI 環境のプラグインではない。ブラウザ UX として別レビュー |
-| `gpui-*` / `bitwarden-gpui-poc` / `system-*` / `howdy-notifier` / `openIllustration` / `kaibunshoHokanko` / `openrustbooks` / `rag-poc` / `knowledge` | アプリ/ツール | - | - | **out of scope** | AI 環境のプラグイン候補ではない |
+個人リポジトリ全体の棚卸しは `docs/personal-repos-review.md`（**別レビュー**）。
+ここではプラグイン・スキル・ベースツールとして使うものだけを扱う。
+
+| リポジトリ | 種別 | 状態 | 判断 | 理由 |
+| --- | --- | --- | --- | --- |
+| `dsh-mobile-maxxing` | DSH plugin | 上流 v1.0.20、fork branch は 1.0.9 | **test** | 上流 1.0.20 を DSH 0.2.3 で確認。fork branch は使わない |
+| `dsh-gitbash-win` | DSH plugin | Windows 用 | **reject（Linux）** | Windows を使う場合だけ watch |
+| `deepseek-harness` (fork) | ベースツール | keep-alive はローカルのみ | **patch / fork** | #3/#4 後、上流追従とセットで push |
+| `opencode` (fork) | ベースツール | 2.2.5 / 上流 2.4.4 | **archive / watch** | rebase する価値がなければ archive |
+| `OpenCodeRust` | 代替実装 | fork | **watch** | 成熟待ち |
 
 ## 外部の候補（これから調査）
 
@@ -67,13 +60,11 @@ status: draft
 
 ## 直近のアクション
 
-1. `dsh-mobile-maxxing` を DSH 0.2.3-alpha.3 で試す。互換性がなければ最小パッチを検討。
-2. `deepseek-harness` の keep-alive は #3/#4 を直すまで配備しない。
-3. `opencode` fork は上流 2.4.4 との差分を確認し、価値がなければ archive。
-4. `jarvis` と `passkey-gateway` の MCP 中継の重複を確認する。
-5. 月次の候補追加、四半期の採否決定を AI 環境レビューに組み込む。
-6. 既存 70 スキルを棚卸し、12 件の旧パス複製を統合/削除する。
-7. スキルの `description` trigger を新規セッションで試す。
+1. `dsh-mobile-maxxing` の上流 v1.0.20 を DSH 0.2.3-alpha.3 で試す。
+2. 既存 70 スキルを棚卸し、12 件の旧パス複製を統合/削除する。
+3. スキルの `description` trigger を新規セッションで試す。
+4. 月次の候補追加、四半期の採否決定を AI 環境レビューに組み込む。
+5. ベースツールの fork / 個人リポジトリ全体は `docs/personal-repos-review.md` に従う。
 
 ## 参照
 

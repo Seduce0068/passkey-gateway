@@ -1,0 +1,133 @@
+---
+type: Report
+title: "個人リポジトリ棚卸し（2026-12）"
+description: "Seduce0068 の個人リポジトリ 30 件を、目的・ライセンス・CI・fork・issue・公開範囲の観点で棚卸しした。"
+tags:
+  - personal-repos
+  - inventory
+  - maintenance
+  - security
+generated: 2026-12-04T13:00:00+09:00
+status: approved
+---
+
+## 方法
+
+- `gh repo list --json` で 30 件を列挙
+- 各リポジトリの metadata（visibility / fork / archived / pushed / license / issues）
+- 直近コミット、最新リリース、root のファイル、workflow の有無
+- 公開リポジトリの `opencode.jsonc` を秘密パターンで走査（値は表示しない）
+
+## 全体
+
+| 項目 | 値 |
+| --- | --- |
+| リポジトリ数 | 30 |
+| 自分のリポジトリ | 24 |
+| fork | 6 |
+| archived | 0 |
+| ライセンスなし | 1（`passkey-gateway`） |
+| fork 以外の主なライセンス | AGPL-3.0 |
+| open issue | 5（`gpui-task-manager` 2、`bitwarden-gpui-poc` 3） |
+| CI なし | 8（うち fork / 小物 / config を含む） |
+
+## 棚卸し
+
+| リポジトリ | 種別 | 最終 push | ライセンス | CI | issue | 判断 / 次の行動 |
+| --- | --- | --- | --- | --- | --- | --- |
+| `userscript` | 本番 | 12-03 | AGPL | 1 | 0 | 維持。テストと配布を継続 |
+| `grobalOpencodeSettings` | 設定 | 12-03 | AGPL | 1 | 0 | 維持 |
+| `agents` | 設定正本 | 12-03 | AGPL | 1 | 0 | 維持。`mcp.json` / skills の正本 |
+| `rag-poc` | 実験 | 12-03 | AGPL | 1 | 0 | 維持（RAG の検証） |
+| `Policy_...` | 文書 | 12-03 | AGPL | 1 | 0 | 維持 |
+| `passkey-gateway` | **本番** | 12-02 | **なし** | **0** | 0 | **ライセンス追加 + CI**。README は良好 |
+| `jarvis` | 本番/実験 | 12-02 | AGPL | 2 | 0 | 維持。`passkey-gateway` の MCP 中継と重複を整理 |
+| `system_all_update` | 小物 | 12-01 | AGPL | 0 | 0 | 低優先。CI は必要になったら |
+| `deepseek-harness` | fork | 12-01 | MIT | 36 | 0 | 上流追従。keep-alive はローカルのみ、#3/#4 後に push |
+| `dsh-config` | 設定 | 12-01 | AGPL | 1 | 0 | 維持。復元資料として使う |
+| `gpui-task-manager` | アプリ | 11-29 | AGPL | 1 | 2 | issue 2 件を triage |
+| `dsh-mobile-maxxing` | fork/plugin | 11-29 | MIT | 0 | 0 | **fork の branch は 1.0.9、release は 1.0.20**。上流を使い、DSH 0.2.3 で test |
+| `bitwarden-gpui-poc` | PoC | 11-28 | AGPL | 1 | 3 | issue 3 件を triage。不要なら archive |
+| `dsh-gpui-client-poc` | PoC | 11-28 | AGPL | 1 | 0 | watch（ACP/GPUI） |
+| `openrustbooks` | アプリ | 11-28 | AGPL | 1 | 0 | watch |
+| `openIllustration` | アプリ | 11-28 | AGPL | 1 | 0 | watch |
+| `knowledge` | 知識 | 11-27 | AGPL | 1 | 0 | 維持。`index.md` がある |
+| `system-diagnostics` | 小物 | 11-27 | AGPL | 1 | 0 | 維持 |
+| `OpenCodeRust` | fork/代替 | 11-27 | MIT | 1 | 0 | watch。`api_key` は env 参照で安全 |
+| `ZenzaWatch` | fork | 11-26 | AGPL | 0 | 0 | 不要なら archive（公開面を減らす） |
+| `cordis-rs` | PoC | 11-26 | AGPL | 1 | 0 | watch |
+| `gpui-file-explorer` | アプリ/PoC | 11-25 | AGPL | 1 | 0 | watch |
+| `opencode` | fork | 11-25 | MIT | 22 | 0 | **2.2.5 で上流 2.4.4**。archive か rebase |
+| `dsh-gitbash-win` | plugin | 11-25 | AGPL | 4 | 0 | Windows 用に維持 |
+| `kaibunshoHokanko` | 小物 | 11-24 | AGPL | 0 | 0 | 低優先 |
+| `UserScripts` | fork | 11-24 | MIT | 5 | 0 | 不要なら archive |
+| `KubuntuStrageCleanRustscript` | 小物 | 11-24 | AGPL | 0 | 0 | 低優先 |
+| `howdy-notifier` | 小物 | 11-24 | AGPL | 0 | 0 | 低優先 |
+| `workflows` | CI | 11-24 | AGPL | 3 | 0 | 維持 |
+| `openclaw-workspace` | 設定 | 11-24 | AGPL | 0 | 0 | watch。設定のみ |
+
+## 所見
+
+### 1. ライセンス
+
+- `passkey-gateway` だけライセンスがない。個人リポジトリの既定は
+  **AGPL-3.0-or-later** なので追加する。
+- fork は上流の MIT を維持する（`deepseek-harness` / `opencode` / `OpenCodeRust` /
+  `dsh-mobile-maxxing` / `UserScripts`）。
+
+### 2. fork の同期
+
+| fork | 状態 | 行動 |
+| --- | --- | --- |
+| `deepseek-harness` | 上流 0.2.3-alpha.3。keep-alive はローカルのみ | #3/#4 修正後に patch を push。上流追従を記録 |
+| `opencode` | 2.2.5、上流 2.4.4 | archive か rebase。差分 1 コミットの価値を再評価 |
+| `dsh-mobile-maxxing` | branch は 1.0.9、release は 1.0.20 | 上流 `kuraneko1` の 1.0.20 を使う。DSH 0.2.3 で test |
+| `OpenCodeRust` | 上流 fork | watch |
+| `ZenzaWatch` / `UserScripts` | ミラー的 | 不要なら archive |
+
+### 3. CI と issue
+
+- `passkey-gateway` は本番なのに CI がない。最低限の shell 検証か、
+  `workflows` の再利用 CI を追加する。
+- `gpui-task-manager` 2 件、`bitwarden-gpui-poc` 3 件の open issue を triage。
+- 小物（`system_all_update` / `howdy-notifier` / `Kubun...`）は CI なしでも可。
+
+### 4. セキュリティ
+
+- 公開 `jarvis/opencode.jsonc` を秘密パターンで走査: hit なし。
+- `OpenCodeRust/opencode.jsonc` の `api_key` は `{env:...}` 参照で、値の直書きなし。
+- 公開 root に `.env` / `service.json` は見つからなかった。
+- ただし、公開リポジトリは secret scanning / Dependabot を有効化し、
+  定期的に `betterleaks` と依存監査を行う。
+
+### 5. 重複・統合
+
+- `passkey-gateway` と `jarvis`: MCP 中継・ポリシーの重複を確認。
+- `agents` / `grobalOpencodeSettings` / `dsh-config`: 設定の正本とバックアップの役割を整理。
+- `userscript` と `UserScripts`: 自作と fork の役割を分ける。
+- `opencode` fork と `OpenCodeRust`: どちらも代替実装。両方維持しない。
+
+## 優先アクション
+
+1. `passkey-gateway` に AGPL-3.0-or-later と最小 CI を追加。
+2. `dsh-mobile-maxxing` は上流 1.0.20 を DSH 0.2.3 で test。
+3. `opencode` fork を archive か 2.4.4 に rebase。
+4. `deepseek-harness` の keep-alive を #3/#4 後に push。
+5. `gpui-task-manager` / `bitwarden-gpui-poc` の issue を triage。
+6. 不要な fork（`ZenzaWatch` / `UserScripts`）を archive 候補に。
+7. `passkey-gateway` と `jarvis` の MCP 中継の重複を整理。
+8. 公開リポジトリの secret scanning / Dependabot を確認。
+
+## 頻度
+
+| 頻度 | 内容 |
+| --- | --- |
+| 月次 | 新規 repo、open issue、CI 失敗、fork の同期 |
+| 四半期 | archive / 統合、ライセンス・README・CI、依存と秘密の監査 |
+| 随時 | 新規公開、公開範囲の変更、インシデント |
+
+## 参照
+
+- `docs/plugin-candidates.md`（プラグイン・スキル候補は別）
+- `docs/security-review-2026-12-03.md`
+- `docs/integration-review-design.md`
