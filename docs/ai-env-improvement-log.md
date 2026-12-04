@@ -32,6 +32,8 @@ status: approved
 | 2026-12-04 | 既存スキル 70 件、旧パス複製 12 件、trigger 未検証 | 内部計測 + 公式 | inventory / opencode skills precedence | watch | 棚卸し・重複整理・新規セッションで trigger 評価 | 重複数 / 発火率 | 未着手 | 不要 |
 | 2026-12-04 | opencode の hy4 flash free（無制限）キャンペーン | ユーザー報告 | 未確認 | watch | 期間・枠・データ利用を公式で確認し、低リスク作業で試す | 期間 / 品質 / 失敗率 | 未確認 | 既定モデルへ戻す |
 | 2026-12-04 | 無料・高速・枠緩和キャンペーンを追跡する | 設計 | `docs/model-campaign-tracker.md` | adopt | 発見→検証→低リスク活用→終了時撤退を定型化 | 検出漏れ / コスト削減 | スクリプト追加 | 不要 |
+| 2026-12-04 | 個人リポジトリは AI 環境の層別資産 | 設計 + 実測 | `docs/ai-environment-assets.md` | adopt | 品質・知識・検索・設定・保守・判断を分けて評価 | 層ごとの鮮度 / 権限 | 文書化 | 不要 |
+| 2026-12-04 | `knowledge_concepts` の RAG 検索が動作 | 実測 | Qdrant + ragcore + ruri | adopt | `knowledge` を基準コーパスとして維持 | recall / nDCG | 56 points / 768 dims | 不要 |
 
 ## 次の記入例
 

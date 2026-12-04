@@ -188,6 +188,19 @@ rust-script ~/.agents/bin/mcp-sync.rs --check-dsh
 
 詳細: `docs/ui-grounding-for-human-instructions.md`
 
+### 7.6 ナレッジ・RAG・形式検証
+
+- [ ] RAG コーパスに commit / date / license / sensitivity の manifest がある
+- [ ] public / private / sensitive のコレクションが分離されている
+- [ ] 秘密・個人情報をクラウド埋め込みへ送っていない
+- [ ] 埋め込みモデルと次元が固定され、変更時に qrels を再評価した
+- [ ] RAG の query API は read-only で、ローカルまたはゲート内にある
+- [ ] 古い文書を引かない（`stale_after` / 再 ingest）
+- [ ] Jev は低リスクの判断補助に限定し、閾値と人間レビューがある
+- [ ] Lean は対象を小さく切り、`lake build --wfail` と `#print axioms` を記録した
+
+詳細: `docs/ai-environment-assets.md`
+
 ### 8. 端末
 
 #### PC（Kubuntu）

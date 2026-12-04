@@ -109,6 +109,27 @@ status: approved
 - `userscript` と `UserScripts`: 自作と fork の役割を分ける。
 - `opencode` fork と `OpenCodeRust`: どちらも代替実装。両方維持しない。
 
+### 6. AI 環境の構成要素としての位置づけ
+
+「プラグイン候補」とは別に、AI 環境の層を担うリポジトリがある。
+詳細は `docs/ai-environment-assets.md`。
+
+| リポジトリ | 層 | 役割 | 状態 / 留意 |
+| --- | --- | --- | --- |
+| `workflows` | 品質ゲート | 共通 CI | use。private 再利用ワークフローの access が課題 |
+| `knowledge` | 知識 | RAG コーパス / Rust skill | use。小さい基準コーパス |
+| `Policy_discussion_casualconversation` | 知識 | 政策・技術メモの RAG コーパス | candidate。ローカル限定・意見を含む |
+| `rag-poc` | 検索 | ローカル RAG エンジン | test / use。Qdrant / llama-server 前提 |
+| `grobalOpencodeSettings` | 設定 | opencode 設定のミラー | use。正本との同期方向を固定 |
+| `dsh-config` | 設定 | DSH の復元資料 | use。サニタイズ済み・実行時設定ではない |
+| `system_all_update` | 保守 | ホスト一括更新 | use。前後の smoke とロールバックが必要 |
+| Jev | 判断 | 型付き確率判断（外部 API） | watch / test。低リスクの判断補助のみ |
+| Lean | 形式検証 | 重要ロジックの証明 | watch / test。対象を小さく切る |
+
+- RAG は `knowledge` / `Policy` / `references` を**別コレクション**にする。
+- 秘密・個人情報・未公開の議論はローカル埋め込みに限定する。
+- Jev / Lean は AI 環境全体の代替ではなく、判断補助と重要ロジックの検証に限定する。
+
 ## 優先アクション
 
 1. `passkey-gateway` の履歴を確認し、push の承認を得る。
