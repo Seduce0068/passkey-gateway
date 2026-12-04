@@ -58,8 +58,11 @@ status: draft
 | DSH → Gemini API | LLM provider / MCP | UNKNOWN | Gemini アプリではなく API。キーと quota を確認 |
 | opencode → Gemini API | LLM provider | WATCH | provider 設定と quota を確認 |
 | 任意 → Gemini アプリ | プロンプトプロキシ | UNKNOWN | アプリ API は未確認。人間中継が既定 |
+| Gemini アプリ → opencode / DSH | プロンプトプロキシ / Skill → memory-gw | UNKNOWN | 結果のコピペか memory 経由。自動呼び出しは未確認 |
 | 任意 → Muse | プロンプトプロキシ / `muse-relay` | UNKNOWN | 公開 API は未確認。relay の用途・認証を確認 |
+| Muse → opencode / DSH | プロンプトプロキシ / `muse-relay` | UNKNOWN | 逆方向も人間中継が既定 |
 | 任意 → Antigravity | プロンプトプロキシ | UNKNOWN | UI/IDE。quota が厳しく自動化しない |
+| Antigravity → opencode / DSH | プロンプトプロキシ | UNKNOWN | 生成物の受け渡しはファイル経由 |
 
 - 詳細: `docs/cross-agent-invocation-design.md`
 - API / CLI / ACP / MCP を優先し、UI 自動化は最後の手段。
