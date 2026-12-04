@@ -265,6 +265,22 @@ rust-script ~/.agents/bin/mcp-sync.rs --check-dsh
 
 参照: `docs/integration-review-design.md` / `docs/service-combination-matrix.md`
 
+### 13. 可搬性・脱出性
+
+- [ ] 正本（AGENTS / skills / MCP / profile / docs）がハーネス非依存の形式にある
+- [ ] 同じスキルを 2 ハーネスで実行した
+- [ ] 同じ MCP サーバを 2 ハーネスで使った
+- [ ] RAG を CLI / MCP で検索し、同じコレクションから引用付きで返した
+- [ ] セッションをエクスポート / 復元した
+- [ ] 設定をテンプレートから再生成し、差分を説明できる
+- [ ] 秘密をキーリング / env から復元できる
+- [ ] 旧ハーネスなしで 1 日過ごせる
+- [ ] ハーネス固有機能がクリティカルパスにない
+- [ ] 移行ランヘン（評価 → パイロット → カットオア → 検証 → 退役）がある
+- [ ] スコアカードが 10/14 以上
+
+参照: `docs/portability-and-exit-design.md`
+
 ## アンチパターン早見表
 
 - [ ] AGENTS.md の肥大化
