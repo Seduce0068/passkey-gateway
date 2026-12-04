@@ -1,0 +1,37 @@
+---
+type: Reference
+title: "AI 環境 改善ログ"
+description: "AI 環境のベストプラクティス/アンチパターンのシグナルを、watch/test/adopt/reject/retire で追跡する台帳。"
+tags:
+  - ai-environment
+  - improvement
+  - log
+  - best-practices
+generated: 2026-12-04T11:00:00+09:00
+status: approved
+---
+
+## 運用
+
+- 1 行 = 1 シグナル。週次の Observe で 0〜3 件に絞る。
+- 決定は `watch` / `test` / `adopt` / `reject` / `retire`。
+- `test` は仮説・指標・期限・ロールバックを必ず書く。
+- `adopt` は設定・文書・チェックリストへの反映コミットを添える。
+- `reject` は理由を残す。同じ提案を繰り返さないため。
+- 秘密情報・個人情報は書かない。出典は URL かローカルパスで示す。
+
+## 2026-W49
+
+| 日付 | シグナル | 種別 | 出典 | 決定 | 仮説 / 理由 | 指標 | 結果 | ロールバック |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2026-12-04 | DeepSeek V4.1 Flash は High が安定、Max はコスト増 | 公式 + コミュニティ | DeepSeek Thinking Mode / effort ベンチ | adopt | ワーカーは high 既定、max は難所/失敗後だけ | コスト / 軌跡長 | `model-orchestration-review-design.md` に反映 | 不要 |
+| 2026-12-04 | Neon は Orchestrator 既定、Claude は独立枠 | 公式 | Antigravity Models / Plans | adopt | Neon planner + DeepSeek worker + Claude 高リスク | 品質 / クオータ | 同上 | 不要 |
+| 2026-12-04 | ワーカーは DSH が向く | 実装 + コミュニティ | DSH workflow / dsh-swarm | adopt | goal / fresh context / reasoningEffort を活かす | 成功率 / 反復速度 | 同上 | 不要 |
+| 2026-12-04 | 旧パスのスキル複製が正本を上書き | 内部計測 + 公式 | inventory / opencode skills precedence | watch | 12 件を整理するか、意図的 override か確認 | 重複数 / 発見性 | 未着手 | 不要 |
+| 2026-12-04 | opencode v2.4.4 が公開（local 2.4.2） | 公式 | GitHub release | watch | 2.4.3 / 2.4.4 の変更点を確認し、アップデート可否を test | 互換性 / 不具合 | 未着手 | 不要 |
+
+## 次の記入例
+
+| 日付 | シグナル | 種別 | 出典 | 決定 | 仮説 / 理由 | 指標 | 結果 | ロールバック |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| YYYY-MM-DD | 例: 新しい skill の trigger 形式 | 公式 | URL | test | 説明を pushy にすると発火率が上がる | 発火率 / 誤発火 | 2 週間後に記入 | 説明を戻す |

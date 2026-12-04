@@ -30,9 +30,20 @@ AI 環境を「動く」だけでなく、快適・整頓・効率的・高品�
 
 | 頻度 | 内容 | 目安 |
 | --- | --- | --- |
+| 週次 | シグナル収集と Triage（公式 changelog、GitHub、コミュニティ） | 30〜45 分 |
 | 月次 | インベントリの差分、新しいプラグイン・スキル・MCP、公式 changelog、快適さの不満 | 30 分 |
 | 四半期 | 事前調査で選んだ観点のスコアリング、アンチパターン監査、コミュニティ調査、改善ロードマップ | 2〜3 時間 |
 | 随時 | 新規プラグイン・MCP・モデル・スキル、大型アップデート、繰り返す不調 | 都度 |
+
+## 自己改善ループ
+
+- 週次: Observe / Triage。シグナルは 0〜3 件に絞る。
+- 週次ダイジェスト: `ai-env-signal-weekly.timer`（月曜 08:00、自動収集のみ）
+- 月次: Experiment の adopt / reject を決める。
+- 四半期: Retire と Meta-review。
+- 台帳: `docs/ai-env-improvement-log.md`
+- 設計: `docs/ai-env-self-improvement-loop.md`
+- レビューはチェックポイント。ループが入力を供給し、レビューが採用を決める。
 
 ## 観点の事前調査（Dimension Discovery）
 
@@ -109,12 +120,14 @@ AI 環境を「動く」だけでなく、快適・整頓・効率的・高品�
 ## 成果物
 
 - 月次インベントリ: `~/.local/share/ai-env-review/YYYY-MM.md`（自動生成）
+- 週次シグナル: `~/.local/share/ai-env-review/signals/YYYY-WW.md`
+- 改善ログ: `docs/ai-env-improvement-log.md`
 - 四半期レビュー: `docs/ai-environment-review-YYYY-QN.md`
 - 指摘: `ID / 観点 / 重大度 / 根拠 / 対応 / 期限 / 状態`
 - 改善は 1 四半期に 3〜5 件までに絞る（やりすぎない）
 
 ## 見直し
 
-- 四半期ごとに観点・重み・頻度を見直す
+- 四半期ごとに観点・重み・頻度・自己改善ループを見直す
 - 3 か月連続で変化のない観点は、自動化するか観点を削る
 - 新しいツール・サービスは、導入と同じコミットでチェックリストへ追加する
