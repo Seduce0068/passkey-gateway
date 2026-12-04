@@ -110,30 +110,33 @@ status: draft
   `rust-gates.yml` を各リポジトリへ vendoring し、同一リポジトリ呼び出しに変更
   （`c44d506` / `b4a5c4c`）。
 
-### 共有 workflow の access 問題
+### 共有 workflow の access 問題（解決）
 
-- `Seduce0068/workflows` は private。`actions/permissions/access` は `user`。
-- 2026-12-03 の `rag-poc` 実行では `referenced_workflows` に共有 workflow が記録され、
-  解決できていた。
-- 2026-12-04 の新規実行では job が 1 つも作られず、即 failure。
-  同じ workflow を `@v1` / `@main` / フル SHA のいずれで参照しても再現。
-- `access_level` を `user` で再設定しても改善せず。`organization` は user 所有では不可。
-- 可視性は変更していない。恒久対策は次のいずれか。
-  1. `workflows` を public にする（sanitize 済み。外部公開の承認が必要）。
-  2. 共有 workflow の access 設定を作り直す。
-  3. 各リポジトリで vendoring を維持し、同期手順を決める。
+- 2026-12-04 に `Seduce0068/workflows` を **public** にした。
+- 公開前の確認:
+  - リポジトリは AGPL-3.0、issues / discussions 無効、ファイルは workflow と fixture のみ。
+  - `betterleaks git` / `betterleaks dir` で検出 0。
+  - メール、IP、tailnet、内部ホスト、秘密パターンの grep でも該当なし。
+  - 残る `Seduce0068` は利用例の owner 名で、個人情報ではない。
+- 公開後の確認:
+  - 匿名の raw / API アクセスが 200。
+  - `bitwarden-gpui-poc` と `gpui-task-manager` の vendoring を外し、
+    `Seduce0068/workflows/.github/workflows/rust-gates.yml@v1` に戻した。
+  - 両リポジトリの新規実行で `referenced_workflows` に共有 workflow が記録され、
+    job が開始された。
+- 原因は private な再利用ワークフローの解決失敗。public 化で解消。
+- 残作業: 両リポジトリの CI が最後まで green になることを確認する。
 
 ## 未確認
 
-- `workflows` の access が 2026-12-04 に壊れた原因（GitHub 側の変更か設定変更か）。
 - `inbox/dsh-launch-url-web.txt` の 43 文字トークンが失効済みか。
 - dsh-mobile-maxxing 1.0.20 のモバイル実機 UI（PWA・通知・表・日本語）。
-- マージ後の `main` / `master` CI が最終状態で green か（確認中）。
+- 共有 workflow に戻した 2 リポジトリの CI 最終結果（実行中）。
 
 ## 次の行動
 
-1. マージ後の `main` / `master` CI を確認する。
+1. 共有 workflow に戻した 2 リポジトリの CI 結果を確認する。
 2. `passkey-gateway` の履歴を clean にするか、失効を確認してから push の承認を得る。
-3. `workflows` の access を直すか、public 化の承認を得る。
+3. `workflows` の public 化は完了。README の公開前提を維持する。
 4. `dsh-mobile-maxxing` の既定タグと README を 1.0.20 に揃え、1.0.21 を出す。
 5. モバイル実機で 1.0.20 の UI を確認する。

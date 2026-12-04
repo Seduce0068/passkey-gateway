@@ -63,7 +63,7 @@ status: approved
 | `UserScripts` | fork | 11-24 | MIT | 5 | 0 | 不要なら archive |
 | `KubuntuStrageCleanRustscript` | 小物 | 11-24 | AGPL | 0 | 0 | 低優先 |
 | `howdy-notifier` | 小物 | 11-24 | AGPL | 0 | 0 | 低優先 |
-| `workflows` | CI | 11-24 | AGPL | 3 | 0 | 維持 |
+| `workflows` | CI | 12-04 | AGPL | 3 | 0 | **public**。共通 CI。vendoring を外して共有参照に戻した |
 | `openclaw-workspace` | 設定 | 11-24 | AGPL | 0 | 0 | watch。設定のみ |
 
 ## 所見
@@ -116,7 +116,7 @@ status: approved
 
 | リポジトリ | 層 | 役割 | 状態 / 留意 |
 | --- | --- | --- | --- |
-| `workflows` | 品質ゲート | 共通 CI | use。private 再利用ワークフローの access が課題 |
+| `workflows` | 品質ゲート | 共通 CI | **use**。public 化済み。共有参照を復旧 |
 | `knowledge` | 知識 | RAG コーパス / Rust skill | use。小さい基準コーパス |
 | `Policy_discussion_casualconversation` | 知識 | 政策・技術メモの RAG コーパス | candidate。ローカル限定・意見を含む |
 | `rag-poc` | 検索 | ローカル RAG エンジン | test / use。Qdrant / llama-server 前提 |
@@ -139,7 +139,7 @@ status: approved
 5. Dependabot PR はすべて処理済み（open 0 件）。マージ後の CI を確認する。
 6. 不要な fork（`ZenzaWatch` / `UserScripts`）を archive 候補に。
 7. `passkey-gateway` と `jarvis` の MCP 中継の重複を整理。
-8. 共有 `workflows` の access を直すか、public 化の承認を得る。
+8. 共有 `workflows` は public 化済み。公開前提（秘密・個人情報を置かない）を維持する。
 9. 公開リポジトリの secret scanning / Dependabot を確認。
 
 ## 頻度

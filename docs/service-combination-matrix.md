@@ -44,7 +44,7 @@ status: draft
 | モデル編成 | Neon + DeepSeek + Claude | UNKNOWN | 設計のみ。クオータ・品質・レイテンシは未計測 |
 | ブラウザ → userscript | Firefox/Edge + Violentmonkey + userscript | OK / WATCH | AI 概要 v0.3.0、Gemini Task v0.2.0。Android Edge は未検証 |
 | jarvis → MCP | jarvis + opencode + MCP gateway | UNKNOWN | `jarvis-gw` と `passkey-gateway` の MCP 中継の重複を確認 |
-| GitHub → CI | workflows + Actions | OK | 共通 Rust CI を委譲 |
+| GitHub → CI | workflows + Actions | OK | public の共通 Rust CI を委譲 |
 | Google Cloud → OAuth | OAuth client + Calendar API + gcalcli | OK | Personal mode。`service.json` の履歴は要ローテーション |
 
 ## 相互呼び出し
@@ -77,7 +77,7 @@ status: draft
 | 設定 → opencode | `grobalOpencodeSettings` → `~/.config/opencode` | WATCH | ミラー。正本との同期方向と秘密の扱いを固定 |
 | 設定 → DSH | `dsh-config` → `~/.dsh` | WATCH | サニタイズ済み復元資料。実行時設定ではない |
 | 保守 → ホスト | `system_all_update` → apt / snap / flatpak / rustup | WATCH | 更新前バックアップ、更新後 smoke、ロールバック |
-| 品質 → CI | `workflows` → 各リポジトリ | OK / WATCH | 共通 CI。private reusable access の恒久対策待ち |
+| 品質 → CI | `workflows` → 各リポジトリ | OK | public 化済み。共有参照を復旧 |
 | Jev → 判断 | Jev API → リスク分類 / 承認判定 | UNKNOWN | 外部送信・課金・バイアス・閾値。低リスクのみ |
 | Lean → ゲート | Lean モデル → ゲート判定の証明 | UNKNOWN | 対象を小さく切る。`lake build --wfail` / `#print axioms` |
 

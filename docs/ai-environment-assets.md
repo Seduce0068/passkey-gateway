@@ -35,11 +35,12 @@ status: approved
 - 役割: 個人 Rust リポジトリの共通 CI（fmt / check / test / clippy / audit / extra gates）。
 - 使い方: 各リポジトリから `rust-gates.yml` を呼ぶ。AI 環境の品質ゲートとして有効。
 - 留意:
-  - 2026-12-04 に private な再利用ワークフローが呼び出し側から解決できなくなった。
-  - 現在は `gpui-task-manager` / `bitwarden-gpui-poc` で vendoring して回避。
-  - public 化するか、access 設定を直すか、vendoring を維持するかを決める。
+  - 2026-12-04 に **public** 化した。private な再利用ワークフローの解決失敗は解消。
+  - 公開前に `betterleaks git` / `dir` と個人情報 grep で検出 0 を確認。
+  - `gpui-task-manager` / `bitwarden-gpui-poc` の vendoring を外し、共有参照に戻した。
+  - 公開リポジトリなので、秘密・個人情報・内部 URL を置かない。
   - `workflows` 自体の変更は全リポジトリに波及する。タグ/SHA 固定とロールバックを維持する。
-- 状態: **use（access の恒久対策待ち）**
+- 状態: **use（public）**
 
 ### `knowledge`
 
