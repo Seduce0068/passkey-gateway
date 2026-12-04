@@ -54,7 +54,7 @@ AI 環境レビューの観点を固定せず、2026-Q4 に必要な観点を事
 | 6 | 観測性とフィードバックループ | 1.0 | 失敗の見えなさは最も高くつく。日次/週次/月次の監視を評価 | SRE Golden Signals、既存 timers |
 | 7 | UX・快適さ・割り込み耐性 | 1.0 | タスク紛失、通知、キーバインド、エラー表示が集中を左右 | 本人の不満、Nielsen、AGENTS.md の TODO 規則 |
 | 8 | 出力・文書品質 | 0.8 | 日本語、OKF、出典、不確実性、読みやすさ | 既存の文書規約、コミュニティの明確性原則 |
-| 9 | プラグイン提案・供給網・フォーク維持 | 1.1 | 著名/新興プラグインの発見、不要なものの却下、OSS の上流追従、最小フォーク | plugin-review-policy、plugin-candidates、MCP の local server compromise |
+| 9 | プラグイン・スキル・拡張の提案/供給網/フォーク | 1.1 | 著名/新興のプラグイン・スキル・コマンド・エージェント・MCP の発見、不要なものの却下、OSS の上流追従、最小フォーク | plugin-review-policy、plugin-candidates、MCP の local server compromise |
 | 10 | マルチハーネス parity | 0.8 | opencode / DSH / Antigravity / Gemini / Muse の差がドリフトを生む | 12 vs 17 サーバ、symlink、profile 分岐 |
 | 11 | 公式・コミュニティ整合 | 0.9 | 非推奨・新パターン・アンチパターンの取り込み遅れを防ぐ | 公式 changelog、コミュニティ合成 |
 | 12 | モデル編成とクオータ規律 | 1.1 | Neon / DeepSeek / Claude の配役、Claude の独立枠、規約・データの扱い | Antigravity のモデル表・Plans、Anthropic 公式、DeepSeek レジストリ |
@@ -114,15 +114,16 @@ AI 環境レビューの観点を固定せず、2026-Q4 に必要な観点を事
 - 今期: 文書のリンク切れ、古い日付、表の崩れを確認する。
 - 合格: 警告 0（既存 baseline を除く）、出典が近い、未確認を明示。
 
-### 9. プラグイン提案・供給網・フォーク維持（1.1）
+### 9. プラグイン・スキル・拡張の提案/供給網/フォーク（1.1）
 
-- 見るもの: 各サービスの著名/新興プラグイン、必要性、重複、出所、固定、権限、脆弱性、
-  sandbox、上流追従、最小フォーク。
-- 今期: `docs/plugin-candidates.md` を起点に、DSH の `dsh-mobile-maxxing`、
-  opencode の fork、`jarvis` の重複を確認する。不要な候補は理由付きで却下する。
-- 合格: 候補ごとに採用/却下/保留の理由がある。OSS は上流追従とパッチ記録がある。
-  未固定・過剰権限・出所不明 0。
-- 詳細: `docs/plugin-review-policy.md`
+- 見るもの: 各サービスの著名/新興プラグイン・スキル・コマンド・エージェント・MCP、
+  必要性、重複、出所、固定、権限、脆弱性、sandbox、上流追従、最小フォーク。
+- 今期: `docs/plugin-candidates.md` を起点に、既存 70 スキルと旧パス複製 12 件、
+  DSH の `dsh-mobile-maxxing`、opencode の fork、`jarvis` の重複を確認する。
+  不要な候補は理由付きで却下する。
+- 合格: 候補ごとに採用/却下/保留の理由がある。スキルは trigger と重複を確認済み。
+  OSS は上流追従とパッチ記録がある。未固定・過剰権限・出所不明 0。
+- 詳細: `docs/plugin-review-policy.md` / `docs/plugin-candidates.md`
 
 ### 10. マルチハーネス parity（0.8）
 
