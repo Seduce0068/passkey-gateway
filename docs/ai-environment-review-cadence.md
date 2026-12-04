@@ -58,6 +58,7 @@ AI 環境を「動く」だけでなく、快適・整頓・効率的・高品�
 
 ### 情報源
 
+- 収集方法は `docs/ai-info-collection-method.md` に従う（発見 → 検証 → 定着）。
 - 公式: opencode / DSH / MCP / Agent Skills / モデル提供元の docs・changelog・release notes
 - コミュニティ: GitHub Issues / Discussions / Releases、ブログ、Reddit、Hacker News、登壇資料
 - 内部: インシデント、繰り返す失敗、ユーザーの不快感、サポート質問、設定ドリフト
@@ -115,12 +116,16 @@ AI 環境を「動く」だけでなく、快適・整頓・効率的・高品�
 
 ## 情報源
 
+収集の型・クエリ・RSS・台帳の列は `docs/ai-info-collection-method.md` を正とする。
+ここではレビューで使うソースの種類だけを列挙する。
+
 - opencode 公式ドキュメント / release notes
 - DSH 公式ドキュメント / changelog
 - MCP 仕様 / Agent Skills 仕様
 - モデル提供元の公式（OpenAI / Anthropic / Google / DeepSeek など）
 - GitHub の Issues / Discussions / Releases
 - コミュニティのブログ・比較記事（一次情報で裏取りする）
+- X / ZENN / Qiita（発見用。根拠にはしない）
 
 ## 成果物
 
