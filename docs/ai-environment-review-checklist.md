@@ -16,6 +16,7 @@ status: approved
 - 月次: 30 分。インベントリを実行し、差分と警告だけを見る。
 - 四半期: 2〜3 時間。事前調査で選んだ観点をスコアリングし、改善を 3〜5 件に絞る。
 - 新規プラグイン・MCP・モデル・スキル・大型アップデートがあれば随時。
+- 個人リポジトリの棚卸しは `docs/personal-repos-review.md` で**別レビュー**として実施する。
 
 ```bash
 cd /home/koppe/document/deepseek-harness/default-workspace/passkey-gateway
