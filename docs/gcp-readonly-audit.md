@@ -64,6 +64,7 @@ python3 scripts/gcp-readonly-audit.py --out /tmp/gcp-audit
 | SA IAM | `iam service-accounts get-iam-policy` | 公開メンバー |
 | API キー | `services api-keys list` | 表示名、作成日、API ターゲット、IP、referrer |
 | 資産 | `asset search-all-resources` | Cloud Asset Inventory の全資産 |
+| リソース IAM | `asset search-all-iam-policies` | リソース単位の公開 IAM / 過剰権限 |
 | 課金 | `billing accounts list`、`billing projects describe` | 課金アカウント、有効/無効 |
 | ログ | `logging sinks list`、`logging metrics list` | sink、metric |
 | 監視 | `monitoring policies list`、`uptime list-configs`、`dashboards list` | アラート、uptime、dashboard |
