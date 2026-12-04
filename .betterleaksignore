@@ -1,0 +1,9 @@
+# Betterleaks の誤検知を最小範囲で抑制する。
+# いずれも秘密値ではなく、sudoers のファイル名・Access のアプリ名・
+# 日本語の「トークン」という語を generic ルールが拾ったもの。
+# 2026-12-04 に実値を履歴から除去した後の再スキャンで確認。
+d28993411257617d57ec92e4789aae55158c7a88:docs/sudoers-stage1.md:generic-password:5
+d28993411257617d57ec92e4789aae55158c7a88:docs/sudoers-proposal.md:generic-password:4
+fb0b8bf2c89471b8b55a9329911b844e7abc7fcd:docs/ssh-access.md:generic-api-key:18
+bc6800a245f7edac38c283b5f9c09cbf92fd1019:docs/homeassistant-api.md:generic-api-key:67
+d28993411257617d57ec92e4789aae55158c7a88:scripts/verify_staging.py:generic-api-key:230
