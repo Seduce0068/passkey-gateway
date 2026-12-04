@@ -20,6 +20,8 @@ status: approved
 ## 対象
 
 - ハーネス: opencode / DSH / Antigravity / Gemini / Muse
+- 相互呼び出し: opencode / DSH / Claude Code / Codex / Gemini API / Muse / Antigravity
+  （ACP・CLI・MCP・プロンプトプロキシ）
 - 実行環境: モデル、subagent、worker、plugin、skill
 - 接続: MCP、OAuth、Bearer、Access、Webhook、CLI
 - 外部: Cloudflare、GitHub、Google Cloud、HA、gcalcli
@@ -79,6 +81,8 @@ status: approved
 | --- | --- | --- |
 | 対話 → コード | opencode → model → tools → fs/shell | 作業不能 |
 | 長い並列作業 | DSH → goal/subagent → MCP → worker | 反復が止まる |
+| 相互呼び出し | opencode ↔ DSH ↔ Claude Code / Codex | 委譲が止まる |
+| 相互呼び出し（UI のみ） | 任意 → プロンプトプロキシ → Muse / Antigravity / Gemini アプリ | 人間中継が詰まる |
 | 記憶 | Gemini → memory-gw → memory-mcp → DO | 文脈が失われる |
 | 家庭 | Gemini/Muse → MCP relay → HA | 家電操作が止まる |
 | 予定 | gcalcli → Google OAuth → Calendar API | 予定の読み書きが止まる |
@@ -121,3 +125,10 @@ status: approved
 - 障害時の挙動を確認しない
 - 証拠にバージョン・環境を残さない
 - 秘密をテスト記録に載せる
+- UI しかないサービスをスクレイピングで自動化する
+
+## 参照
+
+- 相互呼び出し: `docs/cross-agent-invocation-design.md`
+- 組み合わせ行列: `docs/service-combination-matrix.md`
+- プラグイン・スキル: `docs/plugin-review-policy.md`

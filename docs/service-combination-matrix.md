@@ -24,7 +24,7 @@ status: draft
 | --- | --- | --- | --- |
 | opencode → MCP → ツール | opencode 2.4.2 + 17 MCP + memory | OK / WATCH | config parse OK、memory `read_graph` 200。opencode 2.4.4 が公開済み |
 | DSH → memory | DSH 0.2.3-alpha.3 + web/agentrouter profile + Bearer | OK | 23:25 更新・再起動、両 profile が現行トークン、`read_graph` 200 |
-| DSH → mobile UI | DSH + `dsh-mobile-maxxing` 1.0.9 | WATCH | 上流の検証は DSH 0.2.2-rc.4 まで。0.2.3-alpha.3 で未検証 |
+| DSH → mobile UI | DSH + `dsh-mobile-maxxing` 1.0.20 | OK / WATCH | 0.2.3-alpha.3 で起動・通知経路を確認。モバイル実機 UI は未確認 |
 | DSH keep-alive | ローカル source 8 commits + 配備版 | **FAIL（差分）** | 配備版に keep-alive が入っていない。#3/#4、再ビルド、テスト、ベンチが必要 |
 | opencode fork | `Seduce0068/opencode` 2.2.5 + 上流 2.4.4 | WATCH | ローカル差分 1 コミット。上流が進んでおり、rebase か archive |
 | Gemini → memory | Gemini + memory-gw OAuth + memory-mcp | WATCH | OAuth 経路は設計済み。トークン ローテーション後の実測を再確認 |
@@ -47,6 +47,24 @@ status: draft
 | GitHub → CI | workflows + Actions | OK | 共通 Rust CI を委譲 |
 | Google Cloud → OAuth | OAuth client + Calendar API + gcalcli | OK | Personal mode。`service.json` の履歴は要ローテーション |
 
+## 相互呼び出し
+
+| From → To | 方式 | 状態 | 根拠 / 次の行動 |
+| --- | --- | --- | --- |
+| DSH → opencode | ACP（`subagent-acp` → `opencode acp`） | UNKNOWN | 両方 ACP を持つ。セッション作成・prompt・cancel を実測 |
+| opencode → DSH | CLI（`dsh --profile headless`） | WATCH | `dsh headless` は stdout に結果。`--json` でイベント |
+| DSH → Claude Code | `dsh-subagent-claude-code` | WATCH | 0.2.3-alpha.2 依存が 0.2.3-alpha.3 で無効化中 |
+| DSH → Codex | `dsh-subagent-codex` | WATCH | 同上 |
+| DSH → Gemini API | LLM provider / MCP | UNKNOWN | Gemini アプリではなく API。キーと quota を確認 |
+| opencode → Gemini API | LLM provider | WATCH | provider 設定と quota を確認 |
+| 任意 → Gemini アプリ | プロンプトプロキシ | UNKNOWN | アプリ API は未確認。人間中継が既定 |
+| 任意 → Muse | プロンプトプロキシ / `muse-relay` | UNKNOWN | 公開 API は未確認。relay の用途・認証を確認 |
+| 任意 → Antigravity | プロンプトプロキシ | UNKNOWN | UI/IDE。quota が厳しく自動化しない |
+
+- 詳細: `docs/cross-agent-invocation-design.md`
+- API / CLI / ACP / MCP を優先し、UI 自動化は最後の手段。
+- Muse / Antigravity / Gemini アプリは、まずプロンプトプロキシで人間中継する。
+
 ## 高リスクの組み合わせ
 
 | 組み合わせ | リスク | 次に試すこと |
@@ -63,14 +81,17 @@ status: draft
 
 ## 次のアクション
 
-1. `dsh-mobile-maxxing` を DSH 0.2.3-alpha.3 で smoke。
-2. keep-alive の #3/#4 を修正し、配備差分を解消。
-3. `opencode` fork を 2.4.4 と比較し、archive か rebase。
-4. Gemini → memory-gw の OAuth 経路を再実測。
-5. バックアップの復元テストを 1 回実施。
-6. `jarvis` と `passkey-gateway` の MCP 中継の重複を整理。
-7. モデル編成（Neon/DeepSeek/Claude）のクオータと品質を 1 週間計測。
-8. Muse の VM / connectors / Tailscale / SSH を実測し、専用ユーザーと ACL を設計する。
+1. DSH → opencode の ACP 連携を実測する（セッション作成・prompt・cancel）。
+2. opencode → DSH の `dsh headless` 連携を実測する。
+3. `dsh-mobile-maxxing` 1.0.20 のモバイル実機 UI を確認する。
+4. keep-alive の #3/#4 を修正し、配備差分を解消。
+5. `opencode` fork を 2.4.4 と比較し、archive か rebase。
+6. Gemini → memory-gw の OAuth 経路を再実測。
+7. バックアップの復元テストを 1 回実施。
+8. `jarvis` と `passkey-gateway` の MCP 中継の重複を整理。
+9. モデル編成（Neon/DeepSeek/Claude）のクオータと品質を 1 週間計測。
+10. Muse の VM / connectors / Tailscale / SSH を実測し、専用ユーザーと ACL を設計する。
+11. プロンプトプロキシ Phase 1（CLI + SQLite）を試作する。
 
 ## 参照
 
