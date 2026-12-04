@@ -165,6 +165,17 @@ AI 環境レビューの観点を固定せず、2026-Q4 に必要な観点を事
 - 詳細: `docs/integration-review-design.md` / `docs/ai-environment-assets.md` /
   `docs/muse-capabilities-and-review.md`
 
+## 横断チェック: 可搬性・脱出性
+
+- 製品名ではなく能力（planner / worker / reviewer / retrieval / browser）でルーティングしている。
+- 正本（AGENTS / skills / MCP / profile / docs）がハーネス非依存の形式にある。
+- 同じスキル・MCP・RAG を 2 ハーネスで使える。
+- セッション・設定・秘密をエクスポート / 復元できる。
+- ハーネス固有機能がクリティカルパスにない。
+- 移行ランヘン（評価 → パイロット → カットオア → 検証 → 退役）がある。
+- スコアカードが 10/14 以上。
+- 詳細: `docs/portability-and-exit-design.md`
+
 ## 落とした・統合した観点
 
 - **セキュリティ全体**: セキュリティレビューに任せる。ここでは供給網とプラグイン信頼だけ残す。

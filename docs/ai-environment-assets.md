@@ -28,6 +28,9 @@ status: approved
 | 判断 | Jev | 型付き確率判断（外部 API） |
 | 形式検証 | Lean | 重要ロジックの証明 |
 
+移行・脱出の設計は `docs/portability-and-exit-design.md` を正とする。
+正本は標準形式で持ち、ハーネス固有の設定は薄いアダプタに閉じ込める。
+
 ## 資産ごとの評価
 
 ### `workflows`

@@ -116,6 +116,19 @@ def main() -> int:
     if broken_links:
         warnings.append(f"壊れたスキル symlink: {len(broken_links)} 件")
 
+    # Portability heuristic: skills that mention a specific harness.
+    # A hit is not a defect; it marks an asset that may need an adapter on migration.
+    harness_names = ("opencode", "dsh", "deepseek harness", "gemini", "antigravity", "muse")
+    canonical_skill_files = list((AGENTS / "skills").glob("*/SKILL.md"))
+    harness_bound = []
+    for p in canonical_skill_files:
+        text = p.read_text(errors="replace").lower()
+        hits = [name for name in harness_names if name in text]
+        if hits:
+            harness_bound.append((p.parent.name, hits))
+    references_count = count_files(AGENTS / "references", "*.md")
+    profile_count = count_files(AGENTS / "profile", "*.md")
+
     try:
         registry = json.loads((AGENTS / "mcp.json").read_text())
         mcp_count = len(registry.get("servers", registry))
@@ -191,6 +204,18 @@ def main() -> int:
     for skill_id, bases in sorted(legacy.items()):
         lines.append(f"  - `{skill_id}`: {', '.join(bases)}")
     lines += ["", f"- Antigravity entries: {len(symlinks)}", f"- broken symlinks: {len(broken_links)}"]
+    lines += [
+        "",
+        "## Portability",
+        "",
+        f"- canonical skills: {len(canonical_skill_files)}",
+        f"- skills mentioning a harness: {len(harness_bound)} (heuristic; add an adapter on migration)",
+        f"- references: {references_count} files",
+        f"- profile docs: {profile_count} files",
+        f"- legacy skill copies: {len(legacy)}",
+    ]
+    for skill_id, hits in sorted(harness_bound):
+        lines.append(f"  - `{skill_id}`: {', '.join(hits)}")
     lines += ["", "## MCP", "", f"- registry servers: {mcp_count}", f"- dsh web servers: {dsh_servers} (rc={dsh_rc})", f"- opencode mcp list rc: {opencode_rc}"]
     lines += ["", "## Plugins / commands / agents", "", f"- plugins: {len(plugins)}"]
     for name in plugins:
@@ -219,6 +244,8 @@ def main() -> int:
         "| 公式ベストプラクティス |  |  |",
         "| コミュニティ |  |  |",
         "| 乖離 / アンチパターン |  |  |",
+        "| 可搬性（ハーネス非依存） |  |  |",
+        "| 脱出性（移行・復元） |  |  |",
         "",
     ]
     path.write_text("\n".join(lines))
