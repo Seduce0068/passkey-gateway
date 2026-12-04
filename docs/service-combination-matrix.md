@@ -1,0 +1,73 @@
+---
+type: Reference
+title: "サービス組み合わせ行列（2026-12）"
+description: "ハーネス・MCP・外部サービス・端末の組み合わせを、クリティカルパスと状態で整理した初期行列。"
+tags:
+  - integration
+  - matrix
+  - services
+  - mcp
+generated: 2026-12-04T12:00:00+09:00
+status: draft
+---
+
+## 状態
+
+- **OK**: 直近に end-to-end で確認した
+- **WATCH**: 動くが、バージョン差・未検証・運用上の注意がある
+- **UNKNOWN**: 未検証
+- **FAIL**: 現在動かない、または配備差分がある
+
+## クリティカルパス
+
+| 組み合わせ | 構成 | 状態 | 根拠 / 次の行動 |
+| --- | --- | --- | --- |
+| opencode → MCP → ツール | opencode 2.4.2 + 17 MCP + memory | OK / WATCH | config parse OK、memory `read_graph` 200。opencode 2.4.4 が公開済み |
+| DSH → memory | DSH 0.2.3-alpha.3 + web/agentrouter profile + Bearer | OK | 23:25 更新・再起動、両 profile が現行トークン、`read_graph` 200 |
+| DSH → mobile UI | DSH + `dsh-mobile-maxxing` 1.0.9 | WATCH | 上流の検証は DSH 0.2.2-rc.4 まで。0.2.3-alpha.3 で未検証 |
+| DSH keep-alive | ローカル source 8 commits + 配備版 | **FAIL（差分）** | 配備版に keep-alive が入っていない。#3/#4、再ビルド、テスト、ベンチが必要 |
+| opencode fork | `Seduce0068/opencode` 2.2.5 + 上流 2.4.4 | WATCH | ローカル差分 1 コミット。上流が進んでおり、rebase か archive |
+| Gemini → memory | Gemini + memory-gw OAuth + memory-mcp | WATCH | OAuth 経路は設計済み。トークン ローテーション後の実測を再確認 |
+| Gemini → Skills | Gemini Skills + アプリ全体のカスタム指示 | OK / WATCH | 適用済み。自動使用は保証されない。明示 `/` 併用 |
+| Muse → brief | Muse + `muse-brief.md` | UNKNOWN | 適用済みの申告のみ。実画面での追従は未確認 |
+| 家庭 → HA | Gemini/Muse → MCP relay → HA | OK（読み取り） | HA 中継は読み取り 24・書き込み 5。Access + HA トークン |
+| 予定 → Google | gcalcli 4.5.1 + Personal mode + Calendar API | OK | 4 カレンダー、agenda exit 0。旧 JSON は削除、新 JSON は 600 |
+| 公開面 → パスキー | 利用者 → oauth2-proxy → Pocket ID | OK | app/code/ha/search は 302。TLS 1.2 以上 |
+| MCP → WAF/BIC | MCP クライアント → Cloudflare → Worker | OK | machine host の BIC skip を追加。memory-mcp は UA なしで 404/401 |
+| Tunnel → ローカル | cloudflared → 14443/14445/14446/14447 | OK | HTTP/2 に固定。app 302 を確認 |
+| バックアップ → 復元 | timer → external disk → restore | WATCH | 日次 OK は確認。復元の実測は未確認 |
+| モデル編成 | Neon + DeepSeek + Claude | UNKNOWN | 設計のみ。クオータ・品質・レイテンシは未計測 |
+| ブラウザ → userscript | Firefox/Edge + Violentmonkey + userscript | OK / WATCH | AI 概要 v0.3.0、Gemini Task v0.2.0。Android Edge は未検証 |
+| jarvis → MCP | jarvis + opencode + MCP gateway | UNKNOWN | `jarvis-gw` と `passkey-gateway` の MCP 中継の重複を確認 |
+| GitHub → CI | workflows + Actions | OK | 共通 Rust CI を委譲 |
+| Google Cloud → OAuth | OAuth client + Calendar API + gcalcli | OK | Personal mode。`service.json` の履歴は要ローテーション |
+
+## 高リスクの組み合わせ
+
+| 組み合わせ | リスク | 次に試すこと |
+| --- | --- | --- |
+| OAuth + Bearer + Access + HA トークン | どの層で 401/403 になったか分からない | 各層を 1 つずつ無効化して切り分け |
+| DSH alpha + plugin + MCP | バージョン差で plugin が壊れる | `dsh-mobile-maxxing` を 0.2.3 で smoke |
+| memory token + 各 profile | ローテーション後に片方だけ古い | `mcp.json` / profile / 起動時刻を突き合わせる |
+| WAF/BIC + MCP UA | 正常な機械通信が 403 | UA なし・ありの両方で確認 |
+| Claude 枠 + Orchestrator | 一瞬でクオータが消える | 1 タスク 1〜2 回、medium/high 中心 |
+| Gemini Skill + カスタム指示 | 指示の衝突 | 新規チャットで環境・文体を確認 |
+| userscript + ブラウザ更新 | DOM 変更で壊れる | v0.3.0 の live test を再実行 |
+| backup + 秘密 + restore | 復元時に秘密が欠ける | 復元テストと秘密の復号を確認 |
+
+## 次のアクション
+
+1. `dsh-mobile-maxxing` を DSH 0.2.3-alpha.3 で smoke。
+2. keep-alive の #3/#4 を修正し、配備差分を解消。
+3. `opencode` fork を 2.4.4 と比較し、archive か rebase。
+4. Gemini → memory-gw の OAuth 経路を再実測。
+5. バックアップの復元テストを 1 回実施。
+6. `jarvis` と `passkey-gateway` の MCP 中継の重複を整理。
+7. モデル編成（Neon/DeepSeek/Claude）のクオータと品質を 1 週間計測。
+
+## 参照
+
+- `docs/integration-review-design.md`
+- `docs/plugin-review-policy.md`
+- `docs/plugin-candidates.md`
+- `docs/security-review-2026-12-03.md`
