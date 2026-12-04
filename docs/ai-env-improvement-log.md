@@ -34,6 +34,7 @@ status: approved
 | 2026-12-04 | 無料・高速・枠緩和キャンペーンを追跡する | 設計 | `docs/model-campaign-tracker.md` | adopt | 発見→検証→低リスク活用→終了時撤退を定型化 | 検出漏れ / コスト削減 | スクリプト追加 | 不要 |
 | 2026-12-04 | 個人リポジトリは AI 環境の層別資産 | 設計 + 実測 | `docs/ai-environment-assets.md` | adopt | 品質・知識・検索・設定・保守・判断を分けて評価 | 層ごとの鮮度 / 権限 | 文書化 | 不要 |
 | 2026-12-04 | `knowledge_concepts` の RAG 検索が動作 | 実測 | Qdrant + ragcore + ruri | adopt | `knowledge` を基準コーパスとして維持 | recall / nDCG | 56 points / 768 dims | 不要 |
+| 2026-12-04 | `workflows` を public 化し共有 CI を復旧 | 実測 | GitHub 可視性 / betterleaks | adopt | private 再利用ワークフローの解決失敗を解消 | CI 解決 / 検出 0 | 2 リポジトリで参照復旧 | 可視性を private に戻す |
 
 ## 次の記入例
 
