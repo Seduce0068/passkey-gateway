@@ -43,7 +43,10 @@ status: draft
 
 - `betterleaks git` が履歴に 6 件を検出した。うち 2 件は実シークレットの可能性がある。
   - `inbox/dsh-launch-url-web.txt`（履歴。`336049c0` で削除済み）
+    - 退役した Tailscale ホストの DSH launch URL で、`token` は 43 文字。
+    - 現在の設定に `ts.net` 参照は 0 件。トークンが失効済みかは未確認。
   - `scripts/verify_staging.py`（履歴。`f3adb25e` で削除済み）
+    - 検出された token は 9 文字で `TEST...` のプレースホルダ。実シークレットではない。
   - 残り 4 件は日本語の説明文・アプリ名・`NOPASSWD` の記述で、誤検知と判断。
 - リポジトリは private で未 push のため、現時点で外部流出はない。
 - push 前に履歴を書き換えるか、該当トークン・パスワードが失効済みであることを
@@ -123,7 +126,7 @@ status: draft
 ## 未確認
 
 - `workflows` の access が 2026-12-04 に壊れた原因（GitHub 側の変更か設定変更か）。
-- `inbox/dsh-launch-url-web.txt` のトークンと `verify_staging.py` のパスワードが失効済みか。
+- `inbox/dsh-launch-url-web.txt` の 43 文字トークンが失効済みか。
 - dsh-mobile-maxxing 1.0.20 のモバイル実機 UI（PWA・通知・表・日本語）。
 - マージ後の `main` / `master` CI が最終状態で green か（確認中）。
 
