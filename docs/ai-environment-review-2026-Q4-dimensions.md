@@ -134,10 +134,11 @@ AI 環境レビューの観点を固定せず、2026-Q4 に必要な観点を事
 
 ### 12. モデル編成とクオータ規律（1.1）
 
-- 見るもの: オーケストレーター、ワーカー、レビュアーの配役、Claude の独立枠、
-  AI credits、規約・データ利用、モデル名/バージョンの記録。
-- 今期: Neon を planner、DeepSeek を worker、Claude を高リスク用途に限定する。
-  Claude は 1 タスク 1〜2 回、残量が少ないときは認証・決済・公開 API・大規模移行だけに使う。
+- 見るもの: オーケストレーター、ワーカー、レビュアーの配役、**effort / thinking level**、
+  Claude の独立枠、AI credits、規約・データ利用、モデル名/バージョンの記録。
+- 今期: Neon を planner（high 既定）、DSH + DeepSeek を worker（high 既定）、
+  Claude を高リスク用途に限定する（medium/high 中心、1 タスク 1〜2 回）。
+  max は難所か失敗後だけ。残量が少ないときは認証・決済・公開 API・大規模移行だけに使う。
 - 合格: Claude の high-value 比率が説明できる、AI credits が意図せず自動消費されない、
   モデル名と thinking level がレビュー記録に残る。
 - 詳細: `docs/model-orchestration-review-design.md`

@@ -35,6 +35,34 @@ status: approved
 | 文書・スライドの仕上げ | **Sonnet 5.5** | Neon | 大量の下書き |
 | Vision / computer use | **Claude Opus 5.5** | Neon | DeepSeek 単独 |
 
+## Effort / thinking levels
+
+| モデル | 既定 | 使い分け |
+| --- | --- | --- |
+| DeepSeek V4.1 Flash | `high` | `low`=50 / `high`=75 / `max`=100。`medium`・`high`・`xhigh` は high に写像、`max` だけ max。ワーカーは high を既定にし、low は検索・整形・再試行可能な探索、max は難所か失敗後だけ |
+| Gemini 4 Neon | `high` | Low=単純編集/チャット、Medium=日常、High=コーディング/agent、Extra=難所。xhigh はコストと遅延が増える |
+| Claude Opus 5.5 | `medium` | medium=通常、high=難所、xhigh/max=最難関。high を超えると大きいモデルに近いコスト |
+| Claude Sonnet 5.5 | `medium`〜`high` | low/medium=会話・明確な実装、high=文書・難しめの実装 |
+
+### DeepSeek の注意
+
+- 公式の既定は high。`medium` / `high` / `xhigh` は high に丸められる。
+- max は思考トークンが増え、agent の軌跡が 1.6〜1.8 倍、コストは high の約 2 倍
+  （Writing ベンチ）。60〜80 で品質の大部分が取れるという報告もある。
+- ワーカーは **High を安定既定**にし、max は「やり直しのコストが高い」場合だけ。
+- ピーク（平日 01-04Z / 06-10Z = JST 10:00-13:00 / 15:00-19:00）は 2 倍。
+
+## ワーカーハーネス
+
+- ワーカーは **DSH を既定**にする。理由:
+  - `create_goal` / goal rounds、workflow / subagent、fresh context、`reasoningEffort`、ACP。
+  - 第三者の `dsh-swarm` は master/worker、fast/standard/smart の tier、reviewer、
+    synthesizer、最大 16 タスクの実装例。
+- 親は opencode（TUI・対話・統合）を使い、長い並列作業は DSH worker に渡す。
+- ローカルの DSH profile は `reasoningEffort: high` を設定済み。
+- 注意: DSH は alpha。profile の drift、goal の暴走、MCP の二重管理に注意し、
+  `maxTotalAgents` / goal rounds / 停止条件を決める。
+
 ## クオータ規律
 
 ### Antigravity / Google AI Pro
@@ -110,12 +138,12 @@ status: approved
 
 | タスク | 計画 | 実行 | レビュー |
 | --- | --- | --- | --- |
-| 日常の bug fix / 小機能 | Neon high | DeepSeek | DeepSeek + 親のテスト |
-| 曖昧な設計 / 中規模移行 | Neon xhigh | DeepSeek | DeepSeek + Claude Opus 1 回 |
-| 大規模移行 / 監査 | Carbon または Claude Opus | DeepSeek / Hydrogen | Claude Opus + Neon 統合 |
-| 認証・決済・公開 API | Neon + Claude Opus | DeepSeek | Claude Opus + 人間 |
-| 文書・スライド | Neon | DeepSeek 下書き → Sonnet 仕上げ | 親 + Sonnet |
-| 大量探索・ログ要約 | Neon low/medium | DeepSeek | 親のスポットチェック |
+| 日常の bug fix / 小機能 | Neon high | DeepSeek high | DeepSeek high + 親のテスト |
+| 曖昧な設計 / 中規模移行 | Neon xhigh | DeepSeek high | DeepSeek high + Claude Opus medium/high 1 回 |
+| 大規模移行 / 監査 | Carbon xhigh または Claude Opus high | DeepSeek high / Hydrogen | Claude Opus high + Neon 統合 |
+| 認証・決済・公開 API | Neon high + Claude Opus medium | DeepSeek high | Claude Opus high + 人間 |
+| 文書・スライド | Neon medium | DeepSeek high 下書き → Sonnet high 仕上げ | 親 + Sonnet medium |
+| 大量探索・ログ要約 | Neon low/medium | DeepSeek low/high | 親のスポットチェック |
 
 ## 規約・データの確認項目
 
@@ -147,3 +175,8 @@ status: approved
 - [Claude Opus 5.5](https://www.anthropic.com/claude-opus-5-5)
 - [Claude Sonnet 5.5](https://www.anthropic.com/claude-sonnet-5-5)
 - [Claude model selection guide（コミュニティ）](https://claude.dev/blog/which-claude-model-should-you-build-with/)
+- [DeepSeek Thinking Mode（公式）](https://api-docs.deepseek.com/guides/thinking_mode/)
+- [DeepSeek V4.1 Flash（Hugging Face）](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash)
+- [DeepSeek V4.1 Flash effort ベンチ（Writing）](https://benchmark.towardsai.com/thinking/openrouter-deepseek-deepseek-v4-1-flash.html)
+- [dsh-swarm（DSH の master/worker 実装例）](https://github.com/aaroncarry/dsh-swarm)
+- [DSH Workflow（公式 docs）](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/subsystems/workflow.md)

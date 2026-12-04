@@ -136,9 +136,10 @@ rust-script ~/.agents/bin/mcp-sync.rs --check-dsh
 
 ### 7. モデル編成とクオータ
 
-- [ ] オーケストレーターは Neon（既定 high、必要時 xhigh）
-- [ ] ワーカーは DeepSeek V4.1 Flash を基本
-- [ ] Claude は高リスク用途だけ（1 タスク 1〜2 回）
+- [ ] オーケストレーターは Neon（high 既定、xhigh は難所だけ）
+- [ ] ワーカーは DSH + DeepSeek V4.1 Flash（high 既定、max は難所/失敗後だけ）
+- [ ] ワーカーの `reasoningEffort` が high になっている
+- [ ] Claude は高リスク用途だけ（1 タスク 1〜2 回、medium/high 中心）
 - [ ] Claude の残量を確認（Pro の独立枠。トライアル不可）
 - [ ] AI credits の自動消費が `Never`（意図しない限り）
 - [ ] Antigravity の Orchestrator 設定（planner / executor）を確認
