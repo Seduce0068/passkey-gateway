@@ -277,6 +277,7 @@ rust-script ~/.agents/bin/mcp-sync.rs --check-dsh
 - [ ] 旧ハーネスなしで 1 日過ごせる
 - [ ] ハーネス固有機能がクリティカルパスにない
 - [ ] 移行ランヘン（評価 → パイロット → カットオア → 検証 → 退役）がある
+- [ ] 新環境の bootstrap を dry-run / apply で試した
 - [ ] スコアカードが 10/14 以上
 
 参照: `docs/portability-and-exit-design.md`
