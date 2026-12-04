@@ -1,0 +1,165 @@
+---
+type: Reference
+title: "AI 環境レビュー チェックリスト"
+description: "月次インベントリと四半期の11観点レビューを、読み取り専用のコマンドと判断基準で実施する。"
+tags:
+  - ai-environment
+  - review
+  - checklist
+  - operations
+generated: 2026-12-04T10:15:00+09:00
+status: approved
+---
+
+## 使い方
+
+- 月次: 30 分。インベントリを実行し、差分と警告だけを見る。
+- 四半期: 2〜3 時間。11 観点をスコアリングし、改善を 3〜5 件に絞る。
+- 新規プラグイン・MCP・モデル・スキル・大型アップデートがあれば随時。
+
+```bash
+cd /home/koppe/document/deepseek-harness/default-workspace/passkey-gateway
+python3 scripts/ai-env-inventory.py
+```
+
+レポート: `~/.local/share/ai-env-review/YYYY-MM.md`
+
+## 月次（30 分）
+
+- [ ] インベントリの `WARN` を確認
+- [ ] 前月との差分（スキル数、MCP 数、AGENTS.md サイズ、プラグイン）
+- [ ] 新しいプラグイン・スキル・MCP・モデルの有無
+- [ ] opencode / DSH / MCP / モデル提供元の changelog を確認
+- [ ] 今月感じた不便（起動、応答、操作、表示、通知）
+- [ ] 改善を 1〜3 件だけ選ぶ
+- [ ] 選んだ改善を TODO か issue に置く
+
+## 四半期（2〜3 時間）
+
+### 1. スコアリング
+
+各観点を 1〜5 で評価し、根拠を 1 行で書く。前回比（↑ / → / ↓）も付ける。
+
+- [ ] 快適さ
+- [ ] 美しさ
+- [ ] 整頓性
+- [ ] 効率性
+- [ ] 機能性
+- [ ] プラグイン
+- [ ] 設定
+- [ ] 品質
+- [ ] 公式ベストプラクティス
+- [ ] コミュニティ
+- [ ] 乖離 / アンチパターン
+
+### 2. 整頓性
+
+- [ ] `~/.agents/skills` が正本になっている
+- [ ] `~/.config/opencode/skills` などの旧パスに複製が残っていない
+- [ ] Antigravity の symlink が壊れていない
+- [ ] 重複スキル ID がない
+- [ ] バックアップ・一時ファイルが放置されていない
+- [ ] 命名が一貫している（kebab-case、日付、接頭辞）
+- [ ] 生成物と手動ファイルが分離されている
+
+```bash
+find ~/.config/opencode/skills ~/.claude/skills -maxdepth 2 -name SKILL.md 2>/dev/null
+find ~/.gemini/config/skills -maxdepth 1 -type l ! -exec test -e {} \; -print 2>/dev/null
+find ~/.agents ~/.config/opencode ~/.dsh ~/.dsh-agentrouter -name '*.bak*' 2>/dev/null | wc -l
+```
+
+### 3. 効率性
+
+- [ ] `~/.agents/AGENTS.md` が 200 行 / 15 KB 以内
+- [ ] `~/.config/opencode/AGENTS.md` が肥大化していない
+- [ ] スキル数が増えすぎていない（目安 80 以下）
+- [ ] MCP サーバ数が増えすぎていない（目安 25 以下）
+- [ ] 未使用の MCP・スキル・プラグインがない
+- [ ] モデル/フォールバックが増えすぎていない
+- [ ] 並列化・キャッシュ・コンテキスト圧縮が効いている
+
+### 4. 機能性
+
+- [ ] `opencode mcp list` が成功
+- [ ] `dsh --profile web --dump-config` が成功
+- [ ] 主要 MCP（memory / context7 / exa / tavily / firefox）が動く
+- [ ] 主要コマンド（`/swarm`、`/cross-review` 等）が動く
+- [ ] 認証切れ・タイムアウトが常態化していない
+
+```bash
+opencode mcp list
+dsh --profile web --dump-config >/dev/null; echo "dsh rc=$?"
+```
+
+### 5. プラグイン・設定
+
+- [ ] プラグインの用途・保守状況・権限を確認
+- [ ] バージョンが固定されている（`@latest` を避ける）
+- [ ] 競合・重複したプラグインがない
+- [ ] 設定が正本（`~/.agents` / `mcp.json`）と一致
+- [ ] 秘密情報が設定・ログ・履歴にない
+- [ ] `mcp-sync --check` / `--check-dsh` の差分が説明済み
+
+```bash
+grep -rn '@latest' ~/.config/opencode/opencode.jsonc ~/.dsh/profiles/web/cordis.patch.yml ~/.agents/mcp.json
+rust-script ~/.agents/bin/mcp-sync.rs --check-dsh
+```
+
+### 6. 快適さ・美しさ
+
+- [ ] 起動・応答が遅くない
+- [ ] TUI のキーバインド・通知・エラー表示が分かりやすい
+- [ ] テーマ・ステータスライン・出力の整形が一貫
+- [ ] プロンプト・ドキュメントの見た目が読みやすい
+- [ ] 集中を切る不要な通知・確認がない
+
+### 7. 品質・公式・コミュニティ
+
+- [ ] 主要リポジトリのテスト/チェックが通る
+- [ ] AGENTS.md の参照リンクが切れていない
+- [ ] 古い文書・古いバージョン表記がない
+- [ ] opencode / DSH / MCP / Agent Skills の公式推奨と照合した
+- [ ] モデル提供元の changelog / deprecation を確認した
+- [ ] GitHub Issues / Discussions / Releases を確認した
+- [ ] コミュニティの新パターンを一次情報で裏取りした
+- [ ] アンチパターン（下記）に該当していない
+
+## アンチパターン早見表
+
+- [ ] AGENTS.md の肥大化
+- [ ] スキルの重複・旧パス複製
+- [ ] MCP の増殖・未使用
+- [ ] `@latest` の未固定
+- [ ] 秘密情報の混入
+- [ ] 過剰な権限
+- [ ] 観測不能な失敗
+- [ ] モデルの増えすぎ
+- [ ] 命名の不統一
+- [ ] 古い文書・リンク切れ
+- [ ] 生成物・バックアップの追跡
+- [ ] 手作業の定常化
+
+## レポート雛形
+
+```markdown
+# AI 環境レビュー YYYY-QN
+
+## バージョン
+- opencode:
+- DSH:
+- Node / Python:
+
+## スコア
+| 観点 | 前回 | 今回 | 根拠 |
+| --- | --- | --- | --- |
+
+## 良かった点
+-
+
+## 指摘
+| ID | 観点 | 重大度 | 根拠 | 対応 | 期限 |
+| --- | --- | --- | --- | --- | --- |
+
+## 次の四半期の改善（3〜5件）
+-
+```
