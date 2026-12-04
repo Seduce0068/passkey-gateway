@@ -83,6 +83,9 @@ status: approved
 | 長い並列作業 | DSH → goal/subagent → MCP → worker | 反復が止まる |
 | 相互呼び出し | opencode ↔ DSH ↔ Claude Code / Codex | 委譲が止まる |
 | 相互呼び出し（UI のみ） | 任意 → プロンプトプロキシ → Muse / Antigravity / Gemini アプリ | 人間中継が詰まる |
+| 知識検索 | corpus → embedding → Qdrant → MCP → agent | 文脈が引けない / 古い文書を引く |
+| 形式検証 | Lean モデル → 証明 → Rust 実装の DRT | 証明と実装が乖離する |
+| 判断補助 | Jev API → 閾値 → 人間レビュー | 誤判断・外部送信・較正ズレ |
 | 記憶 | Gemini → memory-gw → memory-mcp → DO | 文脈が失われる |
 | 家庭 | Gemini/Muse → MCP relay → HA | 家電操作が止まる |
 | 予定 | gcalcli → Google OAuth → Calendar API | 予定の読み書きが止まる |
@@ -100,6 +103,9 @@ status: approved
 - Gemini Skill + アプリ全体のカスタム指示
 - userscript + ブラウザ更新 + Violentmonkey
 - backup + 秘密 + restore
+- RAG private corpus + クラウド埋め込み
+- Jev の外部送信 + 閾値 + 人間レビュー
+- Lean の証明 + Rust 実装のドリフト
 
 ## 頻度
 

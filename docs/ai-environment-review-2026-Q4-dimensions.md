@@ -154,13 +154,16 @@ AI 環境レビューの観点を固定せず、2026-Q4 に必要な観点を事
 ### 13. 組み合わせ・統合（1.1）
 
 - 見るもの: クリティカルパス、契約、認証境界、バージョン整合、障害時の挙動、
-  ペアワイズ/3 要素の組み合わせ。
+  ペアワイズ/3 要素の組み合わせ、ナレッジ/RAG、Jev/Lean の接続。
 - 今期: `docs/service-combination-matrix.md` を起点に、WAF/BIC + MCP、
   DSH + plugin、Gemini + memory、gcalcli + Calendar、backup + restore、
-  Muse の Secure VM / connectors / Tailscale / SSH を確認する。
+  Muse の Secure VM / connectors / Tailscale / SSH、
+  `knowledge` / `Policy` / `rag-poc` の RAG 経路、Jev / Lean の試験を確認する。
 - 合格: 主要経路の end-to-end 結果、契約、失敗モード、次アクションがある。
+  RAG はコレクション分離・秘密検査・qrels がある。Jev/Lean は適用範囲と限界が明記されている。
   単体の成功を統合の成功とみなさない。
-- 詳細: `docs/integration-review-design.md` / `docs/muse-capabilities-and-review.md`
+- 詳細: `docs/integration-review-design.md` / `docs/ai-environment-assets.md` /
+  `docs/muse-capabilities-and-review.md`
 
 ## 落とした・統合した観点
 

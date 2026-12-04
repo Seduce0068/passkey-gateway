@@ -68,6 +68,23 @@ status: draft
 - API / CLI / ACP / MCP を優先し、UI 自動化は最後の手段。
 - Muse / Antigravity / Gemini アプリは、まずプロンプトプロキシで人間中継する。
 
+## AI 環境資産
+
+| 組み合わせ | 構成 | 状態 | 根拠 / 次の行動 |
+| --- | --- | --- | --- |
+| 知識 → RAG | `knowledge` + `rag-poc` + Qdrant | WATCH | `knowledge_concepts` 56 points / 768 dims。qrels あり。`refs_full` 432k / 8 dims は検証用 |
+| 政策 → RAG | `Policy_discussion_casualconversation` + `rag-poc` | UNKNOWN | 58 文書。ローカル埋め込み・別コレクション。秘密検査が必要 |
+| 設定 → opencode | `grobalOpencodeSettings` → `~/.config/opencode` | WATCH | ミラー。正本との同期方向と秘密の扱いを固定 |
+| 設定 → DSH | `dsh-config` → `~/.dsh` | WATCH | サニタイズ済み復元資料。実行時設定ではない |
+| 保守 → ホスト | `system_all_update` → apt / snap / flatpak / rustup | WATCH | 更新前バックアップ、更新後 smoke、ロールバック |
+| 品質 → CI | `workflows` → 各リポジトリ | OK / WATCH | 共通 CI。private reusable access の恒久対策待ち |
+| Jev → 判断 | Jev API → リスク分類 / 承認判定 | UNKNOWN | 外部送信・課金・バイアス・閾値。低リスクのみ |
+| Lean → ゲート | Lean モデル → ゲート判定の証明 | UNKNOWN | 対象を小さく切る。`lake build --wfail` / `#print axioms` |
+
+- 詳細: `docs/ai-environment-assets.md`
+- RAG はコレクションを public / private / sensitive に分ける。
+- Jev / Lean は全体の代替ではなく、判断補助と重要ロジックの検証に限定する。
+
 ## 高リスクの組み合わせ
 
 | 組み合わせ | リスク | 次に試すこと |
