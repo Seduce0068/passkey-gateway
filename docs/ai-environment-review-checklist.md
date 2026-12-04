@@ -295,6 +295,19 @@ rust-script ~/.agents/bin/mcp-sync.rs --check-dsh
 
 参照: `docs/gcp-readonly-audit.md`
 
+### 15. スクリプトの言語選択
+
+- [ ] 所有スクリプトを Rust / Python / Shell に分類した
+- [ ] Rust 化の条件（200 行以上、監査、定期実行、単一バイナリ）を満たすか確認した
+- [ ] 外部 skill の同梱スクリプトを Rust 化していない
+- [ ] installer / systemd / docker / caddy の glue を Shell のままにした
+- [ ] Rust 化は 1 本ずつではなく、共通 CLI への統合を検討した
+- [ ] 旧 Python の `--json` を fixture にした
+- [ ] 並行実行で差分を確認した
+- [ ] 二重実装を恒久化していない
+
+参照: `docs/rust-conversion-assessment.md`
+
 ## アンチパターン早見表
 
 - [ ] AGENTS.md の肥大化
