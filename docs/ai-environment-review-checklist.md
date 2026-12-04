@@ -308,6 +308,23 @@ rust-script ~/.agents/bin/mcp-sync.rs --check-dsh
 
 参照: `docs/rust-conversion-assessment.md`
 
+### 16. エンタープライズ版
+
+- [ ] 個人アカウント・秘密・ドメイン・データを分離した
+- [ ] データ分類（Public / Internal / Confidential / Regulated）を決めた
+- [ ] 承認済みモデル・MCP・スキル・プラグインの allowlist がある
+- [ ] 無料枠・消費者向けアプリ・キャンペーン枠を機密データに使っていない
+- [ ] SSO / RBAC / 短命トークン / secret manager にマッピングした
+- [ ] SIEM / DLP / ログ保持 / マスキングを決めた
+- [ ] egress allowlist / プロキシ / サンドボックスを決めた
+- [ ] RAG の ACL / テナント分離を決めた
+- [ ] 高リスク操作の人間承認を決めた
+- [ ] 例外登録・リスク受容・キルスイッチ・ロールバックがある
+- [ ] Evaluation Profile でパイロットした
+- [ ] evidence pack を作った
+
+参照: `docs/enterprise-policy-edition.md`
+
 ## アンチパターン早見表
 
 - [ ] AGENTS.md の肥大化

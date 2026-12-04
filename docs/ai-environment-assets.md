@@ -35,6 +35,8 @@ status: approved
 Google Cloud の状態は `docs/gcp-readonly-audit.md` と
 `scripts/gcp-readonly-audit.py` で読み取り専用に棚卸しする。
 
+組織へ持ち込む場合の分離・統制は `docs/enterprise-policy-edition.md` を正とする。
+
 ## 資産ごとの評価
 
 ### `workflows`
