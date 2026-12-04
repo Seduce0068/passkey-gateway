@@ -80,11 +80,13 @@ status: draft
 
 | PR | 内容 | 判断 |
 | --- | --- | --- |
-| `gpui-task-manager#3` | anyhow 1.0.104 → 1.0.105 | マージ（patch） |
-| `gpui-task-manager#4` | taiki-e/install-action 2.90.6 → 2.90.11 | マージ（CI action） |
-| `bitwarden-gpui-poc#5` | markdownlint-cli 0.50.0 → 0.50.1 | マージ（patch） |
+| `gpui-task-manager#3` | anyhow 1.0.104 → 1.0.105 | **merged** |
+| `gpui-task-manager#4` | taiki-e/install-action 2.90.3 → 2.90.11 | **merged** |
+| `bitwarden-gpui-poc#5` | markdownlint-cli 0.50.0 → 0.50.1 | **merged** |
 | `bitwarden-gpui-poc#6` | gpui-kit 0.9.1 → 0.11.0 | **close**。API 移行が必要で `=0.9.1` 固定 |
-| `bitwarden-gpui-poc#7` | sha2 0.11.1 → 0.11.2 | マージ（patch） |
+| `bitwarden-gpui-poc#7` | sha2 0.11.1 → 0.11.3 | **merged** |
+
+2026-12-04 03:45 時点で、両リポジトリの open PR は 0 件。
 
 ### baseline CI の修正
 
@@ -96,6 +98,11 @@ status: draft
   `gpui-kit` / `openwarden` は version-updates を ignore。
   さらに `cargo install --exact` が現行 cargo で廃止されていたため、
   `cargo install cargo-deny@<version> --locked` へ変更（`8dc5f4b`）。
+- `bitwarden-gpui-poc`: `cargo deny` が yanked な `pin-project-lite 0.2.17` を検出したため
+  0.2.19 へ更新（`4e5314e`）。
+- `gpui-task-manager`: `cargo vet` が anyhow 1.0.105 を未審査として拒否したため、
+  root と `web/` の `supply-chain/config.toml` に `baseline-unreviewed` の
+  exemption を追加（`b051d4d` / `51b1f94`）。
 - 両リポジトリ: 共有 reusable workflow が解決できなくなったため、
   `rust-gates.yml` を各リポジトリへ vendoring し、同一リポジトリ呼び出しに変更
   （`c44d506` / `b4a5c4c`）。
@@ -118,11 +125,11 @@ status: draft
 - `workflows` の access が 2026-12-04 に壊れた原因（GitHub 側の変更か設定変更か）。
 - `inbox/dsh-launch-url-web.txt` のトークンと `verify_staging.py` のパスワードが失効済みか。
 - dsh-mobile-maxxing 1.0.20 のモバイル実機 UI（PWA・通知・表・日本語）。
-- Dependabot PR の再実行後の CI 結果（実行中）。
+- マージ後の `main` / `master` CI が最終状態で green か（確認中）。
 
 ## 次の行動
 
-1. CI が green になった PR から順にマージする。
+1. マージ後の `main` / `master` CI を確認する。
 2. `passkey-gateway` の履歴を clean にするか、失効を確認してから push の承認を得る。
 3. `workflows` の access を直すか、public 化の承認を得る。
 4. `dsh-mobile-maxxing` の既定タグと README を 1.0.20 に揃え、1.0.21 を出す。

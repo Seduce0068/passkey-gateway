@@ -88,8 +88,8 @@ status: approved
 
 - `passkey-gateway` に shell CI（`bash -n` + advisory ShellCheck）を追加済み（`d5fa0943`）。
 - open issue は実 issue ではなく Dependabot PR だった。
-  `gpui-task-manager` 2 件、`bitwarden-gpui-poc` 3 件。詳細は
-  `docs/repo-triage-2026-12-04.md`。
+  `gpui-task-manager` 2 件、`bitwarden-gpui-poc` 3 件をすべて処理し、open PR は 0 件。
+  詳細は `docs/repo-triage-2026-12-04.md`。
 - 共有 reusable workflow が 2026-12-04 に解決できなくなり、
   2 リポジトリはゲートを vendoring して復旧した。
 - 小物（`system_all_update` / `howdy-notifier` / `Kubun...`）は CI なしでも可。
@@ -115,7 +115,7 @@ status: approved
 2. `dsh-mobile-maxxing` の install script と README の既定を 1.0.20 に揃え、1.0.21 を出す。
 3. `opencode` fork を archive か 2.4.4 に rebase。
 4. `deepseek-harness` の keep-alive を #3/#4 後に push。
-5. Dependabot PR の CI が green になったらマージする。
+5. Dependabot PR はすべて処理済み（open 0 件）。マージ後の CI を確認する。
 6. 不要な fork（`ZenzaWatch` / `UserScripts`）を archive 候補に。
 7. `passkey-gateway` と `jarvis` の MCP 中継の重複を整理。
 8. 共有 `workflows` の access を直すか、public 化の承認を得る。
