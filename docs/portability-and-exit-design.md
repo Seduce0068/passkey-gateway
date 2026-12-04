@@ -172,4 +172,5 @@ status: approved
 - `docs/cross-agent-invocation-design.md`
 - `docs/ai-info-collection-method.md`
 - `docs/model-campaign-tracker.md`
+- `docs/rust-conversion-assessment.md`
 - `docs/ai-env-self-improvement-loop.md`
