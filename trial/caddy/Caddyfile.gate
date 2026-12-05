@@ -54,12 +54,15 @@
 		# PWA cold launch fetches these shell assets before any session exists.
 		# Static/public only: no API or conversation data bypasses forward_auth.
 		# 正規化差 (//, /./, %2f, 大文字) を突いたゲート迂回を落とす
-		@odd_uri expression {http.request.uri}.contains("//") || {http.request.uri}.contains("/./") || {http.request.uri}.contains("%2f") || {http.request.uri}.contains("%2F")
+		# パスのみを検査する（2026-12-05: 従来は {http.request.uri} を見ていたため、
+		# 添付の mediaType=image%2Fpng など正当なクエリの %2F まで 404 にしていた）。
+		# パス側の //・/./・%2f によるゲート迂回は従来どおり拒否する。
+		@odd_uri expression {http.request.uri.path}.contains("//") || {http.request.uri.path}.contains("/./") || {http.request.uri.path}.contains("%2f") || {http.request.uri.path}.contains("%2F")
 		handle @odd_uri {
 			respond "不正なパスです。 / Invalid path." 404
 		}
 		# 実在する資産のみ許可（404 になるパスは入れない）
-		@publicPwa path_regexp pwa ^/(sw\.js|manifest\.webmanifest|dsh-mobile-maxxing\.webmanifest|icon-192\.png|icon-512\.png|icon-maskable-512\.png|apple-touch-icon\.png|favicon\.svg|pwa/icon-192\.png|pwa/icon-512\.png|pwa/apple-touch-icon\.png)$
+		@publicPwa path_regexp pwa ^/(sw\.js|manifest\.webmanifest|dsh-mobile-maxxing\.webmanifest|icon-192\.png|icon-512\.png|icon-maskable-512\.png|apple-touch-icon\.png|favicon\.ico|favicon\.svg|pwa/icon-192\.png|pwa/icon-512\.png|pwa/apple-touch-icon\.png)$
 		handle @publicPwa {
 			reverse_proxy {$DSH_AGENT_UPSTREAM:127.0.0.1:3081} {
 				import upstream_retry
@@ -194,7 +197,7 @@
 		}
 	}
 	handle_errors {
-		@unavail expression {err.status_code} >= 502
+		@unavail expression {http.error.status_code} >= 502
 		handle @unavail {
 			header Content-Type "text/html; charset=utf-8"
 			respond "<html lang=ja><head><meta charset=utf-8><title>一時的な障害</title></head><body><h1>一時的な障害が発生しています</h1><p>数十秒おいて再読み込みしてください。<br>If this persists, check the gate stack.</p></body></html>" 502

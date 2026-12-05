@@ -60,7 +60,7 @@
 	}
 
 	handle_errors {
-		@unavail expression {err.status_code} >= 502
+		@unavail expression {http.error.status_code} >= 502
 		handle @unavail {
 			header Content-Type "text/html; charset=utf-8"
 			respond "<!doctype html><html lang=ja><head><meta charset=utf-8><meta name=viewport content=width=device-width,initial-scale=1><title>一時的な障害 / Temporary error</title></head><body><h1>一時的な障害が発生しています</h1><p lang=en>Temporary error. Please reload in a moment.</p><p><a href=/>再読み込み / Retry</a></p></body></html>" 502
@@ -89,8 +89,13 @@
 
 	
 
-	# 他サイトの <img> 等から強制ログアウトされないよう cross-site を拒否
-	@cross_logout expression {http.request.header.Sec-Fetch-Site} == "cross-site" && {http.request.header.Sec-Fetch-Dest} != "document"
+	# 他サイトの <img> 等から強制ログアウトされないよう cross-site を拒否。
+	# ただし PWA のコールド起動はシェル資産を cross-site で取りに来るため、
+	# 公開/static な資産だけは例外にする（API・会話データは通さない）。
+	@cross_logout {
+		expression {http.request.header.Sec-Fetch-Site} == "cross-site" && {http.request.header.Sec-Fetch-Dest} != "document"
+		not path /favicon.ico /favicon.svg /sw.js /manifest.webmanifest /dsh-mobile-maxxing.webmanifest /icon-192.png /icon-512.png /icon-maskable-512.png /apple-touch-icon.png /pwa/icon-192.png /pwa/icon-512.png /pwa/apple-touch-icon.png
+	}
 	handle @cross_logout {
 		respond "クロスサイトからの操作は許可されていません。 / Cross-site request rejected." 403
 	}
@@ -232,7 +237,7 @@
 	}
 	}
 	handle_errors {
-		@unavail expression {err.status_code} >= 502
+		@unavail expression {http.error.status_code} >= 502
 		handle @unavail {
 			header Content-Type "text/html; charset=utf-8"
 			respond "<html lang=ja><head><meta charset=utf-8><title>一時的な障害</title></head><body><h1>一時的な障害が発生しています</h1><p>数十秒おいて再読み込みしてください。<br>If this persists, check the gate stack.</p></body></html>" 502
@@ -293,7 +298,7 @@
 	}
 	}
 	handle_errors {
-		@unavail expression {err.status_code} >= 502
+		@unavail expression {http.error.status_code} >= 502
 		handle @unavail {
 			header Content-Type "text/html; charset=utf-8"
 			respond "<html lang=ja><head><meta charset=utf-8><title>一時的な障害</title></head><body><h1>一時的な障害が発生しています</h1><p>数十秒おいて再読み込みしてください。<br>If this persists, check the gate stack.</p></body></html>" 502
