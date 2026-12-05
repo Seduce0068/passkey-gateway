@@ -80,7 +80,7 @@
 			reverse_proxy 127.0.0.1:14181 {
 				transport http {
 					dial_timeout 5s
-					response_header_timeout 30s
+					response_header_timeout 120s
 				}
 				import upstream_retry
 				header_up X-Real-IP {client_ip}
@@ -226,7 +226,7 @@
 			reverse_proxy 127.0.0.1:14181 {
 				transport http {
 					dial_timeout 5s
-					response_header_timeout 30s
+					response_header_timeout 120s
 				}
 				import upstream_retry
 				header_up X-Real-IP {client_ip}
