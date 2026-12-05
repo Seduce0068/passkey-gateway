@@ -1,40 +1,42 @@
 # 状況ダッシュボード
 
-更新: 2026-12-03T13:57:37+09:00
+更新: 2026-12-05T08:01:10+09:00
 
 ## 健康
       disk pending sectors                       WARN (/dev/sdb(8))
       boot update                                WARN (failed (status=1))
-    SUMMARY: warn=2 fail=0
+      failed system units                        WARN (3)
+    SUMMARY: warn=3 fail=0
 
 ## バックアップ
-- 最新: auto-20261203-040708 (6.1G)
-- 深部検証: 2026-12-03T13:57:09+09:00 PASS auto-20261203-040708
+- 最新: auto-20261205-040936 (6.2G)
+- 深部検証: 2026-12-03T15:50:20+09:00 PASS auto-20261203-154211
 - 世代数: 14 / 非auto: 1
 
 ## セキュリティ
-- 最終スキャン: 2026-12-03T13:57:24+09:00 PASS secrets=0 world_writable=0 bad_perms=0 scanned=252500 skipped_dirs=1109
-- selftest: 2026-12-03T13:55:38+09:00 RESULT: PASS
+- 最終スキャン: 2026-12-03T14:00:28+09:00 PASS secrets=0 world_writable=0 bad_perms=0 scanned=252501 skipped_dirs=1109
+- selftest: 2026-12-03T13:58:02+09:00 RESULT: PASS
 - CI dsh-config: no-run
 - CI grobalOpencodeSettings: no-run
 - CI jarvis: no-run
 - CI workflows: no-run
 
 ## パッチ（承認待ち）
-    result: ready=0 applied=1 conflict=10
+    READY     dsh_jarvis_mcp.patch
+    result: ready=1 applied=1 conflict=9
 
 ## リポジトリ
 - dsh-config-export: uncommitted=0 unpushed=0
-- jarvis: uncommitted=0 unpushed=0
-- opencode: uncommitted=0 unpushed=123
+- jarvis: uncommitted=1 unpushed=0
+- opencode: uncommitted=2 unpushed=11
 
 ## タイマー次回
-- 13:57:45 JST 5s dsh-token-export.service
-- 13:57:50 JST 10s dsh-gate-guard.service
-- 13:59:25 JST 1min dsh-passkey-watchdog.service
-- 03:04:34 JST 13h dsh-update.service
-- 04:00:42 JST 14h dsh-backup-offsite.service
-- 08:05:01 JST 18h dsh-health-report.service
+- 08:01:17 JST 3s dsh-token-export.service
+- 08:01:22 JST 8s dsh-gate-guard.service
+- 08:01:29 JST 15s dsh-passkey-watchdog.service
+- 08:33:56 JST 32min dsh-config-audit.service
+- 03:00:49 JST 18h dsh-update.service
+- 04:07:40 JST 20h dsh-backup-offsite.service
 
 ## jarvisデプロイ
     == RESULT: DANGER（実行時機能不全・サービス停止によるE2E不能・危険な設定。SKIP は OK として扱わない。上記を解消してからデプロイ） ==
