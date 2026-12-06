@@ -6,11 +6,14 @@ const TARGET = "https://ha-api.serpent.pp.ua";
 const RATE_LIMIT = 60; // requests
 const RATE_WINDOW_MS = 10000; // per 10s per IP
 
-function safeEqual(a, b) {
-  if (a.length !== b.length) return false;
-  let diff = 0;
-  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
-  return diff === 0;
+const encoder = new TextEncoder();
+
+async function safeEqual(a, b) {
+  const [da, db] = await Promise.all([
+    crypto.subtle.digest("SHA-256", encoder.encode(a)),
+    crypto.subtle.digest("SHA-256", encoder.encode(b)),
+  ]);
+  return crypto.subtle.timingSafeEqual(da, db);
 }
 
 // 固定ウィンドウのカウンタ。IP ごとに 1 インスタンス。
@@ -48,6 +51,11 @@ async function checkRate(env, ip) {
 
 export default {
   async fetch(request, env) {
+    const url = new URL(request.url);
+    if (!url.pathname.startsWith("/api/")) {
+      return new Response("not found", { status: 404 });
+    }
+
     const ip = request.headers.get("CF-Connecting-IP") || "unknown";
     const rl = await checkRate(env, ip);
     if (!rl.allowed) {
@@ -57,13 +65,8 @@ export default {
       });
     }
 
-    const url = new URL(request.url);
-    if (!url.pathname.startsWith("/api/")) {
-      return new Response("not found", { status: 404 });
-    }
-
     const auth = request.headers.get("Authorization") || "";
-    if (!safeEqual(auth, `Bearer ${env.RELAY_TOKEN}`)) {
+    if (!(await safeEqual(auth, `Bearer ${env.RELAY_TOKEN}`))) {
       return new Response("unauthorized", { status: 401 });
     }
 
