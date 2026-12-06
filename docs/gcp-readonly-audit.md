@@ -84,7 +84,7 @@ python3 scripts/gcp-readonly-audit.py --out /tmp/gcp-audit
 
 | 項目 | 結果 |
 | --- | --- |
-| アカウント | `keitaonodera0903@gmail.com` |
+| アカウント | `<user>@example.com` |
 | プロジェクト | 7 |
 | 組織 | 1（`keitaonodera0903-org`） |
 | 資産 | 154 |

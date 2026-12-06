@@ -71,7 +71,7 @@ UFWはアクティブで、許可は以下に限定：
   UFW既定DROPのためLANからは到達不可。拡張機能のデバッグ/インスペクタ用の可能性。
   不要なら該当VSCodeウィンドウ/拡張を特定して停止。
 - **`tailscale0:42914`**: **Tailscale PeerAPI**（`tailscale status --json` の
-  `Self.PeerAPIURL` が `http://100.117.19.54:42914` と一致）。**正規機能・対応不要**。
+  `Self.PeerAPIURL` が `http://100.x.x.x:42914` と一致）。**正規機能・対応不要**。
 
 ### 残るアクション（要root/ユーザー）
 

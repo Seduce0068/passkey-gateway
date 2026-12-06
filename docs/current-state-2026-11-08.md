@@ -33,7 +33,7 @@
 2. **一時ファイル**: `inbox/dsh-launch-url.txt` に起動トークン入りURL（web初回認証に必要）。OIDCクライアント秘密の重複コピーは削除済み。
 3. ~~旧URLの404~~ **解消（2026-11-08 16:12）**
    - `https://<host>/agent/...` → `https://<host>:8445/...` へ **308リダイレクト**（prefix除去・query保持を実測確認）。
-4. **LAN直通のUFW規則**（3080/3081/8080, 192.168.128.0/24）が残存。ゲート迂回はできないが、整理対象。
+4. **LAN直通のUFW規則**（3080/3081/8080, 192.0.2.0/24）が残存。ゲート迂回はできないが、整理対象。
 5. **OS**: Timeshift 0件（`Device: Not Selected`）、HDD保留セクタ8、再起動待ちカーネル。
 
 ## 4. 戻し方（各変更）
@@ -45,13 +45,13 @@
 
 ## 5. LAN直通の封鎖（2026-11-08 追加）
 
-- 実測: `192.168.128.111:3080` / `:3081` が LAN から直接叩け、**パスキーを迂回**できる状態だった（応答はDSH自身の401）。
+- 実測: `192.0.2.111:3080` / `:3081` が LAN から直接叩け、**パスキーを迂回**できる状態だった（応答はDSH自身の401）。
 - 対応:
   - `dsh-web-lan.service` / `dsh-web-agentrouter-lan.service` を **停止・無効化**（reset-failed 済み）
-  - UFW の `3080/tcp`・`3081/tcp`（192.168.128.0/24）を削除。**8080 は別サービスなので残置**
+  - UFW の `3080/tcp`・`3081/tcp`（192.0.2.0/24）を削除。**8080 は別サービスなので残置**
 - 検証: LAN から `:3080/:3081` は接続不可、LAN待受は `:8080` のみ。ゲート3入口とDSH loopback は無傷。
 - 戻す場合: `systemctl --user enable --now dsh-web-lan.service dsh-web-agentrouter-lan.service` と `ufw allow from
-  192.168.128.0/24 to any port 3080 proto tcp`（3081も同様）。
+  192.0.2.0/24 to any port 3080 proto tcp`（3081も同様）。
 
 ## 6. ログイン連鎖の実測
 
@@ -1206,7 +1206,7 @@ DSHはパスキーとは別に起動トークンを要求する（二段目・�
   グループが0件のため「You're not allowed to access this service」で拒否されていた。
 - ユーザーが管理画面でグループ制限をOFFに修正 → **device flow承認が成功**
   （`NEW_DEVICE_CODE_AUTHORIZATION`、user_authorized_oidc_clientsにsudo-pam追加）。
-- 独立テストで id_token を検証: `email=keitaonodera0903@gmail.com`、`aud_ok=true`、`iss`一致。
+- 独立テストで id_token を検証: `email=<user>@example.com`、`aud_ok=true`、`iss`一致。
 - `pocketid-sudo`を改良:
   - 承認URLを**デスクトップ通知**（notify-send）＋**ブラウザ自動オープン**（xdg-open）
   - `/run/pocketid-sudo/latest`へURL/コードを0644で書き出し
@@ -1291,7 +1291,7 @@ DSHはパスキーとは別に起動トークンを要求する（二段目・�
 
 - ユーザーがOCIコンソールでAPIキーを再登録 → **認証復旧**。
   - `oci iam region list`: 成功（exit 0）
-  - `oci iam user get`: name=keitaonodera0903@gmail.com / state=ACTIVE
+  - `oci iam user get`: name=<user>@example.com / state=ACTIVE
 - リソース棚卸し:
   - **jarvis-host**: RUNNING / VM.Standard.A1.Flex / 1 OCPU・6GB /
     ap-tokyo-1 / public 141.147.164.0 / boot volume A1件 / 作成2026-11-01

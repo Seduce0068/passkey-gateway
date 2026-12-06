@@ -35,7 +35,7 @@
 [pocketid]
 issuer = https://onoderakeita-systemproductname.tailb706b0.ts.net:8443
 client_id = <上で控えたClient ID>
-allowed_email = keitaonodera0903@gmail.com
+allowed_email = <user>@example.com
 timeout = 120
 ```
 

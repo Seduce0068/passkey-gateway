@@ -88,7 +88,7 @@ Host pc
   ServerAliveCountMax 3
 
 Host pc-lan
-  HostName 192.168.128.111
+  HostName 192.0.2.111
   User <user>
   ServerAliveInterval 30
   ServerAliveCountMax 3
@@ -136,7 +136,7 @@ ssh -p 2223 <user>@127.0.0.1
 ## 注意
 
 - サービス トークンは端末に保存される。端末を紛失したら Access 側で即削除する。
-- 自宅 LAN 内は従来どおり `ssh <user>@192.168.128.111`（UFW で許可）。
+- 自宅 LAN 内は従来どおり `ssh <user>@192.0.2.111`（UFW で許可）。
 
 ## 関連
 
