@@ -87,6 +87,35 @@ for md in docs.glob('*.md'):
 print(f'  doc links: NG={bad}')
 sys.exit(1 if bad else 0)
 PY
+# 6) 外部プラグイン・ツール・Leanポリシー検証
+merge_js="$HOME/.dsh/plugins/dsh-credentials-merge/index.js"
+if [ -f "$merge_js" ] && command -v node >/dev/null 2>&1; then
+  if node --check "$merge_js" >/dev/null 2>&1; then
+    echo "  OK   node --check: dsh-credentials-merge/index.js"
+  else
+    echo "  NG   node --check: dsh-credentials-merge/index.js"; fail=1
+  fi
+fi
+for bin in agy-judge worker-dispatch; do
+  bin_path="$HOME/.local/bin/$bin"
+  if [ -x "$bin_path" ]; then
+    if "$bin_path" --help >/dev/null 2>&1; then
+      echo "  OK   $bin --help"
+    else
+      echo "  NG   $bin --help"; fail=1
+    fi
+  fi
+done
+pg_dir="$HOME/document/deepseek-harness/default-workspace/policy-guard"
+lake_bin=$(command -v lake 2>/dev/null || true)
+[ -z "$lake_bin" ] && [ -x "$HOME/.elan/bin/lake" ] && lake_bin="$HOME/.elan/bin/lake"
+if [ -n "$lake_bin" ] && [ -d "$pg_dir" ] && [ -f "$pg_dir/CheckAxioms.lean" ]; then
+  if ax_out=$(cd "$pg_dir" && "$lake_bin" env lean CheckAxioms.lean 2>&1) && ! printf '%s\n' "$ax_out" | grep -q 'sorryAx'; then
+    echo "  OK   policy-guard axioms (no sorryAx)"
+  else
+    echo "  NG   policy-guard axioms"; fail=1
+  fi
+fi
 result=$([ "$fail" -eq 0 ] && echo PASS || echo FAIL)
 
 echo "== caddy / compose の静的検証 =="
