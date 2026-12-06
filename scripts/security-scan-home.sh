@@ -118,7 +118,14 @@ for rel_dir, dirpath, filenames in pruned_walk(home):
 # 資格情報の権限
 badperm = []
 for rel in ['.config/opencode/dsh.env', '.config/opencode/.env', '.config/opencode/.envc',
-            '.local/share/opencode/auth.json', '.ssh/authorized_keys', '.config/github/token.env']:
+            '.local/share/opencode/auth.json', '.ssh/authorized_keys', '.config/github/token.env',
+            '.dsh/.credentials.yaml', '.cloudflared/config.yml', '.cloudflared/token', '.config/cloudflare/api-token',
+            '.config/homeassistant/muse-token', '.config/homeassistant/muse-access.env',
+            '.config/homeassistant/muse-relay.env', '.config/opencode/secrets/context7.key',
+            '.config/opencode/secrets/gemini.key', '.config/opencode/secrets/jarvis-admin-token',
+            '.config/opencode/secrets/logfare.key', '.config/opencode/secrets/radeon.key',
+            '.config/cloudflare/pc-bridge-token', '.config/cloudflare/pc-bridge-access.env',
+            '.config/cloudflare/pc-bridge-gw.env', '.config/cloudflare/pc-bridge-ntfy.env']:
     p = os.path.join(home, rel)
     if os.path.exists(p):
         m = os.lstat(p).st_mode & 0o077
