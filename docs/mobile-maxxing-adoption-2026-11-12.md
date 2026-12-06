@@ -5,7 +5,7 @@
 
 ## 結論
 
-- 対象はスマホが実際に見ている **agentrouter プロファイル**（`https://<host>:8445/`、`DSH_HOME=/home/koppe/.dsh-agentrouter`）。
+- 対象はスマホが実際に見ている **agentrouter プロファイル**（`https://<host>:8445/`、`DSH_HOME=/home/<user>/.dsh-agentrouter`）。
 - `dsh-mobile-maxxing` 1.0.6 と `dsh-ntfy-notify`（承認待ち担当）を導入。
 - プロファイルは稼働中プロセスが inotify で監視しているため、**再起動なしでホットリロードされた**（下記検証）。
 - 通知が動いていなかった原因は、`dsh-ntfy-notify` が `web` プロファイル（`:3080`）にしか入っておらず、
@@ -16,7 +16,7 @@
 | 対象 | 内容 |
 | --- | --- |
 | agentrouter プロファイル | `dsh-mobile-maxxing@1.0.6` を追加、bundle 登録済み |
-| 同上 | `dsh-ntfy-notify`（`link:/home/koppe/.dsh/plugins/dsh-ntfy-notify`）を追加、bundle 登録済み |
+| 同上 | `dsh-ntfy-notify`（`link:/home/<user>/.dsh/plugins/dsh-ntfy-notify`）を追加、bundle 登録済み |
 | `cordis.patch.yml` | 末尾に `ntfy-notify` 行（承認待ちのみ通知）を追加 |
 | `scripts/backup-offsite.sh` | `~/.dsh-agentrouter/dsh-mobile-maxxing` をバックアップ対象へ追加 |
 | web プロファイル | **未変更**（PC 側の ntfy / web-ui-notify はそのまま） |
@@ -26,7 +26,7 @@
 ```text
 ~/.dsh/plugins/artifacts/dsh-mobile-maxxing-1.0.6.tgz
 sha256: bcede97dca44fd5c03df406a5f622dfb2ae63aa4561792ccc6993139fb8ee248
-profile 依存: "dsh-mobile-maxxing": "file:/home/koppe/.dsh/plugins/artifacts/dsh-mobile-maxxing-1.0.6.tgz"
+profile 依存: "dsh-mobile-maxxing": "file:/home/<user>/.dsh/plugins/artifacts/dsh-mobile-maxxing-1.0.6.tgz"
 ```
 
 補足: pnpm が GitHub Releases を直接取得すると TLS エラー
@@ -142,7 +142,7 @@ PWA が前面にある間は通知が出るが、背面・終了時には OS 通
 ### 注意
 
 - 修正は `node_modules`（tarball 由来）にのみ適用。プロファイル再インストール時は再適用が必要。
-- 原本 tarball は `/home/koppe/.dsh/plugins/artifacts/dsh-mobile-maxxing-1.0.6.tgz`。
+- 原本 tarball は `/home/<user>/.dsh/plugins/artifacts/dsh-mobile-maxxing-1.0.6.tgz`。
 
 ## 追記: Web Push が実機で届かないため ntfy へ切替（2026-11-15）
 
@@ -162,7 +162,7 @@ PWA が前面にある間は通知が出るが、背面・終了時には OS 通
 
 - `1.0.6` → `1.0.9` へ更新（上流 [v1.0.9](https://github.com/kuraneko1/dsh-mobile-maxxing/releases/tag/v1.0.9)、2026-11-18 公開）。
   DSH `0.2.2-rc.4` 対応、描画軽量化、横断バグ修正を含む。稼働中の DSH は `0.2.2-rc.5`。
-- 新 tarball: `/home/koppe/.dsh/plugins/artifacts/dsh-mobile-maxxing-1.0.9.tgz`
+- 新 tarball: `/home/<user>/.dsh/plugins/artifacts/dsh-mobile-maxxing-1.0.9.tgz`
   （sha256 `74153369b243d4f1952317b8e31ee845df03d77e913922b6680ee337058aebfd`、リリースの `SHA256SUMS` と一致）。
 - プロファイル依存を `file:` で差し替え（`dsh plugin --profile agentrouter add file:…`）。
   `pnpm-lock.yaml` も 1.0.9 に更新。`cordis.patch.yml` は未変更。
@@ -172,7 +172,7 @@ PWA が前面にある間は通知が出るが、背面・終了時には OS 通
 - 1.0.6 に手で当てていた `notify/host.js` の PR #150 相当の修正
   （`agents.roots()` 廃止に伴う root 判定）は v1.0.9 に上流反映済み（`isRootSession()`）。
   再適用は不要で、更新によりローカル差分は解消された。
-- 旧ファイルは `/home/koppe/.dsh-agentrouter/backups/manual-20261120-mobile-maxxing-109/` に退避。
+- 旧ファイルは `/home/<user>/.dsh-agentrouter/backups/manual-20261120-mobile-maxxing-109/` に退避。
 
 ### 検証
 
@@ -193,7 +193,7 @@ PWA が前面にある間は通知が出るが、背面・終了時には OS 通
 
 ```sh
 cd ~/.dsh-agentrouter/profiles/agentrouter
-dsh plugin --profile agentrouter add file:/home/koppe/.dsh/plugins/artifacts/dsh-mobile-maxxing-1.0.6.tgz
+dsh plugin --profile agentrouter add file:/home/<user>/.dsh/plugins/artifacts/dsh-mobile-maxxing-1.0.6.tgz
 systemctl --user restart dsh-web-agentrouter.service
 ```
 
@@ -218,14 +218,14 @@ systemctl --user restart dsh-web-agentrouter.service
 
 ### 成果物と検証
 
-- ソース: `/home/koppe/document/deepseek-harness/default-workspace/.scratch/dsh-mobile-maxxing`
+- ソース: `/home/<user>/document/deepseek-harness/default-workspace/.scratch/dsh-mobile-maxxing`
   （ローカルコミット `901055b`、上流 `origin/main` は v1.0.9 のまま、push はしない）。
-- tarball: `/home/koppe/.dsh/plugins/artifacts/dsh-mobile-maxxing-1.0.9-local.1.tgz`
+- tarball: `/home/<user>/.dsh/plugins/artifacts/dsh-mobile-maxxing-1.0.9-local.1.tgz`
   （sha256 `5c113e30204d2ae749e9566b7bf7b03c2a7b3654b25fe2d3a25a07739d5a3f4c`）。
 - `npm test`: 866 tests / 851 pass / 0 fail / 15 skip。
   `npm run check:locale:generated`: OK。`dsh --profile agentrouter --dump-config`: exit 0。
 - 設定エクスポート同期済み（`dsh-config-export` コミット `f677d88`、push 済み）。
-- 旧版退避: `/home/koppe/.dsh-agentrouter/backups/manual-20261120-mobile-maxxing-local1/`。
+- 旧版退避: `/home/<user>/.dsh-agentrouter/backups/manual-20261120-mobile-maxxing-local1/`。
 
 ### 反映とロールバック
 
@@ -234,7 +234,7 @@ systemctl --user restart dsh-web-agentrouter.service
 
 ```sh
 cd ~/.dsh-agentrouter/profiles/agentrouter
-dsh plugin --profile agentrouter add file:/home/koppe/.dsh/plugins/artifacts/dsh-mobile-maxxing-1.0.9.tgz
+dsh plugin --profile agentrouter add file:/home/<user>/.dsh/plugins/artifacts/dsh-mobile-maxxing-1.0.9.tgz
 systemctl --user restart dsh-web-agentrouter.service
 ```
 
@@ -251,14 +251,14 @@ systemctl --user restart dsh-web-agentrouter.service
 
 ### 成果物と検証
 
-- ソース: `/home/koppe/document/deepseek-harness/default-workspace/.scratch/dsh-mobile-maxxing`
+- ソース: `/home/<user>/document/deepseek-harness/default-workspace/.scratch/dsh-mobile-maxxing`
   （ローカルコミット `0a6b7fb`、上流 `origin/main` は v1.0.9 のまま、push はしない）。
-- tarball: `/home/koppe/.dsh/plugins/artifacts/dsh-mobile-maxxing-1.0.9-local2.tgz`
+- tarball: `/home/<user>/.dsh/plugins/artifacts/dsh-mobile-maxxing-1.0.9-local2.tgz`
   （sha256 `3a0e307d788dfcd1361b906e0d4cc0643a751126d5225fd15ffe779d184ee259`）。
 - `npm test`: 869 tests / 866 pass / 0 fail / 3 skip。`npm run check:locale:generated`: OK。
   `dsh --profile agentrouter --dump-config`: exit 0。
 - 設定エクスポート同期済み（`dsh-config-export` コミット `e0ce7c9`、push 済み）。
-- 旧版の退避: `/home/koppe/.dsh-agentrouter/backups/manual-20261121-mobile-maxxing-local2/`。
+- 旧版の退避: `/home/<user>/.dsh-agentrouter/backups/manual-20261121-mobile-maxxing-local2/`。
 
 ### バージョン表記
 
@@ -271,6 +271,6 @@ systemctl --user restart dsh-web-agentrouter.service
 
 ```sh
 cd ~/.dsh-agentrouter/profiles/agentrouter
-dsh plugin --profile agentrouter add file:/home/koppe/.dsh/plugins/artifacts/dsh-mobile-maxxing-1.0.9-local.1.tgz
+dsh plugin --profile agentrouter add file:/home/<user>/.dsh/plugins/artifacts/dsh-mobile-maxxing-1.0.9-local.1.tgz
 systemctl --user restart dsh-web-agentrouter.service
 ```

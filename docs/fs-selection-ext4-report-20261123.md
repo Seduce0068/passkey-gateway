@@ -106,10 +106,10 @@ status: verified
 
 - `verify-backup.sh` が `~/.config/opencode/skills/*/SKILL.md`（存在しない）を期待しており、毎日の検証が `FAIL: repos content (AGENTS=1
   SKILL=0)` となっていた
-- スキル正本は `~/.agents/skills/`（74 個）。`backup-offsite.sh` の tar 対象に `home/koppe/.agents/skills` を追加し、`verify-backup.sh`
+- スキル正本は `~/.agents/skills/`（74 個）。`backup-offsite.sh` の tar 対象に `home/<user>/.agents/skills` を追加し、`verify-backup.sh`
   のパスを修正＋閾値を `>= 1` に変更
 - 新規バックアップ `auto-20261123-153638`（2.2 GiB）を作成し、修正後スクリプトで **`== PASS (AGENTS=1 SKILL=67 leak=0)`** を確認
-- root 実行時に所有権が root になる問題も `chown koppe:koppe` で解消
+- root 実行時に所有権が root になる問題も `chown <user>:<user>` で解消
 - `dsh-config-export` へ同期し、`git commit 1216a5e` / push 完了
 
 **残る未確認**: 実際のリストア訓練は未実施（SHA256 / tar 構造 / DB integrity の検証は PASS 済み）。

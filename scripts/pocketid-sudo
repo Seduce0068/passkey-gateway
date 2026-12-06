@@ -67,7 +67,7 @@ def get_json(url):
 
 
 def notify_user(url, code):
-    """koppeのデスクトップへ通知し、ブラウザで承認ページを開く（失敗しても続行）"""
+    """<user>のデスクトップへ通知し、ブラウザで承認ページを開く（失敗しても続行）"""
     import subprocess
     env = {
         "PATH": "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
@@ -75,10 +75,10 @@ def notify_user(url, code):
         "WAYLAND_DISPLAY": "wayland-0",
         "DISPLAY": ":1",
         "DBUS_SESSION_BUS_ADDRESS": "unix:path=/run/user/1000/bus",
-        "HOME": "/home/koppe",
-        "USER": "koppe",
+        "HOME": "/home/<user>",
+        "USER": "<user>",
     }
-    base = ["/usr/sbin/runuser", "-u", "koppe", "--", "/usr/bin/env"]
+    base = ["/usr/sbin/runuser", "-u", "<user>", "--", "/usr/bin/env"]
     try:
         subprocess.run(base + [f"{k}={v}" for k, v in env.items()] +
                        ["notify-send", "Pocket ID パスキー承認",
@@ -140,7 +140,7 @@ def main():
         return 1
     # sudo対象ユーザー確認
     pam_user = os.environ.get("PAM_USER", "")
-    if pam_user and pam_user != "koppe":
+    if pam_user and pam_user != "<user>":
         show(f"pocketid-sudo: ユーザー {pam_user} は対象外です")
         return 1
 

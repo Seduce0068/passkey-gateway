@@ -155,7 +155,7 @@ DSHはパスキーとは別に起動トークンを要求する（二段目・�
 ## 19. sudo縮小 第1段階 と 冷間起動の再検証（2026-11-08 16:51）
 
 - `/etc/sudoers.d/50-dsh-root-helper` を追加（加算のみ）。`visudo -c` OK、helper実動作OK。
-  `99-koppe-nopasswd` は維持。詳細: `docs/sudoers-stage1.md`
+  `99-<user>-nopasswd` は維持。詳細: `docs/sudoers-stage1.md`
 - 冷間起動試験を最終構成で再実行: **unit のみで1秒復旧**（result=1, HEALTHY）。
   - 途中の「UNIT FAILED」は試験スクリプトの健康判定が `/setup` 200 前提で古かったため。判定を修正して再試験し成功。
 - 現状: ゲート ping 200×3、`/` 302、`:8445` 302、`:8443` discovery 200。
@@ -168,7 +168,7 @@ DSHはパスキーとは別に起動トークンを要求する（二段目・�
 
 ## 21. バックアップの完全性向上（2026-11-08 17:16）
 
-- sudoers方針（50-dsh-root-helper / 99-koppe-nopasswd）を `config.tar.gz` の `sudoers.d/` に同梱。
+- sudoers方針（50-dsh-root-helper / 99-<user>-nopasswd）を `config.tar.gz` の `sudoers.d/` に同梱。
 - 実装: helper に `collect-sudoers` を追加（ユーザー所有0600で退避）。tarは複数 `-C` で同梱。
 - 途中、`tar -rf` でgzipへ追記しようとして失敗（不正な方法）→ 正しい方法へ修正。
 - 既存 `auto-*` 5世代すべて `tar -tzf` 整合性OKを確認。
@@ -197,7 +197,7 @@ DSHはパスキーとは別に起動トークンを要求する（二段目・�
 
 - **opencode**: `service set hostname 127.0.0.1` → restart。待受は **127.0.0.1:49374** のみ（tailnet IPから接続不可）。
   日常点検に「bind=loopback」を追加。
-- **Timeshift前提作業**: 外付け `sdb2` の `vm_backup`（2.0G）を `/home/koppe/vm_backup-archive-20261108/` へ退避。
+- **Timeshift前提作業**: 外付け `sdb2` の `vm_backup`（2.0G）を `/home/<user>/vm_backup-archive-20261108/` へ退避。
   **フォーマットは未実施**（明示承認待ち）。
 - **バックアップ強化**: 週次→**毎日04:00**、保持**10世代**へ（`KEEP=10`）。直近実行 8.6M・検証OK。
 - 現状は全ゲート正常（302/302/200、ping 200×3）。
@@ -223,7 +223,7 @@ DSHはパスキーとは別に起動トークンを要求する（二段目・�
 
 ## 27. dockerグループ分離の準備（2026-11-08 18:31）
 
-- 実測: `koppe` は docker グループ所属で、`docker run` は **root** として実行される（残余リスク）。
+- 実測: `<user>` は docker グループ所属で、`docker run` は **root** として実行される（残余リスク）。
 - ゲート一式のみがユーザー側docker依存であることを確認。
 - 移行スクリプト `scripts/migrate-to-system-service.sh` を用意（システムunit化＋dockerグループ解除＋
   失敗時ロールバック）。**root実行が必要**なため、ユーザーの1コマンドで適用する。
@@ -234,7 +234,7 @@ DSHはパスキーとは別に起動トークンを要求する（二段目・�
 - ユーザーの実行により移行スクリプト適用済み。
   - `/etc/systemd/system/dsh-passkey-stack.service` 作成・**enabled/active**（rootでゲート起動）
   - user unit は **disabled/inactive**
-  - `koppe` は **dockerグループから削除**（DB: `docker:x:129:` メンバーなし）
+  - `<user>` は **dockerグループから削除**（DB: `docker:x:129:` メンバーなし）
   - helper に `restart-stack` 追加、watchdog はシステムunit再起動に対応
 - 検証: ゲート ping 200×3、入口302/302/200。helper再起動 → **1秒復旧**。
 - 注意: 現在のシェルは再ログインまで旧グループを保持する場合がある。手動docker操作はsudoパスワードが必要。
@@ -303,7 +303,7 @@ DSHはパスキーとは別に起動トークンを要求する（二段目・�
 
 ## 36. 未cloneリポジトリのクローン（2026-11-08 22:16）
 
-- 未clone 5件を `/home/koppe/repos/onoderakeita/` にクローン:
+- 未clone 5件を `/home/<user>/repos/onoderakeita/` にクローン:
   `-rustscript`→`rustscript`, `X-Twitter-Search-and-Timeline-Mute`, `workflows`,
   `OpenCodeRust`, `opencode`（合計 約795MB、privateもトークン認証で成功）。
 - 棚卸しの「未clone」は **0件** に解消。
@@ -365,14 +365,14 @@ DSHはパスキーとは別に起動トークンを要求する（二段目・�
 
 ## 43. OpenCodeRustの所在整理（2026-11-08 23:52）
 
-- ユーザーの実リポジトリ（開発用）: `/home/koppe/ドキュメント/作業用/opencode_opencoderust/opencoderust/OpenCodeRust`
+- ユーザーの実リポジトリ（開発用）: `/home/<user>/ドキュメント/作業用/opencode_opencoderust/opencoderust/OpenCodeRust`
   - origin=`onoderakeita/OpenCodeRust`, upstream=`ChrisFeldmeier/OpenCodeRust`
   - master `98eeec0`・クリーン・同期済み。
-- 棚卸しが以前扱っていた `/home/koppe/OpenCodeRust` は**上流のみのクローン**（ユーザーのリポジトリではない）。
+- 棚卸しが以前扱っていた `/home/<user>/OpenCodeRust` は**上流のみのクローン**（ユーザーのリポジトリではない）。
   先のopencode.jsonc復元はこの上流クローン内の話で、ユーザーのリポジトリには影響なし。
 - 棚卸しスクリプトに実際の開発パスを追加し、**重複クローン検出**を実装。
   - 重複: `onoderakeita/OpenCodeRust`（reposクローン + 開発クローン）、`onoderakeita/jarvis`（2箇所）。
-- 私が作った `/home/koppe/repos/onoderakeita/OpenCodeRust` は冗長（削除候補）。
+- 私が作った `/home/<user>/repos/onoderakeita/OpenCodeRust` は冗長（削除候補）。
 
 ## 44. OpenCodeRust forkブランチの後片付け（2026-11-08 23:57）
 
@@ -385,9 +385,9 @@ DSHはパスキーとは別に起動トークンを要求する（二段目・�
 
 ## 45. 重複OpenCodeRustクローンの削除（2026-11-09 00:00）
 
-- 削除: `/home/koppe/OpenCodeRust`（上流のみ・3.0G）と `/home/koppe/repos/onoderakeita/OpenCodeRust`（冗長・7.2M）。
+- 削除: `/home/<user>/OpenCodeRust`（上流のみ・3.0G）と `/home/<user>/repos/onoderakeita/OpenCodeRust`（冗長・7.2M）。
 - ローカルの `fix/unused-imports` ブランチも同時に消滅（fork側からは既に削除済み）。
-- 開発用 `/home/koppe/ドキュメント/作業用/opencode_opencoderust/opencoderust/OpenCodeRust` は
+- 開発用 `/home/<user>/ドキュメント/作業用/opencode_opencoderust/opencoderust/OpenCodeRust` は
   HEAD `98eeec0`・未コミット0で**無傷**を確認。
 - 棚卸し: 未コミット0 / 未push 0 / 未clone 0。重複はjarvisのみ（意図的な二重管理）。
 
@@ -403,7 +403,7 @@ DSHはパスキーとは別に起動トークンを要求する（二段目・�
 ## 47. ~/jarvis の削除（2026-11-09 00:07）
 
 - `~/jarvis`（2.7G）を削除。削除前確認: 未コミット0・未push0・GitHub masterと一致（`9602fbf`）。
-- 代替クローン `/home/koppe/ドキュメント/作業用/jarvis/jarvis` は維持し、**最新へfast-forward**。
+- 代替クローン `/home/<user>/ドキュメント/作業用/jarvis/jarvis` は維持し、**最新へfast-forward**。
 - バックアップ対象から `~/jarvis` を除外（GitHubで保全済みのため）。重複クローンは0に。
 - ディスク: 113G空き（約2.7G解放）。
 
@@ -772,7 +772,7 @@ DSHはパスキーとは別に起動トークンを要求する（二段目・�
 
 ## 82. sudo実態の確認と検証サービス実起動（2026-11-09 03:03）
 
-- sudo実態: koppeは**sudoグループでパスワード付き全権sudo可能**（`(ALL : ALL) ALL`）。
+- sudo実態: <user>は**sudoグループでパスワード付き全権sudo可能**（`(ALL : ALL) ALL`）。
   NOPASSWDは`dsh-root-helper`とapt/snapのみ。runbookに前提を明記。
 - バックアップ検証サービスを**実起動テスト**: `inactive/success/exit0`、ログにPASS追記。
 - `dsh-config/environment/environment.md` は最新（kernel 7.0.0-43 / DSH 0.2.2-rc.1）で更新不要。
@@ -1159,7 +1159,7 @@ DSHはパスキーとは別に起動トークンを要求する（二段目・�
 
 - 顔認証失敗の原因: カメラは正常（IR/GREY）だが**顔がフレームに無い**（dlib検出0件）。
   映像は部屋向き。IR LEDは不可視（赤い光が見えないのは異常ではない）。
-- パスキーsudo exit1の原因: **`pam_exec`の既定は実UID（koppe）実行**。`seteuid`が必要。
+- パスキーsudo exit1の原因: **`pam_exec`の既定は実UID（<user>）実行**。`seteuid`が必要。
 - 修正版スクリプト・インストーラ・`apply-passkey-sudo-fix.sh`（乾燥実行既定）を用意。
   PAM順序は「顔→パスキー→パスワード」、howdy timeout 20秒へ変更する内容。
 - Pocket ID公開クライアントはdevice authorize 200を確認済み。
@@ -1245,7 +1245,7 @@ DSHはパスキーとは別に起動トークンを要求する（二段目・�
   - config: `.dsh/.credentials.yaml`、`.dsh/certs/key.pem`、`pocket-id.env`、`oauth2-proxy.env`、DB WAL等
 - **対策**: 除外パターン追加、全10世代から除去（repos 1444件/config 14件）、
   SHA256SUMS再生成、全世代PASS、verifyに秘密検出を追加、`.orig`削除。
-- Timeshiftは`/home/koppe/**`除外で影響なし。
+- Timeshiftは`/home/<user>/**`除外で影響なし。
 - **残**: GITHUB_MCP_TOKENは有効なままなので失効・再発行が必要。他のAPIキーも計画的にローテーション。
 - 詳細: `docs/backup-secret-hygiene.md`
 

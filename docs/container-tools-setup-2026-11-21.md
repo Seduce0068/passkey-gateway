@@ -8,7 +8,7 @@ generated: 2026-11-21T15:44:44+09:00
 
 ## 概要
 
-Ubuntu 26.04.1 LTS（x86_64、ユーザー `koppe`）に OpenTofu と Kiri を導入し、
+Ubuntu 26.04.1 LTS（x86_64、ユーザー `<user>`）に OpenTofu と Kiri を導入し、
 既存の Docker と併用できる状態にした記録。作業日は 2026-11-21。
 
 ## 導入したもの
@@ -28,7 +28,7 @@ Kiri の `.deb` は配布元の `SHA256SUMS-linux` と照合してから導入�
 mise use -g opentofu@latest
 # Kiri 公式インストーラの内容を確認してから、root 権限で実行
 bash /tmp/kiri-install.sh
-sudo kiri host-access koppe
+sudo kiri host-access <user>
 ```
 
 root 権限が必要な 2 コマンドは
@@ -38,8 +38,8 @@ Pocket ID の device flow で承認した。
 ## 設定結果
 
 - `kiri.service` は enabled で active。
-- グループ `kiri`（gid 980）に `koppe` が所属。
-- グループ `docker`（gid 129）にも `koppe` が所属（既存）。
+- グループ `kiri`（gid 980）に `<user>` が所属。
+- グループ `docker`（gid 129）にも `<user>` が所属（既存）。
 - ソケットは分離している。
   - 既存 Docker: `/run/docker.sock`（root:docker）
   - Kiri: `/run/kiri/docker.sock`（root:kiri）

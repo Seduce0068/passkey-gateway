@@ -82,14 +82,14 @@ export SSL_CERT_FILE="$PREFIX/etc/tls/cert.pem"
 ```text
 Host pc
   HostName ssh.serpent.pp.ua
-  User koppe
+  User <user>
   ProxyCommand sh -c 'set -a; . ~/.config/cloudflared/termux-ssh.env; export SSL_CERT_FILE="$PREFIX/etc/tls/cert.pem"; exec proot -b "$PREFIX/etc/resolv.conf:/etc/resolv.conf" cloudflared access ssh --hostname %h'
   ServerAliveInterval 30
   ServerAliveCountMax 3
 
 Host pc-lan
   HostName 192.168.128.111
-  User koppe
+  User <user>
   ServerAliveInterval 30
   ServerAliveCountMax 3
 ```
@@ -113,7 +113,7 @@ set -a; . ~/.config/cloudflared/termux-ssh.env; set +a
 proot -b "$PREFIX/etc/resolv.conf:/etc/resolv.conf" \
   cloudflared access tcp --hostname ssh.serpent.pp.ua --url 127.0.0.1:2223
 # 別セッション
-ssh -p 2223 koppe@127.0.0.1
+ssh -p 2223 <user>@127.0.0.1
 ```
 
 既に 2222 を使っているプロセスがあると `address already in use` になる。`pkill -f cloudflared` で止めるか、別ポートを使う。
@@ -136,7 +136,7 @@ ssh -p 2223 koppe@127.0.0.1
 ## 注意
 
 - サービス トークンは端末に保存される。端末を紛失したら Access 側で即削除する。
-- 自宅 LAN 内は従来どおり `ssh koppe@192.168.128.111`（UFW で許可）。
+- 自宅 LAN 内は従来どおり `ssh <user>@192.168.128.111`（UFW で許可）。
 
 ## 関連
 

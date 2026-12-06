@@ -37,7 +37,7 @@
   → GitHub Settings → Developer settings → Tokens で失効/再発行し、`dsh.env`更新
 - `dsh.env`の他のAPIキー（使用しているもの）: 同様に露出していたため計画的にローテーション
   - OPENCODE_GO / DEEPAI（新キー済）/ OLLAMA_CLOUD / NVIDIA / ZAI / ORCAROUTER / AGENTROUTER / DEEPSEEK
-- Timeshiftは`/home/koppe/**`除外のため対象外（確認済み）
+- Timeshiftは`/home/<user>/**`除外のため対象外（確認済み）
 
 ## 確認コマンド
 

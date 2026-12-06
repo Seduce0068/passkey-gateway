@@ -2,9 +2,9 @@
 
 対象:
 
-- DSH `0.2.2-rc.1`（`/home/koppe/.npm-global/lib/node_modules/@deepseek-ai/dsh`）
+- DSH `0.2.2-rc.1`（`/home/<user>/.npm-global/lib/node_modules/@deepseek-ai/dsh`）
 - opencode `v2.2.6`（インストール済み。最新は `v2.2.7` / 2026-11-10）
-- opencode ソース clone `v2.2.5`（`/home/koppe/ドキュメント/作業用/opencode`、2026-10-31）
+- opencode ソース clone `v2.2.5`（`/home/<user>/ドキュメント/作業用/opencode`、2026-10-31）
 - v2.2.6 のリリースノート、インストール済みバイナリ内の文字列、npm/GitHub の公開情報
 
 ## 結論

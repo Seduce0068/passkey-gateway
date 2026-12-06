@@ -64,7 +64,7 @@ for p in 1 2 3 4 5 7; do
     "$(cat /sys/block/nvme0n1/nvme0n1p$p/size)"
 done
 echo '=== マウント状態 ==='
-findmnt /run/media/koppe/Windows /boot/efi
+findmnt /run/media/<user>/Windows /boot/efi
 echo '=== EFI エントリ ==='
 efibootmgr | grep -E 'Boot0000|Boot0005|BootOrder'
 echo '=== バックアップの存在 ==='
@@ -90,12 +90,12 @@ B=/mnt/timeshift/windows-rescue-20261118/backup
 URLFILE=/tmp/agent-sudo-p4-unmount.url
 ./passkey-gateway/scripts/agent-sudo.sh "$URLFILE" -- bash -c '
   set -e
-  if mountpoint -q /run/media/koppe/Windows; then
-    fuser -vm /run/media/koppe/Windows || true
-    lsof +f -- /run/media/koppe/Windows || true
-    umount /run/media/koppe/Windows
+  if mountpoint -q /run/media/<user>/Windows; then
+    fuser -vm /run/media/<user>/Windows || true
+    lsof +f -- /run/media/<user>/Windows || true
+    umount /run/media/<user>/Windows
   fi
-  mountpoint -q /run/media/koppe/Windows && { echo "ABORT: still mounted"; exit 1; } || true
+  mountpoint -q /run/media/<user>/Windows && { echo "ABORT: still mounted"; exit 1; } || true
   echo UNMOUNT_OK
 '
 echo "exit=$?"
@@ -175,7 +175,7 @@ grep -i windows /boot/grub/grub.cfg || echo 'Windows エントリなし'
 
 1. GPT 復元: `sgdisk -l /mnt/timeshift/windows-rescue-20261118/backup/nvme0n1-gpt.bak /dev/nvme0n1`（要 root・破壊的、ユーザー承認必須）
 2. EFI 復元: `tar xzf .../efi-microsoft.tgz -C /boot/efi` + `efibootmgr` で Boot0000 を再作成
-3. データ復元: `rsync -a .../Desktop/ /run/media/koppe/Windows/Users/<user>/Desktop/`（マウント先が無ければ新規作成）
+3. データ復元: `rsync -a .../Desktop/ /run/media/<user>/Windows/Users/<user>/Desktop/`（マウント先が無ければ新規作成）
 
 ## 今回の範囲外
 

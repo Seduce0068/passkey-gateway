@@ -25,7 +25,7 @@ Android 実機を占有せずに DSH Web GUI のモバイル表示を確認す�
 ## 前提
 
 - `/dev/kvm` が読める（無いと実用速度にならない）
-- SDK: `/home/koppe/.local/share/android-sdk`（`ANDROID_SDK_ROOT` で上書き可）
+- SDK: `/home/<user>/.local/share/android-sdk`（`ANDROID_SDK_ROOT` で上書き可）
 - AVD: `orb_api36`（`system-images/android-36/google_apis/x86_64`）
 - Chrome: `com.android.chrome`（AVD に同梱）
 - `scrcpy`（任意。ウィンドウを出さない運用で GUI を操作する場合）

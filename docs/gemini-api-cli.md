@@ -72,7 +72,7 @@ PATH:    あり
 ### `gemini-api`（Gemini API CLI）
 
 ```text
-path:    /home/koppe/.local/share/mise/installs/go/1.26.11/bin/gemini-api
+path:    /home/<user>/.local/share/mise/installs/go/1.26.11/bin/gemini-api
 version: 0.5.1
 PATH:    あり（mise の Go bin）
 ```

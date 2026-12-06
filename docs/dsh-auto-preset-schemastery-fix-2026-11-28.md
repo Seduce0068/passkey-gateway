@@ -18,14 +18,14 @@ verified:
 dsh: warning: 1 entry did not activate
 auto-preset (@local/dsh-auto-preset): failed to import:
 Error [ERR_MODULE_NOT_FOUND]: Cannot find package '@deepseek-ai/schemastery'
-imported from /home/koppe/document/deepseek-harness/default-workspace/dsh-auto-preset/index.js
+imported from /home/<user>/document/deepseek-harness/default-workspace/dsh-auto-preset/index.js
 ```
 
 ## 原因
 
 - `~/.dsh/profiles/web/package.json` で
   `@local/dsh-auto-preset` は
-  `link:/home/koppe/document/deepseek-harness/default-workspace/dsh-auto-preset`。
+  `link:/home/<user>/document/deepseek-harness/default-workspace/dsh-auto-preset`。
 - `index.js` は `import z from '@deepseek-ai/schemastery'` を使う（Config スキーマ定義）。
 - しかし link 先のプラグイン配下に `node_modules` が無く、
   workspace 直下にも `@deepseek-ai/schemastery` は無い。
@@ -39,8 +39,8 @@ AGENTS.md の「link バンドルは依存が解決されないことがある�
 既存の `dsh-ntfy-notify` と同じ方式で、プラグイン配下に `node_modules` の symlink を追加。
 
 ```bash
-ln -s /home/koppe/.npm-global/lib/node_modules/@deepseek-ai/dsh/node_modules \
-  /home/koppe/document/deepseek-harness/default-workspace/dsh-auto-preset/node_modules
+ln -s /home/<user>/.npm-global/lib/node_modules/@deepseek-ai/dsh/node_modules \
+  /home/<user>/document/deepseek-harness/default-workspace/dsh-auto-preset/node_modules
 ```
 
 `package.json` の `dependencies` は空のまま（`dsh-ntfy-notify` も同様）。

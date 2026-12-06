@@ -174,7 +174,7 @@ tar xzf "$B/opencode-config.tar.gz" -C ~/.config/opencode
 | `~/.dsh-agentrouter`（:3081） | `~/.dsh-agentrouter/cordis.patch.yml` | web=9 preset / headless=5 preset、エラー 0 |
 
 `:3080` は `systemctl --user restart dsh-web.service` で再起動し、新プロセス
-（DSH_HOME=/home/koppe/.dsh、PID 2838446）で HTTP 401（パスキーゲート）まで正常を確認。
+（DSH_HOME=/home/<user>/.dsh、PID 2838446）で HTTP 401（パスキーゲート）まで正常を確認。
 `:3081` は本セッションが稼働中のため未再起動（次回起動時に反映）。
 
 ### プリセット本文の一致検証

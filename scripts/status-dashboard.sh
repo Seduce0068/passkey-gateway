@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # 現在の運用状況を1ページに集約（docs/STATUS.md）
 set -uo pipefail
-root=/home/koppe/document/deepseek-harness/default-workspace/passkey-gateway
+root=/home/<user>/document/deepseek-harness/default-workspace/passkey-gateway
 out="$root/docs/STATUS.md"
 export XDG_RUNTIME_DIR=/run/user/1000 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus
 now=$(date -Is)
@@ -48,8 +48,8 @@ echo "## パッチ（承認待ち）"
 bash "$root/docs/agents-skills-review-proposals/validate.sh" 2>/dev/null | grep -E 'READY|result' | sed 's/^/    /'
 echo
 echo "## リポジトリ"
-for r in /home/koppe/document/deepseek-harness/default-workspace/dsh-config-export \
-         /home/koppe/ドキュメント/作業用/jarvis/jarvis /home/koppe/.config/opencode; do
+for r in /home/<user>/document/deepseek-harness/default-workspace/dsh-config-export \
+         /home/<user>/ドキュメント/作業用/jarvis/jarvis /home/<user>/.config/opencode; do
   printf -- '- %s: uncommitted=%s unpushed=%s\n' "$(basename "$r")" \
     "$(git -C "$r" status --porcelain | wc -l)" "$(git -C "$r" rev-list --count '@{u}..HEAD' 2>/dev/null)"
 done
@@ -58,8 +58,8 @@ echo "## タイマー次回"
 systemctl --user list-timers --all --no-pager 2>/dev/null | grep -E 'dsh-' | awk '{print "- "$3" "$4" "$5" "$NF}' | head -n 6
 echo
 echo "## jarvisデプロイ"
-if [ -x /home/koppe/ドキュメント/作業用/jarvis/jarvis/infra/scripts/check-deploy-drift.sh ]; then
-  bash /home/koppe/ドキュメント/作業用/jarvis/jarvis/infra/scripts/check-deploy-drift.sh 2>/dev/null | tail -n1 | sed 's/^/    /'
+if [ -x /home/<user>/ドキュメント/作業用/jarvis/jarvis/infra/scripts/check-deploy-drift.sh ]; then
+  bash /home/<user>/ドキュメント/作業用/jarvis/jarvis/infra/scripts/check-deploy-drift.sh 2>/dev/null | tail -n1 | sed 's/^/    /'
 fi
 echo
 

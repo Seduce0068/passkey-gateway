@@ -83,7 +83,7 @@ node <workspace>/.scratch/dsh-source/apps/cli/lib/bin.js --version
 1. `.scratch/dsh-source` で永続化層を変更する
 2. `pnpm run build:official`（クライアントを触った場合）でビルドする
 3. **グローバルツリーを触らない。** ソース直起動か、専用 prefix ツリー
-   （`npm install -g --prefix /home/koppe/dsh-lab-prefix ...`）を使う
+   （`npm install -g --prefix /home/<user>/dsh-lab-prefix ...`）を使う
 4. ラボを再起動して計測する
 5. 結果が良ければ本番と同じ手順（全体再導入）で反映する
 
@@ -115,7 +115,7 @@ production の `sessions/` は read しかしない。サンプルはすべて p
 
 ```sh
 systemctl --user stop dsh-lab
-tar -C /home/koppe -cf ~/dsh-lab-$(date +%Y%m%d-%H%M%S).tar .dsh-lab
+tar -C /home/<user> -cf ~/dsh-lab-$(date +%Y%m%d-%H%M%S).tar .dsh-lab
 chmod 600 ~/dsh-lab-*.tar
 ```
 
@@ -134,7 +134,7 @@ chmod 600 ~/dsh-lab-*.tar
 `bwrap` は動作する。
 
 ラボの MainPID は `bwrap` で、実際に待ち受ける子プロセスの
-`/proc/<pid>/mountinfo` に `/home/koppe/.dsh` と `~/.dsh-agentrouter` が
+`/proc/<pid>/mountinfo` に `/home/<user>/.dsh` と `~/.dsh-agentrouter` が
 `ro` で現れることを確認している。
 
 ## 検証済み

@@ -3,6 +3,6 @@ Description=Detect missing DSH passkey gate ingress (15s sampling)
 
 [Service]
 Type=oneshot
-ExecStart=/home/koppe/document/deepseek-harness/default-workspace/passkey-gateway/scripts/gate-guard.sh
+ExecStart=%h/document/deepseek-harness/default-workspace/passkey-gateway/scripts/gate-guard.sh
 TimeoutStartSec=30
 Nice=10

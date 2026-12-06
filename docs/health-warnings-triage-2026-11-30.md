@@ -50,9 +50,9 @@ status: stable
 確認した実際の権限:
 
 ```text
-600 koppe:koppe /home/koppe/.dsh/.env
-600 koppe:koppe /home/koppe/.dsh-agentrouter/.env
-600 koppe:koppe /home/koppe/.config/opencode/dsh.env
+600 <user>:<user> /home/<user>/.dsh/.env
+600 <user>:<user> /home/<user>/.dsh-agentrouter/.env
+600 <user>:<user> /home/<user>/.config/opencode/dsh.env
 ```
 
 つまり**秘密ファイル自体は適切に保護されており**、スキャナが

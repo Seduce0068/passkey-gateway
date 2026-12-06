@@ -18,7 +18,7 @@
 | 7-23時 毎時30分 | root | anacron起動 | 正常 |
 | 毎日03:10 / 日曜03:30 | root | e2scrub | 正常 |
 | **2時間毎** | root | qpm-cli（catalog/license/verify等 6ジョブ） | 意図的導入と確認（自動upgradeの方針は要判断） |
-| 10分毎 | koppe | opencode-tab-monitor | ユーザー設定 |
+| 10分毎 | <user> | opencode-tab-monitor | ユーザー設定 |
 
 ## 3. 常駐ユーザーサービス（主要）
 

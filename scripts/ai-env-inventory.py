@@ -27,8 +27,8 @@ SKILL_PATHS = [
 ]
 ANTIGRAVITY = HOME / ".gemini/config/skills"
 PROJECT_AGENTS = [
-    Path("/home/koppe/ドキュメント/作業用/userscript/userscript/AGENTS.md"),
-    Path("/home/koppe/ドキュメント/作業用/Policy_discussion_casualconversation/AGENTS.md"),
+    Path("/home/<user>/ドキュメント/作業用/userscript/userscript/AGENTS.md"),
+    Path("/home/<user>/ドキュメント/作業用/Policy_discussion_casualconversation/AGENTS.md"),
 ]
 
 warnings: list[str] = []

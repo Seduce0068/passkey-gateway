@@ -102,7 +102,7 @@ AGENTS.md をこの実態に合わせて修正した。**実装の変更はし�
 | --- | --- | --- |
 | `verify-backup` | `dir` 未検証。`..` や絶対パスで任意位置の `SHA256SUMS` を root で読ませられる | 低 |
 | `publish-backup` | `src` が任意。`cp -a` を root で行うため `/` を渡すとディスクを埋められる | 低〜中 |
-| `collect-sudoers` | sudoers を `koppe` 所有で複製するため、root 専用ポリシーを読める | 低 |
+| `collect-sudoers` | sudoers を `<user>` 所有で複製するため、root 専用ポリシーを読める | 低 |
 
 いずれも「root で任意のファイル操作」に直結するものではないが、
 引数検証が緩い状態だった。
@@ -144,10 +144,10 @@ root で読んだ結果は次のとおり。**どちらも `NOPASSWD`**。
 
 ```text
 # 50-dsh-root-helper
-koppe ALL=(root) NOPASSWD: /usr/local/sbin/dsh-root-helper *
+<user> ALL=(root) NOPASSWD: /usr/local/sbin/dsh-root-helper *
 
 # 51-system-update
-koppe ALL=(root) NOPASSWD: /usr/bin/snap, /usr/bin/apt, /usr/bin/apt-get
+<user> ALL=(root) NOPASSWD: /usr/bin/snap, /usr/bin/apt, /usr/bin/apt-get
 ```
 
 ### この内容の意味
@@ -227,19 +227,19 @@ sudoers が引数まで縛っているかは未検証。
 
 ```text
 # 50-dsh-root-helper（9行、すべて引数なし）
-koppe ALL=(root) NOPASSWD: /usr/local/sbin/dsh-root-helper mount-disk
-koppe ALL=(root) NOPASSWD: /usr/local/sbin/dsh-root-helper umount-disk
-koppe ALL=(root) NOPASSWD: /usr/local/sbin/dsh-root-helper block-tailnet
-koppe ALL=(root) NOPASSWD: /usr/local/sbin/dsh-root-helper check-block
-koppe ALL=(root) NOPASSWD: /usr/local/sbin/dsh-root-helper restart-stack
-koppe ALL=(root) NOPASSWD: /usr/local/sbin/dsh-root-helper ufw-status
-koppe ALL=(root) NOPASSWD: /usr/local/sbin/dsh-root-helper collect-sudoers
-koppe ALL=(root) NOPASSWD: /usr/local/sbin/dsh-root-helper publish-backup
-koppe ALL=(root) NOPASSWD: /usr/local/sbin/dsh-root-helper verify-backup
+<user> ALL=(root) NOPASSWD: /usr/local/sbin/dsh-root-helper mount-disk
+<user> ALL=(root) NOPASSWD: /usr/local/sbin/dsh-root-helper umount-disk
+<user> ALL=(root) NOPASSWD: /usr/local/sbin/dsh-root-helper block-tailnet
+<user> ALL=(root) NOPASSWD: /usr/local/sbin/dsh-root-helper check-block
+<user> ALL=(root) NOPASSWD: /usr/local/sbin/dsh-root-helper restart-stack
+<user> ALL=(root) NOPASSWD: /usr/local/sbin/dsh-root-helper ufw-status
+<user> ALL=(root) NOPASSWD: /usr/local/sbin/dsh-root-helper collect-sudoers
+<user> ALL=(root) NOPASSWD: /usr/local/sbin/dsh-root-helper publish-backup
+<user> ALL=(root) NOPASSWD: /usr/local/sbin/dsh-root-helper verify-backup
 
 # 51-system-update
-koppe ALL=(root) NOPASSWD: /usr/bin/apt
-koppe ALL=(root) NOPASSWD: /usr/bin/snap
+<user> ALL=(root) NOPASSWD: /usr/bin/apt
+<user> ALL=(root) NOPASSWD: /usr/bin/snap
 ```
 
 `apt-get` は**削除した**（`system-all-update --dry-run` で `apt` しか使わないことを確認済み）。
@@ -276,10 +276,10 @@ koppe ALL=(root) NOPASSWD: /usr/bin/snap
 2個以上は拒否）。sudoers 側は**プログラムパスだけ**を並べればよい。
 
 ```text
-koppe ALL=(root) NOPASSWD: /usr/local/sbin/dsh-apt-update
-koppe ALL=(root) NOPASSWD: /usr/local/sbin/dsh-apt-upgrade
-koppe ALL=(root) NOPASSWD: /usr/local/sbin/dsh-apt-autoremove
-koppe ALL=(root) NOPASSWD: /usr/local/sbin/dsh-snap-refresh
+<user> ALL=(root) NOPASSWD: /usr/local/sbin/dsh-apt-update
+<user> ALL=(root) NOPASSWD: /usr/local/sbin/dsh-apt-upgrade
+<user> ALL=(root) NOPASSWD: /usr/local/sbin/dsh-apt-autoremove
+<user> ALL=(root) NOPASSWD: /usr/local/sbin/dsh-snap-refresh
 ```
 
 ### 検証（ラッパー経由）

@@ -6,7 +6,7 @@
 # - 書き込み後にハッシュ検証、古い世代は最大5件まで保持
 set -euo pipefail
 
-root="/home/koppe/document/deepseek-harness/default-workspace/passkey-gateway"
+root="/home/<user>/document/deepseek-harness/default-workspace/passkey-gateway"
 log="$root/docs/backup-offsite.log"
 mnt="/mnt/timeshift"
 uuid="4011f2a9-a538-4b6e-ac04-7a0fa58a6559"   # sdb1 ext4 TS-BACKUP
@@ -75,24 +75,24 @@ if ! tar -C / -czf "$stage/repos.tar.gz" \
 	--exclude='*/node_modules' --exclude='*/target' --exclude='*/dist' \
 	--exclude='*/.cache' --exclude='*/.next' --exclude='*/__pycache__' \
 	--exclude='*/venv' --exclude='*/.venv' --exclude='*/.serena/cache' \
-	--exclude='home/koppe/.config/opencode/opencode.jsonc*' \
-	--exclude='home/koppe/.config/opencode/dsh.env' \
-	--exclude='home/koppe/.config/opencode/deepai.key' \
+	--exclude='home/<user>/.config/opencode/opencode.jsonc*' \
+	--exclude='home/<user>/.config/opencode/dsh.env' \
+	--exclude='home/<user>/.config/opencode/deepai.key' \
 	--exclude='*/browser-session' --exclude='*/browser-session/*' \
 	--exclude='*.env*' \
 	--exclude='*.key' --exclude='*.pem' --exclude='*.p12' \
 	--exclude='id_rsa*' --exclude='*credentials*' \
-	"home/koppe/.config/opencode" \
-	"home/koppe/ドキュメント/作業用/-" \
-	"home/koppe/ドキュメント/作業用/Policy_discussion_casualconversation" \
-	"home/koppe/ドキュメント/作業用/rustscript/system_all_update" \
-	"home/koppe/ドキュメント/作業用/ZenzaWatch" \
-	"home/koppe/ドキュメント/作業用/userscript/userscript" \
-	"home/koppe/ドキュメント/作業用/UserScripts" \
-	"home/koppe/knowledge" \
-	"home/koppe/.agents/skills" \
-	"home/koppe/.openclaw/workspace" \
-	"home/koppe/.codex/memories" \
+	"home/<user>/.config/opencode" \
+	"home/<user>/ドキュメント/作業用/-" \
+	"home/<user>/ドキュメント/作業用/Policy_discussion_casualconversation" \
+	"home/<user>/ドキュメント/作業用/rustscript/system_all_update" \
+	"home/<user>/ドキュメント/作業用/ZenzaWatch" \
+	"home/<user>/ドキュメント/作業用/userscript/userscript" \
+	"home/<user>/ドキュメント/作業用/UserScripts" \
+	"home/<user>/knowledge" \
+	"home/<user>/.agents/skills" \
+	"home/<user>/.openclaw/workspace" \
+	"home/<user>/.codex/memories" \
 	2>"$stage/repos.err"; then
 	log_line "FAIL: repos tar; $(head -c 500 "$stage/repos.err" | tr '\n' ' ')"
 	exit 1
@@ -103,9 +103,9 @@ sudo -n /usr/local/sbin/dsh-root-helper collect-sudoers
 step=cloudflared
 # 公開経路（Tunnel の資格情報・unit・ingress）を同梱
 mkdir -p "$stage/cloudflared"
-cp -a /home/koppe/.cloudflared/config.yml "$stage/cloudflared/" 2>/dev/null || true
+cp -a /home/<user>/.cloudflared/config.yml "$stage/cloudflared/" 2>/dev/null || true
 for u in cloudflared.service cloudflared-reload.service cloudflared-config-watch.path; do
-	cp -a "/home/koppe/.config/systemd/user/$u" "$stage/cloudflared/" 2>/dev/null || true
+	cp -a "/home/<user>/.config/systemd/user/$u" "$stage/cloudflared/" 2>/dev/null || true
 done
 cp -a "$root/site.env" "$stage/cloudflared/" 2>/dev/null || true
 curl -q --noproxy '*' -s --max-time 5 http://127.0.0.1:20242/config >"$stage/cloudflared/ingress.json" 2>/dev/null || true
@@ -146,8 +146,8 @@ else
 fi
 tar -C / -czf "$stage/config.tar.gz" \
 	--warning=no-file-changed \
-	--exclude='home/koppe/.dsh/.credentials.yaml' \
-	--exclude='home/koppe/.dsh/certs' \
+	--exclude='home/<user>/.dsh/.credentials.yaml' \
+	--exclude='home/<user>/.dsh/certs' \
 	--exclude='*/.dsh/certs/*' \
 	--exclude='*.env*' --exclude='*.key' --exclude='*.pem' --exclude='*.p12' \
 	--exclude='*credentials*' \
@@ -156,40 +156,40 @@ tar -C / -czf "$stage/config.tar.gz" \
 	--exclude='usr/local/sbin/block-tailnet-opencode.sh' \
 	--ignore-failed-read \
 	$(cd / && ls -d \
-		"home/koppe/.config/systemd/user/dsh-passkey-stack.service" \
-		"home/koppe/.config/systemd/user/dsh-web.service" \
-		"home/koppe/.config/systemd/user/dsh-web-agentrouter.service" \
-		"home/koppe/.config/systemd/user/dsh-backup-offsite.service" \
-		"home/koppe/.config/systemd/user/dsh-backup-offsite.timer" \
-		"home/koppe/.config/systemd/user/dsh-passkey-watchdog.service" \
-		"home/koppe/.config/systemd/user/dsh-passkey-watchdog.timer" \
-		"home/koppe/.config/systemd/user/dsh-health-report.service" \
-		"home/koppe/.config/systemd/user/dsh-health-report.timer" \
-		"home/koppe/.config/systemd/user/dsh-github-inventory.service" \
-		"home/koppe/.config/systemd/user/dsh-github-inventory.timer" \
-		"home/koppe/.config/systemd/user/dsh-backup-verify.service" \
-		"home/koppe/.config/systemd/user/dsh-backup-verify.timer" \
-		"home/koppe/.config/systemd/user/dsh-security-scan.service" \
-		"home/koppe/.config/systemd/user/dsh-security-scan.timer" \
-		"home/koppe/.config/systemd/user/dsh-advisory-check.service" \
-		"home/koppe/.config/systemd/user/dsh-advisory-check.timer" \
+		"home/<user>/.config/systemd/user/dsh-passkey-stack.service" \
+		"home/<user>/.config/systemd/user/dsh-web.service" \
+		"home/<user>/.config/systemd/user/dsh-web-agentrouter.service" \
+		"home/<user>/.config/systemd/user/dsh-backup-offsite.service" \
+		"home/<user>/.config/systemd/user/dsh-backup-offsite.timer" \
+		"home/<user>/.config/systemd/user/dsh-passkey-watchdog.service" \
+		"home/<user>/.config/systemd/user/dsh-passkey-watchdog.timer" \
+		"home/<user>/.config/systemd/user/dsh-health-report.service" \
+		"home/<user>/.config/systemd/user/dsh-health-report.timer" \
+		"home/<user>/.config/systemd/user/dsh-github-inventory.service" \
+		"home/<user>/.config/systemd/user/dsh-github-inventory.timer" \
+		"home/<user>/.config/systemd/user/dsh-backup-verify.service" \
+		"home/<user>/.config/systemd/user/dsh-backup-verify.timer" \
+		"home/<user>/.config/systemd/user/dsh-security-scan.service" \
+		"home/<user>/.config/systemd/user/dsh-security-scan.timer" \
+		"home/<user>/.config/systemd/user/dsh-advisory-check.service" \
+		"home/<user>/.config/systemd/user/dsh-advisory-check.timer" \
 		"etc/systemd/system/block-tailnet-opencode.service" \
 		"usr/local/sbin/block-tailnet-opencode.sh" \
 		"etc/systemd/system/dsh-passkey-stack.service" \
 		"etc/systemd/system/system-all-update-boot.service.d/override.conf" \
 		"usr/local/sbin/system-all-update-wait.sh" \
 		"usr/local/sbin/dsh-root-helper" \
-		"home/koppe/document/deepseek-harness/default-workspace/passkey-gateway/trial" \
-		"home/koppe/document/deepseek-harness/default-workspace/passkey-gateway/register" \
-		"home/koppe/document/deepseek-harness/default-workspace/passkey-gateway/login-entry" \
-		"home/koppe/document/deepseek-harness/default-workspace/passkey-gateway/scripts" \
-		"home/koppe/document/deepseek-harness/default-workspace/AGENTS.md" \
-		"home/koppe/document/deepseek-harness/default-workspace/passkey-gateway/docs" \
-		"home/koppe/.dsh" \
-		"home/koppe/.dsh-agentrouter/sessions" \
-		"home/koppe/.dsh-agentrouter/storages" \
-		"home/koppe/.dsh-agentrouter/profiles" \
-		"home/koppe/.dsh-agentrouter/dsh-mobile-maxxing" 2>/dev/null) \
+		"home/<user>/document/deepseek-harness/default-workspace/passkey-gateway/trial" \
+		"home/<user>/document/deepseek-harness/default-workspace/passkey-gateway/register" \
+		"home/<user>/document/deepseek-harness/default-workspace/passkey-gateway/login-entry" \
+		"home/<user>/document/deepseek-harness/default-workspace/passkey-gateway/scripts" \
+		"home/<user>/document/deepseek-harness/default-workspace/AGENTS.md" \
+		"home/<user>/document/deepseek-harness/default-workspace/passkey-gateway/docs" \
+		"home/<user>/.dsh" \
+		"home/<user>/.dsh-agentrouter/sessions" \
+		"home/<user>/.dsh-agentrouter/storages" \
+		"home/<user>/.dsh-agentrouter/profiles" \
+		"home/<user>/.dsh-agentrouter/dsh-mobile-maxxing" 2>/dev/null) \
 	--exclude='*/node_modules' \
 	${sudoers_args[@]+"${sudoers_args[@]}"} \
 	2>"$stage/config.err"

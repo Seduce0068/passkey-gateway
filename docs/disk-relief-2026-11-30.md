@@ -21,7 +21,7 @@ status: stable
 
 ## 原因
 
-`/home/koppe/document/deepseek-harness/default-workspace/work` が 209 GB を占め、
+`/home/<user>/document/deepseek-harness/default-workspace/work` が 209 GB を占め、
 そのうち `work/dsh-gpui-client-poc/target` が **142 GB** だった。
 同ディレクトリのソースは 536 KB、`.git` は 2.9 MB しかなく、
 実体は Rust のビルド成果物だけである。
@@ -29,7 +29,7 @@ status: stable
 ## 実施
 
 ```sh
-cd /home/koppe/document/deepseek-harness/default-workspace/work/dsh-gpui-client-poc
+cd /home/<user>/document/deepseek-harness/default-workspace/work/dsh-gpui-client-poc
 cargo clean
 ```
 

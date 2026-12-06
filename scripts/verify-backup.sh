@@ -4,7 +4,7 @@
 # - tarアーカイブの破損チェック
 # - Pocket ID DB の integrity_check と主要テーブル件数
 set -uo pipefail
-root=/home/koppe/document/deepseek-harness/default-workspace/passkey-gateway
+root=/home/<user>/document/deepseek-harness/default-workspace/passkey-gateway
 log="$root/docs/backup-verify.log"
 bk="${1:-$(ls -1dt /mnt/timeshift/dsh-passkey-backup/auto-* 2>/dev/null | head -n1)}"
 fail=0

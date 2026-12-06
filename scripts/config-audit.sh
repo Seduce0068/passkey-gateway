@@ -13,8 +13,8 @@ uhome="$HOME"
 if [ "$(id -u)" -eq 0 ]; then
 	if [ -n "${SUDO_USER:-}" ] && [ -d "/home/${SUDO_USER}" ]; then
 		uhome="/home/${SUDO_USER}"
-	elif [ -d /home/koppe ]; then
-		uhome="/home/koppe"
+	elif [ -d /home/<user> ]; then
+		uhome="/home/<user>"
 	fi
 fi
 sec() { printf '\n## %s\n\n' "$1"; }

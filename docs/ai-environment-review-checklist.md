@@ -19,7 +19,7 @@ status: approved
 - 個人リポジトリの棚卸しは `docs/personal-repos-review.md` で**別レビュー**として実施する。
 
 ```bash
-cd /home/koppe/document/deepseek-harness/default-workspace/passkey-gateway
+cd /home/<user>/document/deepseek-harness/default-workspace/passkey-gateway
 python3 scripts/ai-env-inventory.py
 ```
 

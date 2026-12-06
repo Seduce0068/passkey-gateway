@@ -3,8 +3,8 @@
 ## 適用内容
 
 - **追加**: `/etc/sudoers.d/51-system-update`
-  `koppe ALL=(root) NOPASSWD: /usr/bin/snap, /usr/bin/apt, /usr/bin/apt-get`
-- **無効化**: `99-koppe-nopasswd` → `99-koppe-nopasswd.disabled`（sudoersはドット入りファイルを無視。実体は残置）
+  `<user> ALL=(root) NOPASSWD: /usr/bin/snap, /usr/bin/apt, /usr/bin/apt-get`
+- **無効化**: `99-<user>-nopasswd` → `99-<user>-nopasswd.disabled`（sudoersはドット入りファイルを無視。実体は残置）
 - **維持**: `/etc/sudoers.d/50-dsh-root-helper`（固定操作のみ）
 
 ## 検証
@@ -23,7 +23,7 @@
 ## 戻し方
 
 ```bash
-sudo mv /etc/sudoers.d/99-koppe-nopasswd.disabled /etc/sudoers.d/99-koppe-nopasswd
+sudo mv /etc/sudoers.d/99-<user>-nopasswd.disabled /etc/sudoers.d/99-<user>-nopasswd
 sudo visudo -c
 ```
 
@@ -33,6 +33,6 @@ sudo visudo -c
 
 ```bash
 sudo install -o root -g root -m 0700 \
-  /home/koppe/document/deepseek-harness/default-workspace/passkey-gateway/scripts/root-helper.sh \
+  /home/<user>/document/deepseek-harness/default-workspace/passkey-gateway/scripts/root-helper.sh \
   /usr/local/sbin/dsh-root-helper
 ```

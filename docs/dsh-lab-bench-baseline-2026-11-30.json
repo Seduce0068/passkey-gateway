@@ -1,6 +1,6 @@
 [
   {
-    "file": "--home-koppe-document-deepseek-harness-default-workspace-work-bitwarden-gpui-poc--/61b7350c-9969-423d-a937-0ad0e9857af0/session.v4.jsonl.zstd",
+    "file": "--home-<user>-document-deepseek-harness-default-workspace-work-bitwarden-gpui-poc--/61b7350c-9969-423d-a937-0ad0e9857af0/session.v4.jsonl.zstd",
     "compressedMB": 0.23,
     "plainMB": 1.1,
     "lines": 87,
@@ -11,7 +11,7 @@
     "totalMs": 7
   },
   {
-    "file": "--home-koppe-document-deepseek-harness-default-workspace-work-dsh-gpui-client-poc--/session-23f05361-bea6-4a28-94a4-670d9e805b56/session.v4.jsonl.zstd",
+    "file": "--home-<user>-document-deepseek-harness-default-workspace-work-dsh-gpui-client-poc--/session-23f05361-bea6-4a28-94a4-670d9e805b56/session.v4.jsonl.zstd",
     "compressedMB": 51.48,
     "plainMB": 166.4,
     "lines": 82324,
@@ -22,7 +22,7 @@
     "totalMs": 1220
   },
   {
-    "file": "--home-koppe-document-deepseek-harness-default-workspace-work-gpui-file-explorer--/session-3fd1dccc-1768-41cd-8bdc-70afca861399/session.v4.jsonl.zstd",
+    "file": "--home-<user>-document-deepseek-harness-default-workspace-work-gpui-file-explorer--/session-3fd1dccc-1768-41cd-8bdc-70afca861399/session.v4.jsonl.zstd",
     "compressedMB": 28.98,
     "plainMB": 90.7,
     "lines": 50737,
@@ -33,7 +33,7 @@
     "totalMs": 652
   },
   {
-    "file": "--home-koppe-~30C9~30AD~30E5~30E1~30F3~30C8-~4F5C~696D~7528-openIllustration--/session-7127e5fd-90f8-48a6-9660-5e5df8ad3902/session.v4.jsonl.zstd",
+    "file": "--home-<user>-~30C9~30AD~30E5~30E1~30F3~30C8-~4F5C~696D~7528-openIllustration--/session-7127e5fd-90f8-48a6-9660-5e5df8ad3902/session.v4.jsonl.zstd",
     "compressedMB": 45.77,
     "plainMB": 137,
     "lines": 78898,
@@ -44,7 +44,7 @@
     "totalMs": 1071
   },
   {
-    "file": "--home-koppe-~30C9~30AD~30E5~30E1~30F3~30C8-~4F5C~696D~7528-opencode_opencoderust-opencoderust-OpenCodeRust--/session-b1b3e2d8-4dcb-4367-a346-37879720056b/session.v4.jsonl.zstd",
+    "file": "--home-<user>-~30C9~30AD~30E5~30E1~30F3~30C8-~4F5C~696D~7528-opencode_opencoderust-opencoderust-OpenCodeRust--/session-b1b3e2d8-4dcb-4367-a346-37879720056b/session.v4.jsonl.zstd",
     "compressedMB": 52.1,
     "plainMB": 162.4,
     "lines": 94668,
@@ -55,7 +55,7 @@
     "totalMs": 1241
   },
   {
-    "file": "--home-koppe-~30C9~30AD~30E5~30E1~30F3~30C8-~4F5C~696D~7528-openrustbooks--/session-991c0759-c913-46b3-8b4e-ec2dbeec05f9/session.v4.jsonl.zstd",
+    "file": "--home-<user>-~30C9~30AD~30E5~30E1~30F3~30C8-~4F5C~696D~7528-openrustbooks--/session-991c0759-c913-46b3-8b4e-ec2dbeec05f9/session.v4.jsonl.zstd",
     "compressedMB": 36.51,
     "plainMB": 116.7,
     "lines": 56389,

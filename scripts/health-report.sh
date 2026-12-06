@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # 日常点検レポート。読み取りのみ。結果を docs/health.log に追記する。
 set -uo pipefail
-root="/home/koppe/document/deepseek-harness/default-workspace/passkey-gateway"
+root="/home/<user>/document/deepseek-harness/default-workspace/passkey-gateway"
 log="$root/docs/health.log"
 # ホスト名は site.env を正とする（無ければ既定値）
-[ -r /home/koppe/document/deepseek-harness/default-workspace/passkey-gateway/site.env ] && . /home/koppe/document/deepseek-harness/default-workspace/passkey-gateway/site.env
+[ -r /home/<user>/document/deepseek-harness/default-workspace/passkey-gateway/site.env ] && . /home/<user>/document/deepseek-harness/default-workspace/passkey-gateway/site.env
 H="${PUBLIC_HOST:-app.serpent.pp.ua}"
 ID_HOST="${ID_HOST:-id.serpent.pp.ua}"
 S="${SEARCH_HOST:-search.serpent.pp.ua}"
@@ -73,7 +73,7 @@ report="$(mktemp)"
 	if [ "${rc:--1}" -ge 1 ]; then ok "tunnel ready connections" "$rc"; else ng "tunnel ready connections" "${rc:--1}"; fi
 	# 証明書
 	if [ -f "$root/../.dsh/certs/cert.pem" ]; then :; fi
-	cert=/home/koppe/.dsh/certs/cert.pem
+	cert=/home/<user>/.dsh/certs/cert.pem
 	if [ -f "$cert" ]; then
 		end=$(openssl x509 -in "$cert" -noout -enddate 2>/dev/null | cut -d= -f2)
 		days=$((($(date -d "$end" +%s 2>/dev/null || echo 0) - $(date +%s)) / 86400))
@@ -85,7 +85,7 @@ report="$(mktemp)"
 	mem=$(free | awk '/^Mem:/{printf "%d", $3/$2*100}')
 	[ "$mem" -lt 90 ] && ok "memory used" "${mem}%" || wrn "memory used" "${mem}%"
 	# セッション一覧スナップショットのディスク使用量（4GB超で警告、5GB超で失敗）
-	snap=/home/koppe/.dsh/storages/session_list_cache/snapshots
+	snap=/home/<user>/.dsh/storages/session_list_cache/snapshots
 	if [ -d "$snap" ]; then
 		sb=$(du -sm "$snap" 2>/dev/null | awk '{print $1}')
 		if [ -n "$sb" ] && [ "$sb" -ge 5120 ]; then

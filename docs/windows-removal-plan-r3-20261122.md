@@ -87,7 +87,7 @@ for p in 1 2 3 4 5 7; do
     "$(cat /sys/block/nvme0n1/nvme0n1p$p/size)"
 done
 echo '=== マウント状態（対象ごとに確認） ==='
-findmnt /run/media/koppe/Windows || echo 'Windows は未マウント'
+findmnt /run/media/<user>/Windows || echo 'Windows は未マウント'
 findmnt /boot/efi
 echo '=== デバイス単位のマウント先（p4 は空であること） ==='
 findmnt -S /dev/nvme0n1p4 -o TARGET || echo 'p4 は未マウント'
@@ -272,8 +272,8 @@ fi
 2. テーブル再読込: `partprobe /dev/nvme0n1` → `udevadm settle` → `lsblk` で p4 が戻ったことを確認
 3. EFI 復元: `tar xzf .../efi-microsoft.tgz -C /boot/efi` + `efibootmgr` で Boot0000 を再作成
 4. `update-grub` を再実行
-5. p4 を再マウント: `mount /dev/nvme0n1p4 /run/media/koppe/Windows`
-6. データ復元: `rsync -a .../Desktop/ /run/media/koppe/Windows/Users/<user>/Desktop/`
+5. p4 を再マウント: `mount /dev/nvme0n1p4 /run/media/<user>/Windows`
+6. データ復元: `rsync -a .../Desktop/ /run/media/<user>/Windows/Users/<user>/Desktop/`
 
 **前提**: p4 のデータが物理消去されていないこと。`blkdiscard` / `nvme format` を実行するとこのロールバックは不可能になる。
 

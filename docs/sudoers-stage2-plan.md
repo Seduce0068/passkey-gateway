@@ -11,7 +11,7 @@
 
 ### 自動更新（systemd ユーザーunit）
 
-- `system-all-update-resume.service`（`User=koppe`, oneshot, TTYなし）が
+- `system-all-update-resume.service`（`User=<user>`, oneshot, TTYなし）が
   `~/.local/bin/system-all-update` を実行。
 - バイナリ内に **`sudo snap refresh`**、apt更新系の呼び出しがある。
   「sudo authentication is required once before parallel updates」と表示する実装のため、
@@ -32,8 +32,8 @@
 ### 案A: 更新系だけ許容して ALL を削除
 
 ```sudoers
-koppe ALL=(root) NOPASSWD: /usr/local/sbin/dsh-root-helper *
-koppe ALL=(root) NOPASSWD: /usr/bin/snap refresh, /usr/bin/apt-get, /usr/bin/apt, /usr/bin/dpkg
+<user> ALL=(root) NOPASSWD: /usr/local/sbin/dsh-root-helper *
+<user> ALL=(root) NOPASSWD: /usr/bin/snap refresh, /usr/bin/apt-get, /usr/bin/apt, /usr/bin/dpkg
 ```
 
 - 長所: 自動更新が動き続ける。
@@ -62,5 +62,5 @@ koppe ALL=(root) NOPASSWD: /usr/bin/snap refresh, /usr/bin/apt-get, /usr/bin/apt
 
 1. `visudo -c` とバックアップ（`/root/sudoers-99-*.bak-*` は取得済み）
 2. 追加ルールを入れる → `sudo -l` で確認 → ゲート・バックアップ・更新を試験
-3. `99-koppe-nopasswd` を削除 → `sudo -k` → 全機能再試験
-4. 問題時は `99-koppe-nopasswd` を戻す
+3. `99-<user>-nopasswd` を削除 → `sudo -k` → 全機能再試験
+4. 問題時は `99-<user>-nopasswd` を戻す

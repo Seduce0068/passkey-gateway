@@ -6,7 +6,7 @@
 
 - **IRカメラは正常**。`/dev/video2`は`GREY`形式（IR）で、ffmpegでフレーム取得に成功。
 - しかし取得した映像は**部屋（キッチン・椅子）**で、**どのフレームにも顔が写っていない**（dlib検出0件）。
-- howdyのモデル（`/usr/share/dlib/koppe.dat`）とdlibモデルは存在。設定も `device_path=/dev/video2`。
+- howdyのモデル（`/usr/share/dlib/<user>.dat`）とdlibモデルは存在。設定も `device_path=/dev/video2`。
 - **赤い光が見えないのは異常ではない**：IR LED（850nm前後）は人間にはほぼ見えない。
   映像が明るく写ることからIR照明自体は動作している。
 - したがって「顔認証が起動していない」のではなく、**カメラが顔を向いていないため毎回タイムアウト**している。
@@ -17,7 +17,7 @@
 - `pam_exec.so` のmanページ:
   > Per default pam_exec.so will execute the external command with the **real user ID** of the calling process.
   > Specifying `seteuid` means the command is run with the **effective user ID**.
-- sudoはsetuid rootだが**実UIDはkoppe**のままなので、pam_execはスクリプトを**koppe権限**で実行。
+- sudoはsetuid rootだが**実UIDは<user>**のままなので、pam_execはスクリプトを**<user>権限**で実行。
 - スクリプト冒頭の `if os.geteuid() != 0: exit(1)` に引っかかり、即終了していた。
 - 対策: PAM行を `pam_exec.so **seteuid** /usr/local/sbin/pocketid-sudo` にする。
 

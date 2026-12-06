@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # ゲート基盤の依存（Caddy/oauth2-proxy/Pocket ID）の最新版・advisoryを月次確認
 set -uo pipefail
-root=/home/koppe/document/deepseek-harness/default-workspace/passkey-gateway
+root=/home/<user>/document/deepseek-harness/default-workspace/passkey-gateway
 log="$root/docs/advisory-check.log"
 tok=$(grep -oE '^GITHUB_MCP_TOKEN=.*' "$HOME/.config/opencode/dsh.env" 2>/dev/null | cut -d= -f2- || true)
 [ -n "$tok" ] || { echo "$(date -Is) SKIP: tokenなし" | tee -a "$log"; exit 0; }

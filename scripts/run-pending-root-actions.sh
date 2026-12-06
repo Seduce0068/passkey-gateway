@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # 残ったroot作業を一括実行（既定は乾燥実行、--applyで実行）
-# 前提: koppeが対話的にsudo（パスワード入力）できること
+# 前提: <user>が対話的にsudo（パスワード入力）できること
 set -uo pipefail
 apply=0
 [ "${1:-}" = "--apply" ] && apply=1
-root=/home/koppe/document/deepseek-harness/default-workspace/passkey-gateway
-jr=/home/koppe/ドキュメント/作業用/jarvis/jarvis
+root=/home/<user>/document/deepseek-harness/default-workspace/passkey-gateway
+jr=/home/<user>/ドキュメント/作業用/jarvis/jarvis
 run() { if [ "$apply" -eq 1 ]; then
 	echo "+ $*"
 	"$@"
@@ -66,7 +66,7 @@ if [ "$apply" -eq 1 ]; then
 	nvme="$root/docs/smart-nvme-$(date +%Y%m%d-%H%M%S).txt"
 	sudo_run /usr/sbin/smartctl -a /dev/sda >"$sda"
 	sudo_run /usr/sbin/smartctl -a /dev/nvme0 >"$nvme"
-	[ "$(id -u)" -eq 0 ] && chown koppe:koppe "$sda" "$nvme" 2>/dev/null || true
+	[ "$(id -u)" -eq 0 ] && chown <user>:<user> "$sda" "$nvme" 2>/dev/null || true
 	echo "  saved to $sda / $nvme"
 else
 	echo "  DRY: sudo smartctl -a /dev/sda && sudo smartctl -a /dev/nvme0"
@@ -77,8 +77,8 @@ run bash "$jr/infra/scripts/deploy-mcp-gw-safe.sh" --allow-web-fetch $([ "$apply
 
 echo "-- 6. Home Assistant 認証強化"
 if [ "$apply" -eq 1 ]; then
-	sudo_run cp -a /home/koppe/homeassistant/configuration.yaml /home/koppe/homeassistant/configuration.yaml.bak-$(date +%Y%m%d-%H%M%S)
-	sudo_run patch -p1 -d /home/koppe <"$root/docs/agents-skills-review-proposals/ha-ipban.patch"
+	sudo_run cp -a /home/<user>/homeassistant/configuration.yaml /home/<user>/homeassistant/configuration.yaml.bak-$(date +%Y%m%d-%H%M%S)
+	sudo_run patch -p1 -d /home/<user> <"$root/docs/agents-skills-review-proposals/ha-ipban.patch"
 	name=$(sudo_run docker ps --format '{{.Names}}' | grep -i -m1 -E 'home|hass' || true)
 	[ -n "$name" ] && sudo_run docker restart "$name" || echo "  WARN: HAコンテナ未検出"
 else

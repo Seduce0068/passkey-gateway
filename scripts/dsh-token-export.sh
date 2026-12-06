@@ -7,7 +7,7 @@
 set -uo pipefail
 
 UNIT="${DSH_TOKEN_UNIT:-dsh-web-agentrouter}"
-OUT="${DSH_TOKEN_FILE:-/home/koppe/document/deepseek-harness/default-workspace/passkey-gateway/trial/caddy/dsh-token.txt}"
+OUT="${DSH_TOKEN_FILE:-/home/<user>/document/deepseek-harness/default-workspace/passkey-gateway/trial/caddy/dsh-token.txt}"
 
 # 現プロセスの起動以降の行だけを見る（再起動直後に旧トークンを拾わない）
 start=$(systemctl --user show -p ExecMainStartTimestamp --value "$UNIT" 2>/dev/null)

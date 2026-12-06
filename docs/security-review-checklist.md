@@ -19,7 +19,7 @@ status: approved
 - コマンドは読み取り専用。秘密値は表示しない。
 
 ```bash
-cd /home/koppe/document/deepseek-harness/default-workspace/passkey-gateway
+cd /home/<user>/document/deepseek-harness/default-workspace/passkey-gateway
 python3 scripts/security-review-weekly.py
 systemctl --user list-timers --all | grep -E 'dsh-|security-review'
 ```

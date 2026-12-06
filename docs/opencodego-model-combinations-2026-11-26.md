@@ -86,7 +86,7 @@ status: "stable"
   1、トータル起動数に制限はありません。使用モデルは `hy4-flash-free` です。
 - 検索は exa、tavily、web_fetch、GitHub 検索、Context7 を使いました。DeepSeek API バックエンドの `web_search` と `mcp__rustxng` は使っていません。
 - ローカルの根拠は
-  `dsh-config-export/dsh/dsh/profiles/web/cordis.patch.yml:601-617`、`dsh-config-export/dsh/dsh/profiles/headless/cordis.patch.yml:8-24`、`/home/koppe/.dsh/cordis.patch.yml:556-562`
+  `dsh-config-export/dsh/dsh/profiles/web/cordis.patch.yml:601-617`、`dsh-config-export/dsh/dsh/profiles/headless/cordis.patch.yml:8-24`、`/home/<user>/.dsh/cordis.patch.yml:556-562`
   です。
 - 公式の根拠は [OpenCode Console: Models](https://opencode.ai/docs/console/models/)、[OpenCode Console:
   Go](https://opencode.ai/docs/console/go/)、[OpenCode Go models

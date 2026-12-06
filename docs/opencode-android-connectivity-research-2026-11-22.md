@@ -39,7 +39,7 @@ Kubuntu 上の既存 opencode に接続して使う方法を調査しました�
 | 項目 | 確認結果 |
 | --- | --- |
 | opencode バージョン | `opencode v2.2.6` |
-| 実行ファイル | `/home/koppe/.local/bin/opencode` |
+| 実行ファイル | `/home/<user>/.local/bin/opencode` |
 | 背景サーバー | `http://127.0.0.1:49374`（`opencode service status`） |
 | リスニング | `127.0.0.1:49374` と `127.0.0.1:49375` のみ |
 | サービス設定 | `opencode service get` は `{"hostname":"127.0.0.1"}` のみ |

@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # 全ゲートの一括検証（読み取り専用・失敗時のみ非0）
 set -uo pipefail
-root=/home/koppe/document/deepseek-harness/default-workspace/passkey-gateway
-jarvis=/home/koppe/ドキュメント/作業用/jarvis/jarvis
+root=/home/<user>/document/deepseek-harness/default-workspace/passkey-gateway
+jarvis=/home/<user>/ドキュメント/作業用/jarvis/jarvis
 fail=0
 line() { printf '  %-22s %s\n' "$1" "$2"; }
 echo "== verify-all =="
@@ -57,7 +57,7 @@ if [ -x "$root/scripts/ci-status.sh" ]; then
 fi
 
 # 7) repositories
-for r in /home/koppe/document/deepseek-harness/default-workspace/dsh-config-export "$jarvis" /home/koppe/.config/opencode; do
+for r in /home/<user>/document/deepseek-harness/default-workspace/dsh-config-export "$jarvis" /home/<user>/.config/opencode; do
 	line "repo $(basename "$r")" "uncommitted=$(git -C "$r" status --porcelain | wc -l) unpushed=$(git -C "$r" rev-list --count '@{u}..HEAD' 2>/dev/null)"
 done
 # 8) timers

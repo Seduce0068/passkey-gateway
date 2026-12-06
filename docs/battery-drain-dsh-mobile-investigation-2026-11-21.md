@@ -198,4 +198,4 @@ R1 から R5 を実行し、R4 は別エージェントで出典の反証を行�
 - ローカル: `passkey-gateway/docs/network-investigation-2026-11-21.md`
 - ローカル: `passkey-gateway/docs/mobile-access.md`
 - ローカル: DSH 実装チェックアウト
-  `/home/koppe/.npm-global/lib/node_modules/@deepseek-ai/dsh/`
+  `/home/<user>/.npm-global/lib/node_modules/@deepseek-ai/dsh/`

@@ -3,7 +3,7 @@ Description=Record DSH passkey gate container lifecycle events
 
 [Service]
 Type=simple
-ExecStart=/home/koppe/document/deepseek-harness/default-workspace/passkey-gateway/scripts/gate-events-watch.sh
+ExecStart=%h/document/deepseek-harness/default-workspace/passkey-gateway/scripts/gate-events-watch.sh
 Restart=always
 RestartSec=10
 TimeoutStopSec=5

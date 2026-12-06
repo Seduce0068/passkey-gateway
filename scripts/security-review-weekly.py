@@ -15,7 +15,7 @@ import urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-ROOT = Path("/home/koppe/document/deepseek-harness/default-workspace/passkey-gateway")
+ROOT = Path("/home/<user>/document/deepseek-harness/default-workspace/passkey-gateway")
 OUT_DIR = Path.home() / ".local/share/security-review/weekly"
 TOKEN_PATH = Path.home() / ".config/cloudflare/api-token"
 

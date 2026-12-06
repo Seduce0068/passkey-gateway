@@ -5,7 +5,7 @@ DeepSeek Harness の TUI フロントエンド
 Kubuntu 2026.04 にインストールし、このマシンの DSH 環境（Web サービスと同じ `DSH_HOME`）で
 そのまま使えるように設定した記録。
 
-- 対象ユーザー: koppe
+- 対象ユーザー: <user>
 - 作業日: 2026-11-10
 - 担当: dsh-tui-installer（Team Lead: lead）
 - 詳細レポート / 証跡: `work/dsh-tui/report.md`, `work/dsh-tui/{install.log,verify/,firstrun/,secondrun/}`
@@ -34,7 +34,7 @@ TUI にも同じキーを渡す必要がある。
 
 1. `~/.config/opencode/dsh.env` を `source`（DEEPSEEK_API_KEY / OPENCODE_GO_API_KEY 等）
 2. `DSH_HOME=~/.dsh-agentrouter` を既定で設定（Web サービスとセッション/認証を共有）
-3. 実体 `/home/koppe/.npm-global/bin/dsh-tui` を `exec`
+3. 実体 `/home/<user>/.npm-global/bin/dsh-tui` を `exec`
 
 ラッパー自体には秘密情報を書いていない。`dst` も同じ動作。
 （`dsh-env` を変えたい場合は `DSH_ENV_FILE=/path/to/env dsh-tui` で上書き可。）

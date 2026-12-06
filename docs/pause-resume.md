@@ -9,7 +9,7 @@
 ## 再開する（依頼があった時）
 
 ```bash
-cd /home/koppe/document/deepseek-harness/default-workspace/passkey-gateway
+cd /home/<user>/document/deepseek-harness/default-workspace/passkey-gateway
 docker compose -f register/compose.register.yaml start
 curl -q --noproxy '*' -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:14443/setup
 ```

@@ -14,9 +14,9 @@
 - **理由**: エージェントのroot操作を固定コマンドに限定しつつ、日次更新は継続。
 - **状態**: 適用済み。詳細: `sudoers-stage2-applied.md`。
 
-## D3. dockerグループからkoppeを除外
+## D3. dockerグループから<user>を除外
 
-- **決定**: koppeをdockerグループから外し、ゲートはsystemd system unitとしてroot運用。
+- **決定**: <user>をdockerグループから外し、ゲートはsystemd system unitとしてroot運用。
 - **理由**: dockerグループは実質root相当。エージェント経由の昇格を防止。
 - **状態**: 完了（再起動後もGID129プロセス0）。詳細: `docker-group-separation.md`。
 
