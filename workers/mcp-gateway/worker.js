@@ -5,7 +5,17 @@
 //   ALLOWED_TOOLS     許可するツール名（JSON 配列）
 //   APPROVAL_CODE     承認コード
 //   TOKEN_SECRET      HMAC 鍵
+//   CLI_TOKEN         (任意) Bearer 認証で /cli/* を有効化するトークン
 const enc = new TextEncoder();
+
+function timingSafeEqualStr(a, b) {
+  const sa = String(a || "");
+  const sb = String(b || "");
+  if (!sa || !sb || sa.length !== sb.length) return false;
+  let diff = 0;
+  for (let i = 0; i < sa.length; i++) diff |= sa.charCodeAt(i) ^ sb.charCodeAt(i);
+  return diff === 0;
+}
 
 function b64url(bytes) {
   let s = "";
@@ -143,6 +153,45 @@ function filterBody(text, contentType, allow) {
   } catch {
     return text;
   }
+}
+
+function parseMcpRpcResponse(text, contentType) {
+  if (contentType.includes("text/event-stream")) {
+    let last = null;
+    for (const line of text.split("\n")) {
+      if (!line.startsWith("data: ")) continue;
+      try {
+        const msg = JSON.parse(line.slice(6));
+        if (msg && (msg.result !== undefined || msg.error !== undefined)) last = msg;
+      } catch {
+        // ignore non-JSON SSE lines
+      }
+    }
+    return last;
+  }
+  try {
+    return JSON.parse(text);
+  } catch {
+    return null;
+  }
+}
+
+async function callUpstreamMcpRpc(env, rpcBody) {
+  const headers = new Headers({
+    "Content-Type": "application/json",
+    Accept: "application/json, text/event-stream",
+  });
+  for (const [k, v] of Object.entries(JSON.parse(env.UPSTREAM_HEADERS || "{}"))) {
+    headers.set(k, v);
+  }
+  const upstream = await fetch(env.UPSTREAM_URL, {
+    method: "POST",
+    headers,
+    body: JSON.stringify(rpcBody),
+  });
+  const ctype = upstream.headers.get("content-type") || "";
+  const text = await upstream.text();
+  return { status: upstream.status, parsed: parseMcpRpcResponse(text, ctype) };
 }
 
 export class RateLimiter {
@@ -293,6 +342,79 @@ export default {
       const sid = upstream.headers.get("Mcp-Session-Id");
       if (sid) out.set("Mcp-Session-Id", sid);
       return new Response(filterBody(text, ctype, allow), { status: upstream.status, headers: out });
+    }
+
+    if (url.pathname.startsWith("/cli/")) {
+      if (!env.CLI_TOKEN) return new Response("not found", { status: 404 });
+      const auth = request.headers.get("Authorization") || "";
+      const token = auth.startsWith("Bearer ") ? auth.slice(7) : "";
+      if (!timingSafeEqualStr(token, env.CLI_TOKEN)) {
+        return json({ error: "unauthorized" }, 401);
+      }
+      const allow = new Set(JSON.parse(env.ALLOWED_TOOLS || "[]"));
+
+      if (url.pathname === "/cli/tools" && request.method === "GET") {
+        const { parsed } = await callUpstreamMcpRpc(env, { jsonrpc: "2.0", id: 1, method: "tools/list", params: {} });
+        if (!parsed || parsed.error || !Array.isArray(parsed.result?.tools)) {
+          return json({ error: "upstream_error", detail: parsed?.error || null }, 502);
+        }
+        return json({ tools: parsed.result.tools.filter((t) => allow.has(t.name)) });
+      }
+
+      if (request.method === "POST") {
+        let toolName = "";
+        let args = {};
+        const rawBody = (await request.text()).trim();
+        if (url.pathname === "/cli/call") {
+          let bodyObj;
+          try {
+            bodyObj = rawBody ? JSON.parse(rawBody) : {};
+          } catch {
+            return json({ error: "invalid JSON body" }, 400);
+          }
+          if (!bodyObj || typeof bodyObj !== "object" || Array.isArray(bodyObj)) {
+            return json({ error: "request body must be a JSON object" }, 400);
+          }
+          toolName = typeof bodyObj.name === "string" ? bodyObj.name : "";
+          args = bodyObj.arguments === undefined ? {} : bodyObj.arguments;
+        } else {
+          try {
+            toolName = decodeURIComponent(url.pathname.slice("/cli/".length));
+          } catch {
+            return new Response("not found", { status: 404 });
+          }
+          if (!toolName || toolName.includes("/")) return new Response("not found", { status: 404 });
+          if (rawBody) {
+            try {
+              args = JSON.parse(rawBody);
+            } catch {
+              return json({ error: "invalid JSON body" }, 400);
+            }
+          }
+        }
+        if (!toolName || !allow.has(toolName)) {
+          return json({ error: "tool not allowed", tool: toolName }, 403);
+        }
+        if (!args || typeof args !== "object" || Array.isArray(args)) {
+          return json({ error: "arguments must be a JSON object" }, 400);
+        }
+        const { parsed } = await callUpstreamMcpRpc(env, {
+          jsonrpc: "2.0",
+          id: 1,
+          method: "tools/call",
+          params: { name: toolName, arguments: args },
+        });
+        if (!parsed) return json({ error: "upstream_invalid_response" }, 502);
+        if (parsed.error) return json({ ok: false, tool: toolName, error: parsed.error }, 502);
+        const result = parsed.result || {};
+        const content = Array.isArray(result.content) ? result.content : [];
+        const text = content
+          .filter((c) => c && c.type === "text" && typeof c.text === "string")
+          .map((c) => c.text)
+          .join("\n");
+        return json({ ok: !result.isError, tool: toolName, text, result });
+      }
+      return json({ error: "method_not_allowed" }, 405);
     }
 
     return new Response("not found", { status: 404 });

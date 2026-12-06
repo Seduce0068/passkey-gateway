@@ -12,11 +12,12 @@ zone="serpent.pp.ua"
 src="$(cd "$(dirname "$0")/.." && pwd)/workers/mcp-gateway/worker.js"
 
 relay_env="$HOME/.config/cloudflare/pc-bridge-gw.env"
+cli_env="$HOME/.config/cloudflare/pc-bridge-cli.env"
 access_env="$HOME/.config/cloudflare/pc-bridge-access.env"
 bridge_tok_file="$HOME/.config/cloudflare/pc-bridge-token"
 
-touch "$relay_env"
-chmod 600 "$relay_env"
+touch "$relay_env" "$cli_env"
+chmod 600 "$relay_env" "$cli_env"
 set -a; . "$relay_env"; set +a
 if [ -z "${APPROVAL_CODE:-}" ]; then
 	APPROVAL_CODE=$(openssl rand -hex 6)
@@ -26,7 +27,12 @@ if [ -z "${TOKEN_SECRET:-}" ]; then
 	TOKEN_SECRET=$(openssl rand -hex 32)
 	printf 'TOKEN_SECRET=%s\n' "$TOKEN_SECRET" >>"$relay_env"
 fi
-chmod 600 "$relay_env"
+set -a; . "$cli_env"; set +a
+if [ -z "${CLI_TOKEN:-}" ]; then
+	CLI_TOKEN=$(openssl rand -hex 32)
+	printf 'CLI_TOKEN=%s\n' "$CLI_TOKEN" >>"$cli_env"
+fi
+chmod 600 "$relay_env" "$cli_env"
 
 set -a; . "$access_env"; set +a
 bridge_tok=$(tr -d '\n' < "$bridge_tok_file")
@@ -51,7 +57,7 @@ fi
 meta=$(mktemp)
 trap 'rm -f "$meta"' EXIT
 jq -n --arg url "https://pc-bridge.serpent.pp.ua/mcp" --arg hd "$headers" --arg tl "$tools" \
-	--arg ac "$APPROVAL_CODE" --arg ts "$TOKEN_SECRET" --argjson mig "$include_mig" \
+	--arg ac "$APPROVAL_CODE" --arg ts "$TOKEN_SECRET" --arg ct "$CLI_TOKEN" --argjson mig "$include_mig" \
 	'{main_module:"worker.js", compatibility_date:"2026-11-01",
 	  observability:{enabled:true, head_sampling_rate:1},
 	  bindings:[
@@ -60,7 +66,8 @@ jq -n --arg url "https://pc-bridge.serpent.pp.ua/mcp" --arg hd "$headers" --arg 
 		{type:"secret_text", name:"UPSTREAM_HEADERS", text:$hd},
 		{type:"plain_text", name:"ALLOWED_TOOLS", text:$tl},
 		{type:"secret_text", name:"APPROVAL_CODE", text:$ac},
-		{type:"secret_text", name:"TOKEN_SECRET", text:$ts}]}
+		{type:"secret_text", name:"TOKEN_SECRET", text:$ts},
+		{type:"secret_text", name:"CLI_TOKEN", text:$ct}]}
 	 + (if $mig then {migrations:{new_tag:"v1", new_sqlite_classes:["RateLimiter"]}} else {} end)' >"$meta"
 chmod 600 "$meta"
 

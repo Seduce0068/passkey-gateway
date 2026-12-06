@@ -33,6 +33,8 @@ HOSTS = [
     "memory-gw.serpent.pp.ua",
     "memory-mcp.serpent.pp.ua",
     "muse-relay.serpent.pp.ua",
+    "pc-bridge.serpent.pp.ua",
+    "pc-gw.serpent.pp.ua",
 ]
 HUMAN_HOSTS = {
     "app.serpent.pp.ua",
