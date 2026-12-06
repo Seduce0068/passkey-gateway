@@ -2,7 +2,7 @@
 # パッチが「未適用（forward可）」か「適用済み（reverse可）」かを判定
 set -uo pipefail
 cd "$(dirname "$0")"
-HOME_DIR="${HOME:-/home/<user>}"
+HOME_DIR="${HOME:-/home/${USER}}"
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
 ok=0; applied=0; fail=0
 for p in *.patch; do

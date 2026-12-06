@@ -2,7 +2,7 @@
 # SMART月次タイマー / KEEP=14 / QPM3自動更新停止 / 18555遮断 を適用（既定は乾燥実行）
 set -uo pipefail
 apply=0; [ "${1:-}" = "--apply" ] && apply=1
-root=/home/<user>/document/deepseek-harness/default-workspace/passkey-gateway
+root=/home/${USER}/document/deepseek-harness/default-workspace/passkey-gateway
 ts=$(date +%Y%m%d-%H%M%S)
 run() { if [ "$apply" -eq 1 ]; then echo "+ $*"; "$@"; else echo "DRY: $*"; fi; }
 [ "$apply" -eq 1 ] && [ "$(id -u)" -ne 0 ] && { echo "rootで実行してください" >&2; exit 1; }

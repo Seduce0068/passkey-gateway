@@ -2,9 +2,9 @@
 # 個人リポジトリの棚卸し（ローカル vs GitHub）。読み取り専用。
 # 出力: passkey-gateway/docs/github-inventory-latest.md
 set -uo pipefail
-root=/home/<user>/document/deepseek-harness/default-workspace/passkey-gateway
+root=/home/${USER}/document/deepseek-harness/default-workspace/passkey-gateway
 out="$root/docs/github-inventory-latest.md"
-env_file=/home/<user>/.config/opencode/dsh.env
+env_file=/home/${USER}/.config/opencode/dsh.env
 token=$(grep -oE '^GITHUB_MCP_TOKEN=.*' "$env_file" 2>/dev/null | cut -d= -f2-)
 if [ -z "${token:-}" ]; then
 	echo "GITHUB_MCP_TOKEN が見つかりません" >&2; exit 1
@@ -22,12 +22,12 @@ gh = json.load(open(gh_path))
 
 cands = set()
 seen_real = set()
-for base in ['/home/<user>', '/home/<user>/ドキュメント/作業用', '/home/<user>/ドキュメント/作業用/rustscript',
-             '/home/<user>/ドキュメント/作業用/userscript', '/home/<user>/ドキュメント/作業用/jarvis',
-             '/home/<user>/.config', '/home/<user>/.openclaw', '/home/<user>/.codex',
-             '/home/<user>/repos/onoderakeita',
-             '/home/<user>/document/deepseek-harness/default-workspace',
-             '/home/<user>/ドキュメント/作業用/opencode_opencoderust/opencoderust']:
+for base in ['/home/${USER}', '/home/${USER}/ドキュメント/作業用', '/home/${USER}/ドキュメント/作業用/rustscript',
+             '/home/${USER}/ドキュメント/作業用/userscript', '/home/${USER}/ドキュメント/作業用/jarvis',
+             '/home/${USER}/.config', '/home/${USER}/.openclaw', '/home/${USER}/.codex',
+             '/home/${USER}/repos/onoderakeita',
+             '/home/${USER}/document/deepseek-harness/default-workspace',
+             '/home/${USER}/ドキュメント/作業用/opencode_opencoderust/opencoderust']:
     b = pathlib.Path(base)
     if not b.exists():
         continue

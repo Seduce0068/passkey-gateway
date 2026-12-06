@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # 全ローカルGitリポジトリの .gitignore/秘匿ファイル/大ファイル監査（読み取り専用）
 set -uo pipefail
-root=/home/<user>/document/deepseek-harness/default-workspace/passkey-gateway
+root=/home/${USER}/document/deepseek-harness/default-workspace/passkey-gateway
 out="$root/docs/gitignore-audit-2026-11-09.md"
 python3 - "$out" <<'PY'
 import subprocess, pathlib, sys, re, json, datetime
@@ -16,11 +16,11 @@ def git(p, *args):
 
 # リポジトリ探索
 cands, seen = set(), set()
-for base in ['/home/<user>', '/home/<user>/ドキュメント/作業用', '/home/<user>/ドキュメント/作業用/rustscript',
-             '/home/<user>/ドキュメント/作業用/userscript', '/home/<user>/ドキュメント/作業用/jarvis',
-             '/home/<user>/ドキュメント/作業用/opencode_opencoderust/opencoderust',
-             '/home/<user>/.config', '/home/<user>/.openclaw', '/home/<user>/.codex',
-             '/home/<user>/repos/onoderakeita']:
+for base in ['/home/${USER}', '/home/${USER}/ドキュメント/作業用', '/home/${USER}/ドキュメント/作業用/rustscript',
+             '/home/${USER}/ドキュメント/作業用/userscript', '/home/${USER}/ドキュメント/作業用/jarvis',
+             '/home/${USER}/ドキュメント/作業用/opencode_opencoderust/opencoderust',
+             '/home/${USER}/.config', '/home/${USER}/.openclaw', '/home/${USER}/.codex',
+             '/home/${USER}/repos/onoderakeita']:
     b = pathlib.Path(base)
     if not b.exists(): continue
     for p in list(b.iterdir()) + list(b.glob('*/*')):
@@ -36,7 +36,7 @@ SECRET_PAT = re.compile(r'(ghp_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{20,}|sk-
 
 rows = []
 for p in sorted(cands):
-    name = str(p).replace('/home/<user>/','')
+    name = str(p).replace('/home/${USER}/','')
     gi = p/'.gitignore'
     gi_lines = []
     if gi.exists():

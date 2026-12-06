@@ -5,11 +5,11 @@
 # Usage: dsh-lab.sh setup [--count N] | start | stop | status | url
 set -uo pipefail
 
-LAB_HOME="${DSH_LAB_HOME:-/home/<user>/.dsh-lab}"
+LAB_HOME="${DSH_LAB_HOME:-/home/${USER}/.dsh-lab}"
 LAB_PORT="${DSH_LAB_PORT:-3180}"
 LAB_UNIT="dsh-lab"
-PROD_HOME="/home/<user>/.dsh"
-DSH_BIN="/home/<user>/.npm-global/bin/dsh"
+PROD_HOME="/home/${USER}/.dsh"
+DSH_BIN="/home/${USER}/.npm-global/bin/dsh"
 
 die() { printf '%s\n' "$*" >&2; exit 1; }
 
@@ -53,7 +53,7 @@ workspaces = {}
 for project, ids in projects.items():
     wid = f"lab-{abs(hash(project)) % (10**12):012d}"
     workspaces[wid] = {
-        'path': f"/home/<user>/lab/{project}",
+        'path': f"/home/${USER}/lab/{project}",
         'title': f"lab · {project[:40]}",
         'sessionIds': sorted(ids),
         'createdAt': now,
@@ -104,12 +104,12 @@ cmd_start() {
 	# bwrap enforces read-only production homes; systemd's ReadOnlyPaths does
 	# nothing for user services here (verified: a write succeeded and leaked).
 	systemd-run --user --unit="$LAB_UNIT" --collect \
-		/usr/bin/env -i "HOME=/home/<user>" "DSH_HOME=$LAB_HOME" \
-		"PATH=/home/<user>/.npm-global/bin:/usr/local/bin:/usr/bin:/bin" \
+		/usr/bin/env -i "HOME=/home/${USER}" "DSH_HOME=$LAB_HOME" \
+		"PATH=/home/${USER}/.npm-global/bin:/usr/local/bin:/usr/bin:/bin" \
 		/usr/bin/bwrap --dev-bind / / \
 		--ro-bind "$PROD_HOME" "$PROD_HOME" \
-		--ro-bind /home/<user>/.dsh-agentrouter /home/<user>/.dsh-agentrouter \
-		--chdir /home/<user> \
+		--ro-bind /home/${USER}/.dsh-agentrouter /home/${USER}/.dsh-agentrouter \
+		--chdir /home/${USER} \
 		"$DSH_BIN" web --host 127.0.0.1 --port "$LAB_PORT" --no-open >/dev/null \
 		|| die "failed to start $LAB_UNIT"
 	printf 'starting %s on 127.0.0.1:%s\n' "$LAB_UNIT" "$LAB_PORT"

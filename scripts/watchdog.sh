@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # ゲートの死活監視。異常時のみ systemd unit で復旧する。正常時は何もしない。
 set -uo pipefail
-root="/home/<user>/document/deepseek-harness/default-workspace/passkey-gateway"
+root="/home/${USER}/document/deepseek-harness/default-workspace/passkey-gateway"
 log="$root/docs/watchdog.log"
 
 log_line() {
@@ -21,7 +21,7 @@ code() { curl -q --noproxy '*' -s -o /dev/null -w '%{http_code}' --max-time 3 "$
 # Host検査を通過する必要がある入口向け（Hostを明示）
 code_host() { curl -q --noproxy '*' -s -o /dev/null -w '%{http_code}' --max-time 3 -H "Host: $2" "$1" 2>/dev/null; }
 # ホスト名は site.env を正とする（無ければ既定値）
-[ -r /home/<user>/document/deepseek-harness/default-workspace/passkey-gateway/site.env ] && . /home/<user>/document/deepseek-harness/default-workspace/passkey-gateway/site.env
+[ -r /home/${USER}/document/deepseek-harness/default-workspace/passkey-gateway/site.env ] && . /home/${USER}/document/deepseek-harness/default-workspace/passkey-gateway/site.env
 PUBLIC_HOST="${PUBLIC_HOST:-app.serpent.pp.ua}"
 SEARCH_HOST="${SEARCH_HOST:-search.serpent.pp.ua}"
 

@@ -2,7 +2,7 @@
 # rootで実行: 起動時更新unitのロック競合を解消
 set -euo pipefail
 [ "$(id -u)" -eq 0 ] || { echo "rootで実行してください" >&2; exit 1; }
-root=/home/<user>/document/deepseek-harness/default-workspace/passkey-gateway
+root=/home/${USER}/document/deepseek-harness/default-workspace/passkey-gateway
 install -o root -g root -m 0755 "$root/scripts/system-all-update-wait.sh" /usr/local/sbin/system-all-update-wait.sh
 mkdir -p /etc/systemd/system/system-all-update-boot.service.d
 install -o root -g root -m 0644 "$root/systemd/system-all-update-boot.override.conf" \

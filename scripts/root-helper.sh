@@ -10,7 +10,7 @@ KEEP=14
 # The backup script stages here. sudo-rs rejects wildcards in command arguments,
 # so the helper resolves the staging directory itself instead of taking it as an
 # argument; that keeps every sudoers rule a literal command line.
-STAGING="/home/<user>/document/deepseek-harness/default-workspace/passkey-gateway/backup"
+STAGING="/home/${USER}/document/deepseek-harness/default-workspace/passkey-gateway/backup"
 
 die() { echo "dsh-root-helper: $*" >&2; exit 1; }
 
@@ -70,10 +70,10 @@ collect-sudoers)
 	# 引数なし。最新のステージへ sudoers 方針を退避する。
 	dest=$(stage_dir)
 	mkdir -p "$dest/sudoers.d"
-	chown <user>:<user> "$dest/sudoers.d"
-	for f in 50-dsh-root-helper 51-system-update 99-<user>-nopasswd 99-<user>-nopasswd.disabled; do
+	chown ${USER}:${USER} "$dest/sudoers.d"
+	for f in 50-dsh-root-helper 51-system-update 99-${USER}-nopasswd 99-${USER}-nopasswd.disabled; do
 		[ -f "/etc/sudoers.d/$f" ] || continue
-		install -o <user> -g <user> -m 0600 "/etc/sudoers.d/$f" "$dest/sudoers.d/$f"
+		install -o ${USER} -g ${USER} -m 0600 "/etc/sudoers.d/$f" "$dest/sudoers.d/$f"
 	done
 	;;
 restart-stack)
