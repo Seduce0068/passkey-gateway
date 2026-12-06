@@ -1294,7 +1294,7 @@ DSHはパスキーとは別に起動トークンを要求する（二段目・�
   - `oci iam user get`: name=<user>@example.com / state=ACTIVE
 - リソース棚卸し:
   - **jarvis-host**: RUNNING / VM.Standard.A1.Flex / 1 OCPU・6GB /
-    ap-tokyo-1 / public 141.147.164.0 / boot volume A1件 / 作成2026-11-01
+    ap-tokyo-1 / public 203.0.113.10 / boot volume A1件 / 作成2026-11-01
   - コンパートメントはrootのみ（追加なし）
 - 削除は不可逆のため**ユーザー承認待ち**。方針はデータ移行不要で削除。
 
