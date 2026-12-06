@@ -3,7 +3,7 @@
 # 既定は乾燥実行。--apply で実行（要root）。
 set -uo pipefail
 apply=0; [ "${1:-}" = "--apply" ] && apply=1
-root=/home/<user>/document/deepseek-harness/default-workspace/passkey-gateway
+root=/home/${USER}/document/deepseek-harness/default-workspace/passkey-gateway
 pam=/etc/pam.d/sudo
 howdy=/etc/howdy/config.ini
 ts=$(date +%Y%m%d-%H%M%S)

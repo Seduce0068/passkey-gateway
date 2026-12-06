@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # issuer検証を厳格化し、失敗時は自動で元に戻す。GUI(:8445)の短時間断を伴う。
 set -uo pipefail
-root=/home/<user>/document/deepseek-harness/default-workspace/passkey-gateway
+root=/home/${USER}/document/deepseek-harness/default-workspace/passkey-gateway
 log="$root/docs/strict-issuer-apply.log"
 cd "$root/trial" || exit 1
 backup="$(ls -1t compose.trial.yaml.bak-* | head -n 1)"

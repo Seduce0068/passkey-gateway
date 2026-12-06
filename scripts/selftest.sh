@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # リポジトリ内スクリプト・設定・ドキュメントリンクの自己検査
 set -uo pipefail
-root=/home/<user>/document/deepseek-harness/default-workspace/passkey-gateway
+root=/home/${USER}/document/deepseek-harness/default-workspace/passkey-gateway
 fail=0
 echo "== selftest =="
 # 1) shell構文
@@ -13,7 +13,7 @@ done
 echo "  shell syntax: OK=$sh_ok NG=$sh_ng"
 # 1b) jarvisのスクリプト構文（存在する場合）
 jok=0; jng=0
-for f in /home/<user>/ドキュメント/作業用/jarvis/jarvis/infra/scripts/*.sh; do
+for f in /home/${USER}/ドキュメント/作業用/jarvis/jarvis/infra/scripts/*.sh; do
   [ -f "$f" ] || continue
   if bash -n "$f" 2>/dev/null; then jok=$((jok+1)); else echo "  NG(jarvis shell): $(basename "$f")"; jng=$((jng+1)); fail=1; fi
 done

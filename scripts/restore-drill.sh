@@ -13,7 +13,7 @@ chk() { if [ -e "$1" ]; then echo "  OK   $2"; else echo "  NG   $2（$1）"; fa
 
 echo "== 復元ドリル: $(basename "$bk")"
 tar -xzf "$bk/config.tar.gz" -C "$tmp" 2>/dev/null || { echo "  NG   config.tar.gz を展開できません"; exit 1; }
-base="$tmp/home/<user>"
+base="$tmp/home/${USER}"
 [ -d "$base" ] || base="$tmp"
 
 echo "-- ゲート定義"

@@ -4,7 +4,7 @@
 # Usage: emulator-dsh.sh [--avd NAME] [--status] [--stop]
 set -uo pipefail
 
-SDK="${ANDROID_SDK_ROOT:-/home/<user>/.local/share/android-sdk}"
+SDK="${ANDROID_SDK_ROOT:-/home/${USER}/.local/share/android-sdk}"
 AVD="orb_api36"
 SERIAL="emulator-5554"
 UNIT="dsh-android-emulator"

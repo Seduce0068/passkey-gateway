@@ -5,7 +5,7 @@
 # ディレクトリ単位で枝刈りする os.walk へ変更した（rglob は skip 判定の前に
 # キャッシュやツールチェーンへ降りてしまい、400 万ファイルを走査していた）。
 set -uo pipefail
-root=/home/<user>/document/deepseek-harness/default-workspace/passkey-gateway
+root=/home/${USER}/document/deepseek-harness/default-workspace/passkey-gateway
 log="$root/docs/security-scan.log"
 out=$(
 	python3 - "$root" <<'PY'
