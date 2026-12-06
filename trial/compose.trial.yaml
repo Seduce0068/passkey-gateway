@@ -58,7 +58,7 @@ services:
       - --request-logging=false
       - --auth-logging=false
     volumes:
-      - ./oauth2-proxy/allowed-users.staging.txt:/etc/oauth2-proxy/allowed-users.txt:ro
+      - ./oauth2-proxy/allowed-users.staging.local.txt:/etc/oauth2-proxy/allowed-users.txt:ro
 
   oauth2-proxy-code:
     <<: *restricted
@@ -128,7 +128,7 @@ services:
       - --request-logging=false
       - --auth-logging=false
     volumes:
-      - ./oauth2-proxy/allowed-users.staging.txt:/etc/oauth2-proxy/allowed-users.txt:ro
+      - ./oauth2-proxy/allowed-users.staging.local.txt:/etc/oauth2-proxy/allowed-users.txt:ro
 
   caddy:
     <<: *restricted

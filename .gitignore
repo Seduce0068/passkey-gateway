@@ -22,4 +22,5 @@ inbox/
 
 # 許可ユーザー一覧（メールアドレスを含む）
 trial/oauth2-proxy/allowed-users-code.txt
+trial/oauth2-proxy/allowed-users.staging.local.txt
 trial/caddy/*.bak*
