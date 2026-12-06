@@ -14,6 +14,7 @@ mod json;
 mod model_snapshot;
 mod paths;
 mod references_index;
+mod signals;
 mod time;
 
 use paths::Paths;
@@ -61,6 +62,12 @@ fn run(args: &[String]) -> Result<(), String> {
             );
             Ok(())
         }
+        [cmd] if cmd == "signals" => {
+            let report = signals::run(&paths)?;
+            println!("digest: {}", report.path.display());
+            println!("releases={} issues={}", report.releases, report.issues);
+            Ok(())
+        }
         [cmd] if cmd == "references" => {
             let report = references_index::run(&paths)?;
             println!("index: {}", report.index_path.display());
@@ -88,5 +95,6 @@ fn usage() {
     println!("  models snapshot   Snapshot the opencode model catalogue and diff it.");
     println!("  inventory         Inventory skills, MCP servers, and versions.");
     println!("  references        Regenerate ~/references/INDEX.md from SKILL.md files.");
+    println!("  signals           Collect weekly AI-environment signals via gh.");
     println!("  --help            Show this message.");
 }

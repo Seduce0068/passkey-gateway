@@ -70,3 +70,28 @@ mod tests {
         assert_eq!((y, m, d, h, mi, s), (2025, 12, 6, 18, 0, 0));
     }
 }
+
+/// ISO 週番号を `YYYY-Www` の形で返す。`date +%G-W%V` に一致する。
+pub fn week_stamp() -> String {
+    if let Ok(out) = std::process::Command::new("date").arg("+%G-W%V").output() {
+        if out.status.success() {
+            let s = String::from_utf8_lossy(&out.stdout).trim().to_string();
+            if !s.is_empty() {
+                return s;
+            }
+        }
+    }
+    "0000-W00".to_string()
+}
+
+#[cfg(test)]
+mod week_tests {
+    use super::*;
+
+    #[test]
+    fn week_stamp_has_the_expected_shape() {
+        let stamp = week_stamp();
+        assert_eq!(stamp.len(), 8, "expected YYYY-Www, got {stamp}");
+        assert!(stamp.contains("-W"));
+    }
+}
