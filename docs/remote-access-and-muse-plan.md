@@ -52,7 +52,7 @@
 
 ### LAN直通の最適化（任意）
 
-- AdGuard HomeをLAN DNSとして使い、`dsh.example.com`を`192.168.128.111`へ書換
+- AdGuard HomeをLAN DNSとして使い、`dsh.example.com`を`192.0.2.111`へ書換
 - 自宅Caddyに**DNS-01（Cloudflare API）で正規証明書**を取得させれば、LAN内は直通TLS
 - ただし複雑化するため、まずは「全部Cloudflare経由」で開始するのが安全
 

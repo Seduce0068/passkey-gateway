@@ -84,7 +84,7 @@ python3 scripts/gcp-readonly-audit.py --out /tmp/gcp-audit
 
 | 項目 | 結果 |
 | --- | --- |
-| アカウント | `user@example.com` |
+| アカウント | `<user>@example.com` |
 | プロジェクト | 7 |
 | 組織 | 1（`example-org`） |
 | 資産 | 154 |

@@ -49,7 +49,7 @@ ui-deliverables (@deepseek-ai/dsh-client-ui-deliverables): pending (waiting for 
 `warn=6` は今回の障害と無関係な既存項目
 (journal 4G、backup verify 9 日前、SMART alerts、reboot pending など)。
 
-補足: `https://100.117.19.54:8445/` のように IP 直接指定すると SNI 不一致で
+補足: `https://100.x.x.x:8445/` のように IP 直接指定すると SNI 不一致で
 `tlsv1 alert internal error` になる。実利用どおりホスト名でアクセスすること。
 
 ## 注意

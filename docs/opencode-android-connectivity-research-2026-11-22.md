@@ -45,8 +45,8 @@ Kubuntu 上の既存 opencode に接続して使う方法を調査しました�
 | サービス設定 | `opencode service get` は `{"hostname":"127.0.0.1"}` のみ |
 | 利用可能なサブコマンド | `pair` / `serve` / `service` / `api` / `acp` / `session` ほか |
 | `pair` のフラグ | `--url` / `--remote` / `--yes` |
-| LAN アドレス | `192.168.128.111/24` |
-| Tailscale アドレス | `100.117.19.54`（PC）、`100.88.177.25`（Galaxy S26 Ultra、idle） |
+| LAN アドレス | `192.0.2.111/24` |
+| Tailscale アドレス | `100.x.x.x`（PC）、`100.x.x.x`（Galaxy S26 Ultra、idle） |
 
 `service get` に `remote` や `password` のキーが無いのは機能未対応ではなく、
 未設定の状態です。v2.2.6 の `pair.ts` は初回 `--remote` のときに
@@ -129,7 +129,7 @@ opencode service start
 opencode service status
 
 echo 'Kubuntu: ペアリングリンクと QR を表示'
-opencode pair --url http://192.168.128.111:49374
+opencode pair --url http://192.0.2.111:49374
 ```
 
 Android 側で QR を読み取るか、表示されたリンクをアプリのサーバーアドレス欄へ

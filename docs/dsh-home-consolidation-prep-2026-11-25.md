@@ -81,7 +81,7 @@ ExecStart の変更後形は、ポート・trusted-host・public-url を落と�
 
 ```text
 ExecStart=/home/<user>/.npm-global/bin/dsh web --no-open --port 3081 \
-  --trusted-host 192.168.128.111 \
+  --trusted-host 192.0.2.111 \
   --trusted-host <host>.<tailnet>.ts.net \
   --public-url https://<host>.<tailnet>.ts.net:8445/
 ```

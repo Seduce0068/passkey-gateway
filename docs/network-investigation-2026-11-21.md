@@ -79,7 +79,7 @@ conntrack、UFW のユーザールール、AdGuard Home の設定とクエリロ
   watcher 3 つは約 6% にすぎない。watcher は外部 ESTAB ソケットを
   持たず、送信は dsh agentrouter のみだった。
 - PC の AdGuard CLI は DNS フィルタリングが無効（listen_port: -1）で、
-  192.168.128.100 は ARP FAILED だった。スマホの DNS が PC に
+  192.0.2.100 は ARP FAILED だった。スマホの DNS が PC に
   依存しているという証拠はない。
 - 上流ジッターは実在する。MTR のホップ 2 は初回平均 399ms、
   再計測では 47ms と変動した。ただし今回の Wi-Fi ジッターを

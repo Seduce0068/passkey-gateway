@@ -35,7 +35,7 @@
 [pocketid]
 issuer = https://<host>.<tailnet>.ts.net:8443
 client_id = <上で控えたClient ID>
-allowed_email = user@example.com
+allowed_email = <user>@example.com
 timeout = 120
 ```
 
