@@ -3,5 +3,5 @@ Description=Cross-system configuration audit (read-only)
 
 [Service]
 Type=oneshot
-ExecStart=/bin/bash -c '/home/<user>/document/deepseek-harness/default-workspace/passkey-gateway/scripts/config-audit.sh >> /home/<user>/document/deepseek-harness/default-workspace/passkey-gateway/docs/config-audit.log 2>&1'
+ExecStart=/bin/bash -c '%h/document/deepseek-harness/default-workspace/passkey-gateway/scripts/config-audit.sh >> %h/document/deepseek-harness/default-workspace/passkey-gateway/docs/config-audit.log 2>&1'
 Nice=10
