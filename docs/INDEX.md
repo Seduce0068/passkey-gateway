@@ -1,6 +1,7 @@
 # ドキュメント索引（2026-12-02 更新）
 
 ## 総括・現状
+
 - [STATUS.md](STATUS.md) — **現在の状況ダッシュボード（自動生成）**
 - [DECISIONS.md](DECISIONS.md) — **意思決定記録（背景・状態の集約）**
 - [MAINTENANCE.md](MAINTENANCE.md) — 日次/週次/月次/四半期の保守チェックリスト
@@ -18,6 +19,7 @@
 - [コンテナツール導入記録](container-tools-setup-2026-11-21.md) — 2026-11-21
 
 ## セキュリティ
+
 - [security-posture.md](security-posture.md) — セキュリティ態勢（パスキー・権限・セッション）
 - [security-exposure-audit-2026-11-09.md](security-exposure-audit-2026-11-09.md) — ネットワーク露出監査
 - [dependency-vulnerability-check-2026-11-09.md](dependency-vulnerability-check-2026-11-09.md) — 依存の更新・脆弱性チェック
@@ -26,6 +28,7 @@
 - [mobile-access.md](mobile-access.md) — スマホからのアクセス（DSH 2層目認証）
 
 ## バックアップ・復旧
+
 - [backup-restore.md](backup-restore.md) — オフサイトバックアップと復元
 - [timeshift-decision.md](timeshift-decision.md) — Timeshift導入と外付けSSD
 - [scripts-and-backup-disk.md](scripts-and-backup-disk.md) — スクリプト正本一覧とディスク識別子（旧 .bak の移動先）
@@ -33,6 +36,7 @@
 - [updateunit-fix] — 起動時更新のロック競合対策（`systemd/` を参照）
 
 ## 監視・自動化
+
 - [502 インシデント](incident-502-agentrouter-2026-11-22.md) — agentrouter 停止
 - [502 インシデント（Caddy 再作成）](incident-502-caddy-recreate-2026-12-02.md) — 無停止 reload と上流再試行
 - [リダイレクトループ/PWA 403](incident-redirect-loop-2026-12-03.md) — DSH 303・SameSite・Sec-Fetch-Site
@@ -44,13 +48,15 @@
 - [外出先からの SSH](ssh-access.md) — Cloudflare Access のサービス トークン + Termux
 - [秘密情報の暗号化バックアップ](backup-secrets.md) — ENCRYPTION_KEY 等を GPG 公開鍵で同梱
 - [設定監査の原則](config-audit.md) — 横断監査 `config-audit.sh` と取得経路/ギャップ
-- [health.log](health.log) / [backup-verify.log](backup-verify.log) / [watchdog.log](watchdog.log) / [backup-offsite.log](backup-offsite.log)
+- [health.log](health.log) / [backup-verify.log](backup-verify.log) / [watchdog.log](watchdog.log) /
+  [backup-offsite.log](backup-offsite.log)
 - `../scripts/health-report.sh` — 21項目点検（毎日08:00）
 - `../scripts/verify-backup.sh` — バックアップ深部検証（毎週月曜05:00）
 - `../scripts/github-inventory.sh` — リポジトリ棚卸し（毎週月曜09:00）
 - `../scripts/gitignore-audit.sh` / `../scripts/github-repo-review.py` — 監査
 
 ## GitHub
+
 - [github-inventory-latest.md](github-inventory-latest.md) — リポジトリ棚卸し最新
 - [github-personal-repo-review-2026-11-09.md](github-personal-repo-review-2026-11-09.md) — 個人リポレビュー
 - [gitignore-audit-2026-11-09.md](gitignore-audit-2026-11-09.md) — gitignore監査
@@ -58,6 +64,7 @@
 - [github-mcp.md](github-mcp.md) — GitHub MCP接続
 
 ## jarvis・連携設計
+
 - [jarvis-oci-decommission-assessment.md](jarvis-oci-decommission-assessment.md) — OCI削除可否
 - [jarvis-generalization-proposal.md](jarvis-generalization-proposal.md) — ランタイム非依存化
 - [jarvis-muse-dsh-roles.md](jarvis-muse-dsh-roles.md) — 役割分担
@@ -65,10 +72,12 @@
 - [tailscale-exit-study.md](tailscale-exit-study.md) — Tailscale脱却調査
 
 ## 調査レポート
+
 - [tooling-research-2026-11-09.md](tooling-research-2026-11-09.md) — DSH/Muse/opencode/VSCode/Zed
 - [community-research-2026-11-09.md](community-research-2026-11-09.md) — コミュニティ情報
 - [deep-modules-prompt-analysis.md](deep-modules-prompt-analysis.md) — 「deepen modules…」分析
-- [agent-skills-research-2026-11-20.md](agent-skills-research-2026-11-20.md) — Agent Skills / SKILL.md の仕様・採用動向・著名リポジトリ・セキュリティ調査
+- [agent-skills-research-2026-11-20.md](agent-skills-research-2026-11-20.md) — Agent Skills / SKILL.md
+  の仕様・採用動向・著名リポジトリ・セキュリティ調査
 - [skill-description-audit-2026-11-20.md](skill-description-audit-2026-11-20.md) — 67 スキルの仕様準拠と起動トリガーの静的監査
 - [Edge PWA の分割画面調査](android-edge-pwa-split-screen-2026-11-21.md)
 - [WebAPK と拡張対応ブラウザ調査](webapk-extension-browser-research-2026-11-21.md)
@@ -77,10 +86,12 @@
 - [opencodeGO で jev-1.14 を使う方法の調査](opencodego-jev-setup-research-2026-11-26.md) — 2026-11-26
 
 ## AGENTS.md / Skills
+
 - [agents-skills-review-2026-11-09.md](agents-skills-review-2026-11-09.md) — レビュー本体
 - [agents-skills-review-proposals/README.md](agents-skills-review-proposals/README.md) — 修正パッチ一式（適用状況）
 
 ## 計画・履歴（初期設計・参考）
+
 - [cutover.md](cutover.md)
 - [entry-plan.md](entry-plan.md)
 - [open-questions.md](open-questions.md)
@@ -95,7 +106,8 @@
 
 ## 追加ドキュメント（2026-12-02 自動検出）
 
-- [Passkey gate: DSH launch token persistence, /gate-done endpoint, and cookie SameSite asymmetry](2026-11-29-passkey-gate-token-cookie-adr.md)
+- [Passkey gate: DSH launch token persistence, /gate-done endpoint, and cookie SameSite
+  asymmetry](2026-11-29-passkey-gate-token-cookie-adr.md)
   — R2-H で確定した Caddy/compose 変更の背景と設計決定（トークン永続化、/gate-done 正式化、Cookie SameSite 非対称）
 - [agent-config-consolidation-2026-11-12](agent-config-consolidation-2026-11-12.md)
 - [著名なエージェント用スキル調査（2026-11-20）](agent-skills-research-2026-11-20.yomiyasu.md)

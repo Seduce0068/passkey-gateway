@@ -1,7 +1,8 @@
 ---
 type: Report
 title: "ドキュメントのエルゴノミクス: 規格とガイドの使い分け"
-description: "JIS Z 8530 / ISO 9241 / ISO 24495 / WCAG / JIS X 8341-3 / Diátaxis / Google・Microsoft スタイルガイド / ノーマン / ゲシュタルト / デジタル庁を整理し、rag_poc への適用判断を提示"
+description: "JIS Z 8530 / ISO 9241 / ISO 24495 / WCAG / JIS X 8341-3 / Diátaxis / Google・Microsoft スタイルガイド / ノーマン /
+ゲシュタルト / デジタル庁を整理し、rag_poc への適用判断を提示"
 tags:
   - documentation
   - ergonomics
@@ -136,11 +137,24 @@ PoC 段階では行わない。
 ### ドキュメントガイド・認知工学
 
 - [Diátaxis](https://diataxis.fr/) / [Diátaxis Compass](https://diataxis.fr/compass/)
-- [Google developer documentation style guide: voice](https://developers.google.com/style/voice) / [person](https://developers.google.com/style/person) / [prescriptive documentation](https://developers.google.com/style/prescriptive-documentation) / [philosophy](https://developers.google.com/style/philosophy)
-- [Microsoft Writing Style Guide: top 10 tips](https://learn.microsoft.com/en-us/style-guide/top-10-tips-style-voice) / [brand voice](https://learn.microsoft.com/en-us/style-guide/brand-voice-above-all-simple-human)
-- [NN/g: Mental models](https://www.nngroup.com/articles/mental-models/) / [Proximity](https://www.nngroup.com/articles/gestalt-proximity/) / [Similarity](https://www.nngroup.com/articles/gestalt-similarity/) / [Chunking](https://www.nngroup.com/articles/chunking/)
+- [Google developer documentation style guide: voice](https://developers.google.com/style/voice) /
+  [person](https://developers.google.com/style/person) / [prescriptive
+  documentation](https://developers.google.com/style/prescriptive-documentation) /
+  [philosophy](https://developers.google.com/style/philosophy)
+- [Microsoft Writing Style Guide: top 10 tips](https://learn.microsoft.com/en-us/style-guide/top-10-tips-style-voice) /
+  [brand voice](https://learn.microsoft.com/en-us/style-guide/brand-voice-above-all-simple-human)
+- [NN/g: Mental models](https://www.nngroup.com/articles/mental-models/) /
+  [Proximity](https://www.nngroup.com/articles/gestalt-proximity/) /
+  [Similarity](https://www.nngroup.com/articles/gestalt-similarity/) /
+  [Chunking](https://www.nngroup.com/articles/chunking/)
 - [The Design of Everyday Things（7 stages of action）](https://en.wikipedia.org/wiki/The_Design_of_Everyday_Things)
-- [Miller 1956: The Magical Number Seven](https://psychclassics.yorku.ca/Miller/) / [Cognitive load](https://en.wikipedia.org/wiki/Cognitive_load) / [Gestalt psychology](https://en.wikipedia.org/wiki/Gestalt_psychology)
+- [Miller 1956: The Magical Number Seven](https://psychclassics.yorku.ca/Miller/) / [Cognitive
+  load](https://en.wikipedia.org/wiki/Cognitive_load) / [Gestalt
+  psychology](https://en.wikipedia.org/wiki/Gestalt_psychology)
 - [デジタル庁 ウェブアクセシビリティ導入ガイドブック](https://www.digital.go.jp/resources/introduction-to-web-accessibility-guidebook)
-- [WAIC ガイドライン](https://waic.jp/guideline/) / [総務省 みんなの公共サイト運用ガイドライン](https://www.soumu.go.jp/info-accessibility-portal/webaccessibility/guideline/index.html)
-- [GitHub: About READMEs](https://github.com/github/docs/blob/main/content/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes.md) / [Community profiles](https://docs.github.com/en/communities/setting-up-your-project-for-healthy-contributions/about-community-profiles-for-public-repositories)
+- [WAIC ガイドライン](https://waic.jp/guideline/) / [総務省
+  みんなの公共サイト運用ガイドライン](https://www.soumu.go.jp/info-accessibility-portal/webaccessibility/guideline/index.html)
+- [GitHub: About
+  READMEs](https://github.com/github/docs/blob/main/content/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes.md)
+  / [Community
+  profiles](https://docs.github.com/en/communities/setting-up-your-project-for-healthy-contributions/about-community-profiles-for-public-repositories)

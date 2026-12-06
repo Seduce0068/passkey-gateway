@@ -23,7 +23,8 @@ generated: 2026-12-03T23:45:00+09:00
 | jarvis-mcp | Tunnel → 8082 | Access（サービス トークン） |
 | mcp / memory-gw / memory-mcp / muse-relay / jarvis-gw | Workers | OAuth または Bearer |
 
-- ゾーン設定: `ssl=full`、`min_tls_version=1.2`（2026-12-03 適用）、`always_use_https=on`、`security_level=medium`、`browser_check=on`
+- ゾーン設定: `ssl=full`、`min_tls_version=1.2`（2026-12-03
+  適用）、`always_use_https=on`、`security_level=medium`、`browser_check=on`
 - WAF: カスタムルールなし、マネージドルールセット未適用
 - レート制限: `/oauth2/*` 10 回/10 秒（auth-throttle）のみ
 - Access アプリ: 3 件（ssh / ha-api / jarvis-mcp）。いずれもサービス トークンのみ
@@ -71,7 +72,8 @@ OpenSSL 3.x は既定の security level 2 で TLS 1.0/1.1 を無効化するた�
 
 - **Tunnel が 23:34 から down**（QUIC の接続タイムアウト）。全 Tunnel ホストが 502。
   - 原因: この回線で UDP 7844（QUIC）が通らない。
-  - 対応: `~/.cloudflared/config.yml` に `protocol: http2` を追加し再起動。4 コネクションが `protocol=http2` で登録され、app/code/ha/search は 302（パスキーゲート）へ復帰。
+  - 対応: `~/.cloudflared/config.yml` に `protocol: http2` を追加し再起動。4 コネクションが `protocol=http2` で登録され、app/code/ha/search は
+    302（パスキーゲート）へ復帰。
 
 ## 良い状態の点
 

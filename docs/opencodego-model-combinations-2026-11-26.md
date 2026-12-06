@@ -18,7 +18,8 @@ status: "stable"
 
 ## 結論
 
-この環境でサブエージェントに割り当てられる opencode-go のモデルは 6 つです。推奨の組み合わせは親を `hy4-flash-free`（無料・1M コンテキスト・画像入力対応・データ保持 0 日）にし、サブエージェントは役割ごとに無料モデルを使い分け、必要なときだけ有料モデルへ上げる形です。
+この環境でサブエージェントに割り当てられる opencode-go のモデルは 6 つです。推奨の組み合わせは親を `hy4-flash-free`（無料・1M コンテキスト・画像入力対応・データ保持 0
+日）にし、サブエージェントは役割ごとに無料モデルを使い分け、必要なときだけ有料モデルへ上げる形です。
 
 | 役割 | モデル | 理由 |
 | --- | --- | --- |
@@ -32,9 +33,11 @@ status: "stable"
 ## 前提条件
 
 - この環境の opencode CLI は 2026-11-26 に v2.3.2 から v2.4.2 へ更新しました。`opencode models` で 6 モデルすべての存在を確認しています。
-- サブエージェントに指定できるモデルは `@deepseek-ai/dsh-tool-subagent/model-selection-settings` の `allowedModels` で決まります。Web プロファイルには 6 つが登録され、agentrouter プロファイルには `hy4-flash-free` だけが登録されています。
+- サブエージェントに指定できるモデルは `@deepseek-ai/dsh-tool-subagent/model-selection-settings` の `allowedModels` で決まります。Web プロファイルには 6
+  つが登録され、agentrouter プロファイルには `hy4-flash-free` だけが登録されています。
 - 明示ルートを渡すときは `provider` と `model` の両方が必須です。`reasoning_effort` だけを渡す呼び出しは子エージェントの生成前に拒否されます。
-- モデル候補は `list_subagent_models` で確認します。引数なしで認可済み provider、provider を渡すとその provider の認可済みモデル、provider と model を渡すとそのモデルと推論レベルを返します。
+- モデル候補は `list_subagent_models` で確認します。引数なしで認可済み provider、provider を渡すとその provider の認可済みモデル、provider と model
+  を渡すとそのモデルと推論レベルを返します。
 
 ## 6 モデルの特性
 
@@ -60,24 +63,37 @@ status: "stable"
 ## 設定と呼び出し
 
 1. モデル候補を確認します。`list_subagent_models({})` で provider を出し、`list_subagent_models({provider: "opencode-go"})` で 6 モデルを出します。
-2. 必要なら推論レベルを確認します。`list_subagent_models({provider: "opencode-go", model: "opencode-go/hy4-flash-free"})` のように呼びます。`hy4-flash-free` は推論レベルが非 advertised です。
-3. サブエージェントを起動するときは `provider` と `model` を渡します。例は `provider: "opencode-go"`、`model: "opencode-go/hy4-flash-free"` です。推論レベルを指定する場合は、同じ呼び出しで provider と model も渡します。
-4. 別のモデルを許可リストに加えるときは、`~/.dsh/cordis.patch.yml` の `subagent-model-selection-settings` を編集します。変更したら `dsh-config-export/` の対応ファイルへ同期し、検証してからコミットします。
+2. 必要なら推論レベルを確認します。`list_subagent_models({provider: "opencode-go", model: "opencode-go/hy4-flash-free"})`
+   のように呼びます。`hy4-flash-free` は推論レベルが非 advertised です。
+3. サブエージェントを起動するときは `provider` と `model` を渡します。例は `provider: "opencode-go"`、`model: "opencode-go/hy4-flash-free"`
+   です。推論レベルを指定する場合は、同じ呼び出しで provider と model も渡します。
+4. 別のモデルを許可リストに加えるときは、`~/.dsh/cordis.patch.yml` の `subagent-model-selection-settings` を編集します。変更したら `dsh-config-export/`
+   の対応ファイルへ同期し、検証してからコミットします。
 
 ## 注意点
 
 - 無料モデルは期間限定です。`limitedTime: true` が公式の Go ページの実装にあり、公式文書の表現も Free for a limited time です。恒久の無制限保障ではありません。
-- DeepSeek 公式 API のモデル名は `deepseek-flash` です。`deepseek-v4.1-flash` は OpenCode 側の ID で、DeepSeek 公式 API にそのまま渡す ID ではありません。旧 `deepseek-v4-flash` は提供終了し、V4.1 Flash へルーティングされます。
+- DeepSeek 公式 API のモデル名は `deepseek-flash` です。`deepseek-v4.1-flash` は OpenCode 側の ID で、DeepSeek 公式 API にそのまま渡す ID
+  ではありません。旧 `deepseek-v4-flash` は提供終了し、V4.1 Flash へルーティングされます。
 - `hy4-flash-free` は DeepSeek の無料版ではなく、Tencent Hy4 ファミリの別 tier です。
 - Console の `iceman-free` と Go の `iceman-contributor-free` は別 ID です。設定では Go 側の ID を使います。
-- CLI アップデート後も `nvidia/deepseek-ai/deepseek-v4.1-flash` は `opencode models` に存在しません。`opencode.jsonc` の agents.general に残っているこの指定は実効性が未確認です。
+- CLI アップデート後も `nvidia/deepseek-ai/deepseek-v4.1-flash` は `opencode models` に存在しません。`opencode.jsonc` の agents.general
+  に残っているこの指定は実効性が未確認です。
 
 ## 調査方法と出典
 
-- オーケストレーションは `swarm-unlimited` の完全無制限プロファイルで実行しました。R1 で観点を分け、R2 で 5 観点を並列起動し、R4 で出典を反証し、R6 で親が集約しました。同時起動は 5、深度 1、トータル起動数に制限はありません。使用モデルは `hy4-flash-free` です。
+- オーケストレーションは `swarm-unlimited` の完全無制限プロファイルで実行しました。R1 で観点を分け、R2 で 5 観点を並列起動し、R4 で出典を反証し、R6 で親が集約しました。同時起動は 5、深度
+  1、トータル起動数に制限はありません。使用モデルは `hy4-flash-free` です。
 - 検索は exa、tavily、web_fetch、GitHub 検索、Context7 を使いました。DeepSeek API バックエンドの `web_search` と `mcp__rustxng` は使っていません。
-- ローカルの根拠は `dsh-config-export/dsh/dsh/profiles/web/cordis.patch.yml:601-617`、`dsh-config-export/dsh/dsh/profiles/headless/cordis.patch.yml:8-24`、`/home/koppe/.dsh/cordis.patch.yml:556-562` です。
-- 公式の根拠は [OpenCode Console: Models](https://opencode.ai/docs/console/models/)、[OpenCode Console: Go](https://opencode.ai/docs/console/go/)、[OpenCode Go models API](https://opencode.ai/inference/go/v1/models)、[OpenCode Console models API](https://opencode.ai/inference/v1/models)、[DeepSeek Pricing](https://api-docs.deepseek.com/quick_start/pricing/)、[DeepSeek Updates](https://api-docs.deepseek.com/updates/) です。
+- ローカルの根拠は
+  `dsh-config-export/dsh/dsh/profiles/web/cordis.patch.yml:601-617`、`dsh-config-export/dsh/dsh/profiles/headless/cordis.patch.yml:8-24`、`/home/koppe/.dsh/cordis.patch.yml:556-562`
+  です。
+- 公式の根拠は [OpenCode Console: Models](https://opencode.ai/docs/console/models/)、[OpenCode Console:
+  Go](https://opencode.ai/docs/console/go/)、[OpenCode Go models
+  API](https://opencode.ai/inference/go/v1/models)、[OpenCode Console models
+  API](https://opencode.ai/inference/v1/models)、[DeepSeek
+  Pricing](https://api-docs.deepseek.com/quick_start/pricing/)、[DeepSeek
+  Updates](https://api-docs.deepseek.com/updates/) です。
 
 ## 未確認の事項
 

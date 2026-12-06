@@ -20,9 +20,13 @@ status: "stable"
 
 ## 結論
 
-クラウドモデルの RAG は十分に実用的ですが、**「どの層をクラウドに置くか」で判断が変わります**。埋め込み・生成・再ランクは独立に選べる一方、検索品質は埋め込みモデルに最も強く左右されます。このセッションのローカル実験では、`qwen2.5:3b`（汎用 2048 次元）の dense は `recall@1=0.1667` / `nDCG@10=0.5384` だったのに対し、日本語特化 `kun432/cl-nagoya-ruri-base`（768 次元）は `1.0` / `1.0` でした。クラウド埋め込みを選ぶ場合も、日本語性能はベンチマークではなく自コーパスで測る必要があります。
+クラウドモデルの RAG
+は十分に実用的ですが、**「どの層をクラウドに置くか」で判断が変わります**。埋め込み・生成・再ランクは独立に選べる一方、検索品質は埋め込みモデルに最も強く左右されます。このセッションのローカル実験では、`qwen2.5:3b`（汎用
+2048 次元）の dense は `recall@1=0.1667` / `nDCG@10=0.5384` だったのに対し、日本語特化 `kun432/cl-nagoya-ruri-base`（768 次元）は `1.0` / `1.0`
+でした。クラウド埋め込みを選ぶ場合も、日本語性能はベンチマークではなく自コーパスで測る必要があります。
 
-生成側はクラウドのほうがはるかに強力ですが、コストの支配項は**出力トークン**です（gpt-4o は $10.00/1M 出力に対し、埋め込み text-embedding-3-small は $0.02/1M）。プライバシー面では、有料版は一般に学習に使われませんが、無料版は改善に使われるため本番では課金プロジェクトを使います。
+生成側はクラウドのほうがはるかに強力ですが、コストの支配項は**出力トークン**です（gpt-4o は $10.00/1M 出力に対し、埋め込み text-embedding-3-small は
+$0.02/1M）。プライバシー面では、有料版は一般に学習に使われませんが、無料版は改善に使われるため本番では課金プロジェクトを使います。
 
 **実測済み（2026-11-26）**: クラウド埋め込みを `rag_poc` の自コーパスへ適用し、
 ローカル Ruri との直接比較を実施しました。全量 87 ファイル / 214 チャンク
@@ -39,7 +43,8 @@ hybrid が `nDCG@10=0.8681` でした（出典: `rag_poc/eval-results-cloud-full
 
 ## 調査範囲と方法
 
-- 情報源: 各プロバイダ公式ドキュメント（OpenAI / Azure / Google / Anthropic / Cohere / Voyage / Pinecone / Qdrant）、原典論文（JMTEB LREC 2026）、OSS ドキュメント（LangChain / LlamaIndex / vLLM / Ollama）。
+- 情報源: 各プロバイダ公式ドキュメント（OpenAI / Azure / Google / Anthropic / Cohere / Voyage / Pinecone / Qdrant）、原典論文（JMTEB LREC
+  2026）、OSS ドキュメント（LangChain / LlamaIndex / vLLM / Ollama）。
 - 検索ツール: context7 / exa / tavily / web_fetch / GitHub search。DeepSeek API バックエンドの web_search と rustxng は使用禁止。
 - 並列度: 8観点を同時起動（上限80 / 深度1 / トータル制限なし、hy4-flash-free）。
 - 取得日: 2026-11-26T13:16:59+09:00〜13:20:00+09:00。各主張の出典・原文引用・取得日はサブエージェントの JSON に記録済み。
@@ -56,7 +61,11 @@ hybrid が `nDCG@10=0.8681` でした（出典: `rag_poc/eval-results-cloud-full
 | Cohere embed-multilingual-v3.0 | 1024（light 384） | 512 | 公式未確認 | `ja` 明示 |
 | Voyage voyage-4 / 4-large / 4-lite | 1024 既定（256/512/2048 可変） | 32000 | $0.06 / $0.12 / $0.02 | multilingual のみ |
 
-出典: [OpenAI embeddings](https://platform.openai.com/docs/guides/embeddings)、[OpenAI pricing](https://developers.openai.com/api/docs/pricing)、[Gemini embeddings](https://ai.google.dev/gemini-api/docs/embeddings)、[Azure embeddings](https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/embeddings)、[Cohere embed](https://docs.cohere.com/docs/cohere-embed)、[Voyage embeddings](https://docs.voyageai.com/docs/embeddings)。
+出典: [OpenAI embeddings](https://platform.openai.com/docs/guides/embeddings)、[OpenAI
+pricing](https://developers.openai.com/api/docs/pricing)、[Gemini
+embeddings](https://ai.google.dev/gemini-api/docs/embeddings)、[Azure
+embeddings](https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/embeddings)、[Cohere
+embed](https://docs.cohere.com/docs/cohere-embed)、[Voyage embeddings](https://docs.voyageai.com/docs/embeddings)。
 
 重要な注意点:
 
@@ -66,21 +75,29 @@ hybrid が `nDCG@10=0.8681` でした（出典: `rag_poc/eval-results-cloud-full
 
 ## 生成側の RAG パターン
 
-Anthropic の Contextual Retrieval は、各チャンクの前に文脈説明を付けてから埋め込みと BM25 索引を作る手法で、失敗検索を 49% 削減、reranker 併用で 67% 削減と報告しています（2024 年、[出典](https://www.anthropic.com/research/contextual-retrieval)）。prompt caching を使うと参照文書を 1 回だけキャッシュでき、文脈生成のコストは 1M ドキュメントトークンあたり $1.02 と試算されています。
+Anthropic の Contextual Retrieval は、各チャンクの前に文脈説明を付けてから埋め込みと BM25 索引を作る手法で、失敗検索を 49% 削減、reranker 併用で 67% 削減と報告しています（2024
+年、[出典](https://www.anthropic.com/research/contextual-retrieval)）。prompt caching を使うと参照文書を 1 回だけキャッシュでき、文脈生成のコストは 1M
+ドキュメントトークンあたり $1.02 と試算されています。
 
-同じガイドで「20 万トークン（約 500 ページ）未満なら RAG せず全文をプロンプトに入れるのが最も単純」とも述べられています。まずナレッジ規模を測り、閾値以下なら long context + prompt caching を比較候補にします。
+同じガイドで「20 万トークン（約 500 ページ）未満なら RAG せず全文をプロンプトに入れるのが最も単純」とも述べられています。まずナレッジ規模を測り、閾値以下なら long context + prompt caching
+を比較候補にします。
 
-OpenAI の file search は Responses API のホスト型ツールで、semantic と keyword の両検索を自動実行し、`file_citation` アノテーションで出典を返します（[出典](https://platform.openai.com/docs/guides/tools-file-search)）。取得件数を絞るとトークンとレイテンシを削減できますが、回答品質が下がる可能性があります。
+OpenAI の file search は Responses API のホスト型ツールで、semantic と keyword の両検索を自動実行し、`file_citation`
+アノテーションで出典を返します（[出典](https://platform.openai.com/docs/guides/tools-file-search)）。取得件数を絞るとトークンとレイテンシを削減できますが、回答品質が下がる可能性があります。
 
-Google の RAG Engine は取り込み→チャンク化→埋め込み→corpus 索引→検索→生成をマネージド化し、`grounding_supports` で回答セグメントと根拠チャンクを対応付けます。信頼度 0.6 未満のチャンクは出力に含まれず、check grounding API の citation threshold でハルシネーションを含む回答を除外できます。
+Google の RAG Engine は取り込み→チャンク化→埋め込み→corpus 索引→検索→生成をマネージド化し、`grounding_supports` で回答セグメントと根拠チャンクを対応付けます。信頼度 0.6
+未満のチャンクは出力に含まれず、check grounding API の citation threshold でハルシネーションを含む回答を除外できます。
 
 ## コスト
 
 - 埋め込みは初回・再埋め込み・クエリのすべてでトークン単価がかかる（[OpenAI pricing](https://developers.openai.com/api/docs/pricing)）。
 - 生成出力が支配的: gpt-4o は入力 $2.50 / 出力 $10.00 / キャッシュ済み入力 $1.25（1M トークン）。
-- prompt caching は入力のみ割引。Anthropic は 5 分書き込み 1.25 倍、1 時間 2 倍、キャッシュヒット 0.1 倍（[出典](https://docs.claude.com/en/docs/about-claude/pricing)）。
-- Cohere Rerank 5 は Pro $0.05 / Fast $0.02（1M トークン）。従来型は「1 クエリ＋最大 100 ドキュメント」を 1 検索単位として課金（[出典](https://cohere.com/blog/rerank-5)）。
-- ベクトル DB は storage / reads / writes / egress の 4 メーター。Pinecone Standard は $0.33/GB/月、読み取り $16〜18/100 万 RU、書き込み $4〜4.50/100 万 WU（[出典](https://www.pinecone.io/pricing/)）。小規模 PoC では RU 下限が支配しやすい。
+- prompt caching は入力のみ割引。Anthropic は 5 分書き込み 1.25 倍、1 時間 2 倍、キャッシュヒット 0.1
+  倍（[出典](https://docs.claude.com/en/docs/about-claude/pricing)）。
+- Cohere Rerank 5 は Pro $0.05 / Fast $0.02（1M トークン）。従来型は「1 クエリ＋最大 100 ドキュメント」を 1
+  検索単位として課金（[出典](https://cohere.com/blog/rerank-5)）。
+- ベクトル DB は storage / reads / writes / egress の 4 メーター。Pinecone Standard は $0.33/GB/月、読み取り $16〜18/100 万 RU、書き込み
+  $4〜4.50/100 万 WU（[出典](https://www.pinecone.io/pricing/)）。小規模 PoC では RU 下限が支配しやすい。
 - Batch API は OpenAI / Google / Voyage いずれも割引（50% / 50% / 33%）だが完了まで時間を要する。
 
 ## プライバシーとコンプライアンス
@@ -99,7 +116,8 @@ SOC 2 / ISO 27001 / GDPR は各社 DPA に記載がありますが、OpenAI の 
 
 ## レイテンシとレート制限
 
-- 各社とも RPM / TPM（＋RPD）で制限し、超過時は 429 + `Retry-After`（[OpenAI](https://developers.openai.com/api/docs/guides/rate-limits)、[Anthropic](https://platform.claude.com/docs/en/api/rate-limits)、[Google](https://aistudio.google.com/docs/rate-limits)）。
+- 各社とも RPM / TPM（＋RPD）で制限し、超過時は 429 +
+  `Retry-After`（[OpenAI](https://developers.openai.com/api/docs/guides/rate-limits)、[Anthropic](https://platform.claude.com/docs/en/api/rate-limits)、[Google](https://aistudio.google.com/docs/rate-limits)）。
 - OpenAI embeddings は 1 リクエスト最大 2048 入力・合計 300,000 トークン、各入力 8192 トークン。
 - Anthropic はトークンバケット方式で、短いバーストでも 429 になり得る。キャッシュ済み入力トークンは ITPM に算入されない。
 - Cohere Rerank は trial 10 req/min、prod 1,000 req/min。eval で全クエリに掛けると trial は詰まる。
@@ -135,7 +153,8 @@ OpenAI text-embedding-3-large は 73.86 でした
 2. JMTEB の主指標は Retrieval / Reranking が nDCG@10 で、RAG の Recall@k や
    rank1 正解率ではない。原論文でもトップモデルが JAQKET で正解を top-10 に
    入れられなかった例を報告している。
-3. 自社コーパス 287 問の実測では JMTEB 順位と MRR@10 順位がほぼ逆転した例がある（[出典](https://hackde-ai.gameagelayer.com/articles/japanese-embedding-models)）。埋め込み単体ベンチは候補絞り込みにだけ使う。
+3. 自社コーパス 287 問の実測では JMTEB 順位と MRR@10
+   順位がほぼ逆転した例がある（[出典](https://hackde-ai.gameagelayer.com/articles/japanese-embedding-models)）。埋め込み単体ベンチは候補絞り込みにだけ使う。
 
 日本語 RAG の end-to-end 評価では、Gemini が P@1 0.588 / MRR 0.724、
 ruri dense only 0.555 / 0.694、OpenAI 0.554 / 0.696 という報告もありますが、
@@ -143,7 +162,8 @@ ruri dense only 0.555 / 0.694、OpenAI 0.554 / 0.696 という報告もありま
 
 ## tool use / agentic RAG
 
-Azure の agentic RAG ガイドは、retrieval をツール化しエージェントが動的に呼ぶ利点を説明する一方、以下を推奨しています（[出典](https://learn.microsoft.com/en-us/azure/architecture/ai-ml/guide/rag/rag-agentic)）。
+Azure の agentic RAG ガイドは、retrieval
+をツール化しエージェントが動的に呼ぶ利点を説明する一方、以下を推奨しています（[出典](https://learn.microsoft.com/en-us/azure/architecture/ai-ml/guide/rag/rag-agentic)）。
 
 - ツール数は 20 未満、1 呼び出し 3〜5 チャンク。
 - イテレーション上限は 5〜10 回。

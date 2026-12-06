@@ -3,15 +3,14 @@
 > **2026-12-02 追記**: 本手順は Tailscale 前提の旧版です。現行構成（Cloudflare Tunnel + app/id.serpent.pp.ua）
 > での手順は設計レポート §8.1 と passkey-gateway の README を参照してください。
 
-
-
 ## 登録前に固定するもの
 
 - 最終的なログインサービスのHTTPSホスト名とAPP_URL。
 - その名前へのLAN／tailnet両方からの到達性と、正しい証明書。
 - 登録を許可する本人、独立した予備鍵、手元の管理端末による復旧。
 
-パスキーはRP ID（ドメイン）に結びつき、WebAuthnはオリジンも検証します。ポートやHTTP／HTTPSの変更は設定・オリジン検証に関係するので、単に「同じホストなら全部そのまま」とは扱いません。ホスト名を変える場合は再登録が必要です。
+パスキーはRP
+ID（ドメイン）に結びつき、WebAuthnはオリジンも検証します。ポートやHTTP／HTTPSの変更は設定・オリジン検証に関係するので、単に「同じホストなら全部そのまま」とは扱いません。ホスト名を変える場合は再登録が必要です。
 
 **今回のlocalhost試験は使い捨てDBです。そこへ本番用のパスキーや実アカウントを登録しないでください。**
 
@@ -45,4 +44,5 @@ docker compose -f <confirmed-production-compose> exec pocket-id \
 
 Pocket IDの暗号鍵を再生成して復旧しようとしないでください。既存データが読めなくなるため、保護されたデータ＋**同じ暗号鍵**から復旧します。
 
-公式参照: [登録方法](https://pocket-id.org/docs/guides/sign-in-methods)、[アカウント復旧](https://pocket-id.org/docs/troubleshooting/account-recovery)。
+公式参照:
+[登録方法](https://pocket-id.org/docs/guides/sign-in-methods)、[アカウント復旧](https://pocket-id.org/docs/troubleshooting/account-recovery)。

@@ -22,6 +22,7 @@
 |---|---|---|---|---|---|---|---|---|---|---|
 
 ## 5. 注記
+
 - secret-scanning / dependabot アラートAPIはトークン権限により `None`（未取得）の場合がある
 - `risky-wf` はGitHub Actionsの静的パターン検出（誤検知を含む）
 - ローカルcloneの状態はreview時点

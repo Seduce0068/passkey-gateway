@@ -1,6 +1,7 @@
 # 設定バックアップと復元（パスキーゲート）
 
 ## 作成物
+
 - `backup/passkey-config-<日時>.tar.gz`（0600・SHA256付き）
 - 含むもの: ゲート/登録/入口の compose・Caddyfile、起動スクリプト、systemd unit、UFW/待受/コンテナのスナップショット。**`*.env*` は除外**（秘密は別経路で保管）
 - 含むもの（自動バックアップ）: DSH の設定・**会話履歴**（`~/.dsh`, agentrouter の sessions/storages/profiles）
@@ -8,18 +9,22 @@
 - **含むもの（要注意）**: `trial/caddy/dsh-token.txt`（起動トークン）。アーカイブ自体を秘密として扱う
 
 ## 注意
+
 - **秘密を含む**ため共有・チャット貼付・Git管理は禁止。0600 を維持する。
 - DB は別途バックアップする（下記）。
 
 ## DBバックアップ（Pocket ID）
+
 ```bash
 docker stop dsh-passkey-register-pocket-id
 cp -a <root>/register/data/pocket-id.db <root>/register/data/pocket-id.db.bak-$(date +%Y%m%d-%H%M%S)
 docker start dsh-passkey-register-pocket-id
 ```
+
 ※ 稼働中にコピーしない（WAL と不整合になる）。停止中に `-db` / `-wal` / `-shm` をそろえて退避するのが安全。
 
 ## 復元（新しい環境/設定破損時）
+
 1. アーカイブを展開し、`config/` を元のパスへ戻す
 2. `register/data/` に DB バックアップを戻す（**同じ ENCRYPTION_KEY** が必須）
 3. スタック再起動（**system unit**。user unit は存在しない）
@@ -36,6 +41,7 @@ docker start dsh-passkey-register-pocket-id
    - 復号: `age --decrypt ~/ENCRYPTION_KEY.age`（パスフレーズ入力）
 
 ## 未対応（要判断）
+
 - 外付け記憶域は `/dev/sda1`（LABEL `TS-BACKUP`, ext4 447G）が `/mnt/timeshift` にマウント済み。
   Timeshift のスナップショットは 3 世代（2026-11-08 / 11-22 / 11-29）存在する。
   未実施なのは**このマシン以外への複製**（同一ディスク障害には無防備）。
@@ -71,6 +77,7 @@ docker start homeassistant
 - 書き込み後にハッシュ検証、失敗時はログに FAIL を残す
 
 ### 復元ドリル（2026-11-08 実施）
+
 - ディスクを読み取り専用でマウントし、最新 `auto-*` の `sha256sum -c` → **全OK**
 - `config.tar.gz` 内にゲート設定・systemd unit・DSHセッションを確認
 - バックアップ内 `pocket-id.db` の `integrity_check` → **ok**、ユーザー1・パスキー2

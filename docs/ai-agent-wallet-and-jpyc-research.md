@@ -234,5 +234,6 @@ JPYC は「円建ての価値移動」が必要になった段階で、少額か
 - [HashPort Wallet Core](https://hashport.io/news/WalletCore)
 - [HashPort Market | αU](https://hashport.io/news/hashport_market)
 - [MetaMask Smart Accounts Kit](https://docs.metamask.com/smart-accounts-kit/)
-- [MetaMask x402 payments](https://docs.metamask.com/smart-accounts-kit/development/guides/x402/buyer/recurring-payments/)
+- [MetaMask x402
+  payments](https://docs.metamask.com/smart-accounts-kit/development/guides/x402/buyer/recurring-payments/)
 - [Trust Wallet Agent Skills](https://github.com/trustwallet/tw-agent-skills)

@@ -94,7 +94,8 @@ Choose workspace で作業ディレクトリを選ぶ
 公式 upgrade guide は、実行前に `cordis.patch.yml` を退避し、
 `dsh plugin --profile <name> add <package>` で再インストールしてから
 patch を戻す手順を案内する
-（[upgrade guide](https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/master/docs/upgrade-guide/v0.2.1-alpha.2/from-default-profile-replaces-target/guide.md)）。
+（[upgrade
+guide](https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/master/docs/upgrade-guide/v0.2.1-alpha.2/from-default-profile-replaces-target/guide.md)）。
 
 公式のアップグレード基本方針は「旧環境を残し、新しい DSH_HOME と
 テスト用 workspace で source build を検証してから、日常のエントリポイントを
@@ -113,7 +114,8 @@ open したときに自動移行される。
   同梱しない（[plugin market](https://deepseek-harness.github.io/deepseek-harness/en/guide/plugin-market)）。
   必須フィールドは `format=1` / `title` / `plugins`、
   plugin 側は `version` / `publishTimestamp` / `source` / `engines.dsh`
-  （[index format note](https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/master/.agents/notes/implemented/feature/2026-10-02-plugin-market-index-format.md)）。
+  （[index format
+  note](https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/master/.agents/notes/implemented/feature/2026-10-02-plugin-market-index-format.md)）。
   generator は `pnpm --filter @deepseek-ai/dsh-plugin-market-generator start`
   で、download/read のみ行い package を install も code 実行もしない。
 - **agent preset**: bundle の `package.json` に

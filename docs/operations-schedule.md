@@ -33,6 +33,7 @@
 ## 4. 所見・要対応（root/ユーザー確認）
 
 ### 4.1 QPM3（Qualcomm Package Manager）— 意図的導入と確認
+
 - `/usr/bin/qpm-cli` → `/opt/qcom/QPM3/bin/qpm-cli`（v4.0.0.0）。`/etc/cron.d/qpm3cronjob` の
   ヘッダは「crontab entries for the qpm package」で、QAIRT（`~/ドキュメント/qairt` 4.2G）導入に伴う**正規パッケージ**と判断。
 - `*:18555`（全IF）はQPM3関連のroot待受。**UFW既定DROPでLANからは遮断**。
@@ -42,8 +43,10 @@
 - `18555/tcp`はUFWで**明示DENY**（IPv4/IPv6）。既定DROPと合わせて二重防御。
 
 ### 4.2 journald のサイズ上限なし
+
 - `/etc/systemd/journald.conf` はデフォルト（`SystemMaxUse`未設定）で **3.9G**。
 - 推奨（root）:
+
   ```bash
   sudo mkdir -p /etc/systemd/journald.conf.d
   printf '[Journal]\nSystemMaxUse=1G\n' | sudo tee /etc/systemd/journald.conf.d/99-size.conf
@@ -51,9 +54,11 @@
   ```
 
 ### 4.3 その他
+
 - Home Assistant: `ip_ban_enabled`＋MFA（`pending-root-actions.md` §2）。
 - ディスク: journal/旧カーネル/npm/bun/target の整理（同 §3）。
 
 ## 5. 結論
+
 - 定期実行は**すべて意図どおり有効**（watchdog/backup/verify/health/inventory）。
 - 唯一の要確認は **QPM3のroot cronと全IF待受**。ユーザー判断待ち。

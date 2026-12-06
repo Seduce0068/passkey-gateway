@@ -207,5 +207,6 @@ AI 環境レビューの観点を固定せず、2026-Q4 に必要な観点を事
 - [opencode Agents](https://opencode.ai/v2/docs/agents)
 - [opencode MCP servers](https://opencode.ai/v2/docs/mcp-servers)
 - [MCP Security Best Practices](https://modelcontextprotocol.io/specification/2025-11-25/basic/security_best_practices)
-- [Harness engineering synthesis（コミュニティ）](https://github.com/grAItools/harness-copier-template/blob/main/docs/harness-engineering-2026-05.md)
+- [Harness engineering
+  synthesis（コミュニティ）](https://github.com/grAItools/harness-copier-template/blob/main/docs/harness-engineering-2026-05.md)
 - [Codex best practices（公式）](https://learn.chatgpt.com/guides/best-practices)

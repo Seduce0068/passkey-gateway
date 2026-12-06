@@ -1,6 +1,7 @@
 # sudo権限の縮小: 準備完了・適用は承認待ち
 
 ## 現状
+
 `/etc/sudoers.d/99-koppe-nopasswd` により `koppe` は **NOPASSWD: ALL**。
 これは監査 C1（tailnet から未認証API経由で root 相当）の根本原因の一つ。
 
@@ -20,7 +21,7 @@
 
 `/etc/sudoers.d/99-koppe-nopasswd` を置き換える内容:
 
-```
+```text
 koppe ALL=(root) NOPASSWD: /usr/local/sbin/dsh-root-helper
 ```
 
@@ -38,10 +39,12 @@ koppe ALL=(root) NOPASSWD: /usr/local/sbin/dsh-root-helper
 3. 最後に `NOPASSWD: ALL` 行を削除 → 全機能を再試験
 
 ## 補足
+
 `docker` グループ所属は実質 root 相当（Docker API 経由で任意操作可能）。
 sudo を絞っても Docker 権限が残るため、必要に応じて別途検討する。
 
 ## 戻し方
+
 `/etc/sudoers.d/99-koppe-nopasswd` のバックアップを戻し、`sudo -k` でキャッシュを消す。
 
 ## 更新（2026-11-08 16:55）

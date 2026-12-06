@@ -67,15 +67,18 @@ stale_after: "2027-05-20T22:34:57+09:00"
 出典:
 
 - [Introducing Agent Skills（Anthropic）](https://www.anthropic.com/search?q=agent%20skills)
-- [Equipping agents for the real world with Agent Skills](https://www.anthropic.com/research/equipping-agents-for-the-real-world-with-agent-skills)
+- [Equipping agents for the real world with Agent
+  Skills](https://www.anthropic.com/research/equipping-agents-for-the-real-world-with-agent-skills)
 - [Claude Code CHANGELOG 2.0.20](https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md)
-- [GitHub Copilot now supports Agent Skills](https://github.blog/changelog/2025-12-18-github-copilot-now-supports-agent-skills/)
+- [GitHub Copilot now supports Agent
+  Skills](https://github.blog/changelog/2025-12-18-github-copilot-now-supports-agent-skills/)
 - [Codex rust-v0.76.0](https://github.com/openai/codex/releases/tag/rust-v0.76.0)
 - [Cursor 2.4 Changelog](https://cursor.com/changelog/2-4)
 - [Gemini CLI v0.26.0](https://github.com/google-gemini/gemini-cli/releases/tag/v0.26.0)
 - [AAIF の設立公告](https://aaif.io/news/linux-foundation-announces-formation-of-aaif)
 - [Agent Skills の AAIF 寄贈公告](https://www.anthropic.com/news/donating-agent-skills-to-the-agentic-ai-foundation)
-- [Linux Foundation のプレスリリース](https://www.linuxfoundation.org/press/agentic-ai-foundation-announces-four-new-projects-agent-skills-open-responses-openenv-and-opensandbox)
+- [Linux Foundation
+  のプレスリリース](https://www.linuxfoundation.org/press/agentic-ai-foundation-announces-four-new-projects-agent-skills-open-responses-openenv-and-opensandbox)
 
 ## 仕様と設計原則
 
@@ -188,7 +191,8 @@ License と最終 push は取得経路間で一致した。
 - [Anthropic の研究記事](https://www.anthropic.com/research/equipping-agents-for-the-real-world-with-agent-skills)
 - [エンタープライズ向けガイド](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/enterprise)
 - [Snyk ToxicSkills](https://snyk.io/blog/toxicskills-malicious-ai-agent-skills-clawhub/)
-- [Datadog Security Labs](https://securitylabs.datadoghq.com/articles/malicious-skills-supply-chain-risks-in-coding-agents-with-dynamic-context/)
+- [Datadog Security
+  Labs](https://securitylabs.datadoghq.com/articles/malicious-skills-supply-chain-risks-in-coding-agents-with-dynamic-context/)
 - [SkillSpector](https://github.com/NVIDIA/SkillSpector)
 - [Snyk Agent Scan](https://github.com/snyk/agent-scan)
 
@@ -262,15 +266,19 @@ License と最終 push は取得経路間で一致した。
 
 公式の一次情報:
 
-- [Anthropic: Equipping agents for the real world with Agent Skills](https://www.anthropic.com/research/equipping-agents-for-the-real-world-with-agent-skills)
-- [Anthropic: Agent Skills の AAIF への寄贈](https://www.anthropic.com/news/donating-agent-skills-to-the-agentic-ai-foundation)
-- [Linux Foundation: AAIF の 4 プロジェクト発表](https://www.linuxfoundation.org/press/agentic-ai-foundation-announces-four-new-projects-agent-skills-open-responses-openenv-and-opensandbox)
+- [Anthropic: Equipping agents for the real world with Agent
+  Skills](https://www.anthropic.com/research/equipping-agents-for-the-real-world-with-agent-skills)
+- [Anthropic: Agent Skills の AAIF
+  への寄贈](https://www.anthropic.com/news/donating-agent-skills-to-the-agentic-ai-foundation)
+- [Linux Foundation: AAIF の 4
+  プロジェクト発表](https://www.linuxfoundation.org/press/agentic-ai-foundation-announces-four-new-projects-agent-skills-open-responses-openenv-and-opensandbox)
 - [agentskills.io: 仕様](https://agentskills.io/specification)
 - [Claude Code: skills ドキュメント](https://code.claude.com/docs/en/skills.md)
 - [OpenAI Codex: build skills](https://learn.chatgpt.com/docs/build-skills.md)
 - [Cursor: skills](https://cursor.com/docs/skills)
 - [Gemini CLI: skills](https://geminicli.com/docs/cli/skills.md)
-- [GitHub Copilot: Agent skills](https://raw.githubusercontent.com/github/docs/main/content/copilot/concepts/customizations/agent-skills.md)
+- [GitHub Copilot: Agent
+  skills](https://raw.githubusercontent.com/github/docs/main/content/copilot/concepts/customizations/agent-skills.md)
 - [AAIF: Agent Skills プロジェクト](https://aaif.io/projects/agent-skills)
 
 コミュニティ情報とリポジトリ:
@@ -281,7 +289,8 @@ License と最終 push は取得経路間で一致した。
 - [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills)
 - [cloudflare/security-audit-skill](https://github.com/cloudflare/security-audit-skill)
 - [Snyk: ToxicSkills](https://snyk.io/blog/toxicskills-malicious-ai-agent-skills-clawhub/)
-- [Datadog: Malicious skills supply chain risks](https://securitylabs.datadoghq.com/articles/malicious-skills-supply-chain-risks-in-coding-agents-with-dynamic-context/)
+- [Datadog: Malicious skills supply chain
+  risks](https://securitylabs.datadoghq.com/articles/malicious-skills-supply-chain-risks-in-coding-agents-with-dynamic-context/)
 - [skills.sh](https://www.skills.sh/docs)
 - [vercel-labs/skills](https://github.com/vercel-labs/skills)
 - [ClawHub](https://clawhub.ai/)

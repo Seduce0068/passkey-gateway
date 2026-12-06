@@ -37,9 +37,12 @@ nvme0n1 上の Windows（p4）を削除し、333 GiB の未割当領域を確保
 
 - **実行環境**: 以下のコードブロックはすべて Kubuntu（対象ホスト `onoderakeita-systemproductname`）上で実行する。
 - **承認ゲート**: 破壊的操作（ステップ 4・5）の直前にユーザー承認を求める。目視確認をもって承認とみなさない。
-- **device flow**: `agent-sudo.sh` は `sudo -k` を使うため各ステップで承認が発生し得る。URL は `head -n 1 /run/pocketid-sudo/latest` の**1行のみ**を提示し、300 秒以内に承認する。失効した場合は当該ステップを再実行して URL を再取得する。
-- **完全復元の限界**: 退避 8.3 GiB は選択コピーであり完全バックアップではない。完全復元は「GPT 復元（p4 のデータが未消去であること）」に依存する。`blkdiscard` 等で p4 を物理消去すると、この唯一の完全復元経路が失われる。
-- **承認範囲（段階 1・2 の実績）**: 2026-11-22 13:38〜13:45 JST に、退避対象 8 ディレクトリ（8.3 GiB、差分 0 検証済み）とバックアップ 6 ファイルの取得をユーザーが承認・実行した。AppData 129 GiB と p4 全体の `ntfsclone` イメージは含まれない。
+- **device flow**: `agent-sudo.sh` は `sudo -k` を使うため各ステップで承認が発生し得る。URL は `head -n 1 /run/pocketid-sudo/latest`
+  の**1行のみ**を提示し、300 秒以内に承認する。失効した場合は当該ステップを再実行して URL を再取得する。
+- **完全復元の限界**: 退避 8.3 GiB は選択コピーであり完全バックアップではない。完全復元は「GPT 復元（p4 のデータが未消去であること）」に依存する。`blkdiscard` 等で p4
+  を物理消去すると、この唯一の完全復元経路が失われる。
+- **承認範囲（段階 1・2 の実績）**: 2026-11-22 13:38〜13:45 JST に、退避対象 8 ディレクトリ（8.3 GiB、差分 0 検証済み）とバックアップ 6
+  ファイルの取得をユーザーが承認・実行した。AppData 129 GiB と p4 全体の `ntfsclone` イメージは含まれない。
 
 ## 前回レビュー指摘の反映状況
 
@@ -97,7 +100,8 @@ echo '=== バックアッフ完全性（sha256 が無ければこの場で生成
 (cd /mnt/timeshift/windows-rescue-20261118/backup && sha256sum * > SHA256SUMS && sha256sum -c SHA256SUMS)
 ```
 
-合格条件: p4 が start=1161216 / size=698898432、Boot0005 が ubuntu、`findmnt -S /dev/nvme0n1p4` が空、バックアップ 6 ファイルが存在し `sha256sum -c` が全件 OK、権限が 600（ディレクトリ 700）。
+合格条件: p4 が start=1161216 / size=698898432、Boot0005 が ubuntu、`findmnt -S /dev/nvme0n1p4` が空、バックアップ 6 ファイルが存在し `sha256sum
+-c` が全件 OK、権限が 600（ディレクトリ 700）。
 
 ### ステップ 1: NTFS のクリーン確認（読み取りのみ・親が実行）
 
@@ -106,7 +110,8 @@ echo '=== NTFS dirty bit の確認（ntfsfix -n は読み取りのみ） ==='
 sudo ntfsfix -n /dev/nvme0n1p4 2>&1 | tail -n 10
 ```
 
-合格条件: `ntfsfix -n` は変更を加えない。**clean** なら次へ進む。dirty と出た場合はここで停止し、「退避のやり直し」または「dirty のまま削除（最新データは GPT 復元のみで回収可能）」をユーザーに確認する。
+合格条件: `ntfsfix -n` は変更を加えない。**clean** なら次へ進む。dirty と出た場合はここで停止し、「退避のやり直し」または「dirty のまま削除（最新データは GPT
+復元のみで回収可能）」をユーザーに確認する。
 
 ### ステップ 2: マウント解除とプロセス競合チェック（root 権限・agent-sudo 経由）
 
@@ -146,7 +151,8 @@ cat "$B/efi-boot-files.txt"
 test -f /boot/efi/EFI/ubuntu/shimx64.efi && echo 'shim OK'
 ```
 
-合格条件: `EFI_RECORD_OK` かつ `shimx64.efi` が存在。`EFI/Boot/bootx64.efi` が記録に含まれる場合は、Windows 由来かどうかを目視で判断し、必要なら退避後に Ubuntu/shim 由来へ置換する。*** sda1 の確認もここで行う（下記ステップ 6 の os-prober 対策参照）。***
+合格条件: `EFI_RECORD_OK` かつ `shimx64.efi` が存在。`EFI/Boot/bootx64.efi` が記録に含まれる場合は、Windows 由来かどうかを目視で判断し、必要なら退避後に Ubuntu/shim
+由来へ置換する。***sda1 の確認もここで行う（下記ステップ 6 の os-prober 対策参照）。***
 
 ### ステップ 4: Windows ブートエントリ削除（root 権限・agent-sudo 経由）
 
@@ -169,7 +175,8 @@ efibootmgr | grep -E 'Boot0000|Boot0005|BootOrder' || true
 test ! -e /boot/efi/EFI/Microsoft && echo 'EFI/Microsoft は削除済み'
 ```
 
-合格条件: Boot0000 が消え、`test ! -e /boot/efi/EFI/Microsoft` が真、Boot0005 が `\EFI\UBUNTU\SHIMX64.EFI` のまま。***このステップは破壊的操作のため、実行前にユーザー承認ゲートを挟む（下記「実行前ゲート」参照）。***
+合格条件: Boot0000 が消え、`test ! -e /boot/efi/EFI/Microsoft` が真、Boot0005 が `\EFI\UBUNTU\SHIMX64.EFI`
+のまま。***このステップは破壊的操作のため、実行前にユーザー承認ゲートを挟む（下記「実行前ゲート」参照）。***
 
 ### ステップ 5a: 実行前ゲート（承認取得・ここで停止）
 
@@ -187,6 +194,7 @@ echo '  - p4 の ntfsclone イメージは未取得'
 echo '  - blkdiscard は実行しない（GPT 復元経路を残す）'
 echo '>>> ここで停止。ユーザーの明示承認を得るまでステップ 5b へ進まない。'
 ```
+
 親エージェントはここで `wait_agent` によりユーザー承認を待ち、承認を得た場合のみステップ 5b のコードブロックを実行する。***目視確認や「了解」以外の曖昧な反応で進めてはならない。***
 
 **ゲートの処理状況（2026-11-22）**:
@@ -218,7 +226,8 @@ parted -s /dev/nvme0n1 print free
 lsblk -o NAME,SIZE,FSTYPE,MOUNTPOINT /dev/nvme0n1
 ```
 
-合格条件: `P4_REMOVED`、p4 ノード消滅、p7 の `size=1251768320` 不変、`parted print free` で p7 前方に約 333 GiB の空き、p2 / p7 が残存。***`lsblk` だけでは未割当領域を表示できないため `parted print free` を必須とする。***
+合格条件: `P4_REMOVED`、p4 ノード消滅、p7 の `size=1251768320` 不変、`parted print free` で p7 前方に約 333 GiB の空き、p2 / p7 が残存。***`lsblk`
+だけでは未割当領域を表示できないため `parted print free` を必須とする。***
 
 ### ステップ 6: sda1 の確認とブートメニューの更新（root 権限・agent-sudo 経由）
 
@@ -247,7 +256,8 @@ else
 fi
 ```
 
-合格条件: `GRUB_UPDATED` かつ `grep -i windows /boot/grub/grub.cfg` がヒットしない。ヒットした場合は分岐に従って `GRUB_DISABLE_OS_PROBER=true` を設定してから再実行する。***sda1 に起動可能な Windows があるかどうかは未検証のため、この分岐を必須とする。***
+合格条件: `GRUB_UPDATED` かつ `grep -i windows /boot/grub/grub.cfg` がヒットしない。ヒットした場合は分岐に従って `GRUB_DISABLE_OS_PROBER=true`
+を設定してから再実行する。***sda1 に起動可能な Windows があるかどうかは未検証のため、この分岐を必須とする。***
 
 ### ステップ 7: 再起動後の最終検証（ユーザー操作）
 
@@ -257,7 +267,8 @@ fi
 
 ## ロールバック
 
-1. GPT 復元: `sgdisk -l /mnt/timeshift/windows-rescue-20261118/backup/nvme0n1-gpt.bak /dev/nvme0n1`（`-l` が `-b` の逆操作。要 root・破壊的、ユーザー承認必須）
+1. GPT 復元: `sgdisk -l /mnt/timeshift/windows-rescue-20261118/backup/nvme0n1-gpt.bak /dev/nvme0n1`（`-l` が `-b` の逆操作。要
+   root・破壊的、ユーザー承認必須）
 2. テーブル再読込: `partprobe /dev/nvme0n1` → `udevadm settle` → `lsblk` で p4 が戻ったことを確認
 3. EFI 復元: `tar xzf .../efi-microsoft.tgz -C /boot/efi` + `efibootmgr` で Boot0000 を再作成
 4. `update-grub` を再実行
@@ -268,7 +279,8 @@ fi
 
 ## 今回の範囲外
 
-- `blkdiscard` による p4 データの物理消去（別ステップ・明示承認後）。p4 削除後は `/dev/nvme0n1p4` が存在しないため、元の手順の `blkdiscard /dev/nvme0n1p4` は**実行不能**。消去するなら削除前に実行するか、offset/length 指定または一時パーティションを作成して行う。消去は GPT 復元経路を失うこととトレードオフ。
+- `blkdiscard` による p4 データの物理消去（別ステップ・明示承認後）。p4 削除後は `/dev/nvme0n1p4` が存在しないため、元の手順の `blkdiscard /dev/nvme0n1p4`
+  は**実行不能**。消去するなら削除前に実行するか、offset/length 指定または一時パーティションを作成して行う。消去は GPT 復元経路を失うこととトレードオフ。
 - p7 の拡張（GParted による 597 GiB 移動、高リスク）
 - sda1（931 GiB NTFS「新加卷」）の削除（ステップ 6 で確認・記録のみ行う）
 - AppData 129 GiB の退避（Edge/Firefox プロファイルを含む。GPT 復元時のみ回収可能）

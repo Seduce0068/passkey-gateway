@@ -14,7 +14,8 @@
 
 ## 2. 今回の変更（2026-11-08）
 
-1. **永続化**: ゲート全コンテナ `restart=unless-stopped`、systemd user unit `dsh-passkey-stack.service`（enabled/active）、`Linger=yes`。
+1. **永続化**: ゲート全コンテナ `restart=unless-stopped`、systemd user unit
+   `dsh-passkey-stack.service`（enabled/active）、`Linger=yes`。
    - 自動復旧を実証: プロセス強制終了 → 約2秒で復旧（RestartCount=1）。
 2. **issuer検証の厳格化**: 両ゲートの issjuer/JWKS を公開HTTPS（`:8443`）へ変更し、`--insecure-oidc-skip-issuer-verification` を削除。
 3. **内部待受のループバック限定**: Caddy :18888/:18889/:18890 を `bind 127.0.0.1`。
@@ -38,7 +39,8 @@
 ## 4. 戻し方（各変更）
 
 - Serve `/` を元に戻す: `tailscale serve --bg --https=443 http://127.0.0.1:3080`
-- webゲート停止: `docker compose -p dsh-passkey-trial --project-directory <root>/trial -f compose.trial.yaml -f compose.trial.override.yaml stop oauth2-proxy-web`
+- webゲート停止: `docker compose -p dsh-passkey-trial --project-directory <root>/trial -f compose.trial.yaml -f
+  compose.trial.override.yaml stop oauth2-proxy-web`
 - 設定ファイルのバックアップ: `trial/compose.trial.yaml.*`、`trial/caddy/Caddyfile.staging.*`、`docs/*.log`
 
 ## 5. LAN直通の封鎖（2026-11-08 追加）
@@ -48,7 +50,8 @@
   - `dsh-web-lan.service` / `dsh-web-agentrouter-lan.service` を **停止・無効化**（reset-failed 済み）
   - UFW の `3080/tcp`・`3081/tcp`（192.168.128.0/24）を削除。**8080 は別サービスなので残置**
 - 検証: LAN から `:3080/:3081` は接続不可、LAN待受は `:8080` のみ。ゲート3入口とDSH loopback は無傷。
-- 戻す場合: `systemctl --user enable --now dsh-web-lan.service dsh-web-agentrouter-lan.service` と `ufw allow from 192.168.128.0/24 to any port 3080 proto tcp`（3081も同様）。
+- 戻す場合: `systemctl --user enable --now dsh-web-lan.service dsh-web-agentrouter-lan.service` と `ufw allow from
+  192.168.128.0/24 to any port 3080 proto tcp`（3081も同様）。
 
 ## 6. ログイン連鎖の実測
 
@@ -64,6 +67,7 @@
 ## 8. web初回認証のトークン（2026-11-08）
 
 DSHはパスキーとは別に起動トークンを要求する（二段目・設計どおり）。
+
 - web用: `inbox/dsh-launch-url-web.txt`（0600）。開くとDSH Cookieが発行される。
 - `/trial` 用の重複ファイルは削除。`:8445` は既存セッションで稼働中。
 
@@ -76,7 +80,8 @@ DSHはパスキーとは別に起動トークンを要求する（二段目・�
 
 ## 10. 設定バックアップ（2026-11-08 16:05）
 
-- `backup/passkey-config-<日時>.tar.gz`（0600・SHA256）: compose/Caddyfile/env/**秘密含む**/起動スクリプト/systemd unit + Serve/UFW/待受スナップショット。
+- `backup/passkey-config-<日時>.tar.gz`（0600・SHA256）: compose/Caddyfile/env/**秘密含む**/起動スクリプト/systemd unit +
+  Serve/UFW/待受スナップショット。
 - Pocket ID DB は**停止してから**別途コピーする手順を `docs/backup-restore.md` に記載。
 - オフディスク複製（外付け NTFS）と Timeshift は**未実施**（方式・対象の判断待ち）。
 
@@ -120,7 +125,8 @@ DSHはパスキーとは別に起動トークンを要求する（二段目・�
 
 ## 16. 独立監査の指摘対応（2026-11-08 16:34）
 
-- **C1（重大）**: opencode の未認証API(49374)がtailnetに露出 → INPUT先頭でDROP（IPv4/IPv6、`block-tailnet-opencode.service`で永続化）。ローカル利用は維持。
+- **C1（重大）**: opencode の未認証API(49374)がtailnetに露出 →
+  INPUT先頭でDROP（IPv4/IPv6、`block-tailnet-opencode.service`で永続化）。ローカル利用は維持。
 - **C2**: 8443ゲートからの `/trial/agent/` 横断を削除。ゲートで停止、認証後も404。
 - **H3**: 3入口でホスト検証（不一致400）。リダイレクト先は固定URL。
 - **M1**: 認証ユーザー情報を `copy_headers` でDSHへ伝播（3ゲート）。
@@ -490,6 +496,7 @@ DSHはパスキーとは別に起動トークンを要求する（二段目・�
   approval系write/shellはレガシー経路の見直し。
 
 ### 追記（01:14）: /v1/execute の修正確認
+
 - 以前500だった `/v1/execute` が **filesystem.list / filesystem.read で200** になることを確認。
 - 存在しないパスは500（エラー本文なし）→ 4xxへのマッピングは今後の改善項目。
 
@@ -826,7 +833,8 @@ DSHはパスキーとは別に起動トークンを要求する（二段目・�
 - `/dev/sda1` は **NTFS・ラベル「新加卷」**（旧Windowsデータディスク、fstab未登録・未マウント）。
   smartdが**30分毎に「8 pending sectors」**を継続警告（24hで49回）。
 - Warp更新失敗の原因は**署名鍵の期限切れ**（EXPKEYSIG）。公式手順を確認:
-  `curl -fsSL https://releases.warp.dev/linux/keys/warp.asc | gpg --dearmor | sudo tee /etc/apt/trusted.gpg.d/warpdotdev.gpg`
+  `curl -fsSL https://releases.warp.dev/linux/keys/warp.asc | gpg --dearmor | sudo tee
+  /etc/apt/trusted.gpg.d/warpdotdev.gpg`
   その後 `sudo apt update && sudo apt install warp-terminal`。
 - NVMeのエラーカウント増加（9358→9360）も記録。`smartctl -a /dev/nvme0` での確認を推奨。
 - 健康点検は現状 **warn=2 fail=0**（disk pending sectors / boot update）。
@@ -1306,6 +1314,7 @@ DSHはパスキーとは別に起動トークンを要求する（二段目・�
 ## 132. SMART月次自動化・KEEP=14・QPM3方針（2026-11-11 01:42）
 
 ### SMART月次チェック（自動化）
+
 - `dsh-smart-check.service/timer`をインストール（**毎月1日 06:30 + 最大30分のランダム遅延**、Persistent）。
 - 直近結果（2026-11-11 01:39 / `/var/log/dsh-smart/smart-20261111-013921.txt`）:
   - HDD `/dev/sda` TOSHIBA DT01ACA100: **PASSED**、Reallocated 0、
@@ -1314,10 +1323,12 @@ DSHはパスキーとは別に起動トークンを要求する（二段目・�
 - ログは`/var/log/dsh-smart/`（root:adm 640、直近12回保持）。
 
 ### バックアップKEEP
+
 - 実際の世代管理は`dsh-root-helper`内の`KEEP`で実施されていた（**10→14**へ変更・helper再インストール）。
 - 現在10世代 → 今後14世代まで保持。1世代約300MB、14世代で約4.2GB。
 
 ### QPM3（Qualcomm Package Manager）方針
+
 - ベンダー自動アップグレード`qpm-cli --catalog-refresh --upgrade --auto`（root・2時間毎）を**コメントアウト**。
 - ライセンス検証/復旧・product-info・chipset catalog・cleanupなどは維持。
 - 更新は**月1回の手動**とする: `sudo qpm-cli --catalog-refresh --upgrade`

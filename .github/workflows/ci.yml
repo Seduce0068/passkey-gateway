@@ -46,8 +46,7 @@ jobs:
         with:
           node-version: "22"
 
-      # 既存文書の負債は .markdownlintignore で除外し、変更分だけをゲートする。
       - name: markdownlint
         run: >-
           npx --yes markdownlint-cli@0.49.1 -c .markdownlint.jsonc --dot
-          README.md
+          README.md docs/

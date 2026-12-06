@@ -96,9 +96,12 @@ status: draft
   the sources are user data.」
 - 形式: `format` は整数 `1`、`title` は必須（`LocalizedText`）、`plugins` は配列必須。
 
-出典: [plugin-market.md](https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/4b399c39a6d1479cd84ca591b4d7c88e24d38a96/docs/user/guide/plugin-market.md)、
-[Managing plugin indexes](https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/4b399c39a6d1479cd84ca591b4d7c88e24d38a96/packages/boot/plugin-market/README.md)、
-[format types.ts](https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/4b399c39a6d1479cd84ca591b4d7c88e24d38a96/packages/util/plugin-market-index/src/types.ts)
+出典:
+[plugin-market.md](https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/4b399c39a6d1479cd84ca591b4d7c88e24d38a96/docs/user/guide/plugin-market.md)、
+[Managing plugin
+indexes](https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/4b399c39a6d1479cd84ca591b4d7c88e24d38a96/packages/boot/plugin-market/README.md)、
+[format
+types.ts](https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/4b399c39a6d1479cd84ca591b4d7c88e24d38a96/packages/util/plugin-market-index/src/types.ts)
 
 ## 推奨される次の一手
 

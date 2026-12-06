@@ -1,7 +1,8 @@
 ---
 type: Incident
 title: "DSH Web の typert 定義欠落: dsh-web の zod 未宣言と hoist 漏れ"
-description: "0.2.3-alpha.3 への全体更新で zod が解決できなくなり、typert contributor の登録が失敗して session/modelCatalog と session/follow の strict definition が撤回された事象"
+description: "0.2.3-alpha.3 への全体更新で zod が解決できなくなり、typert contributor の登録が失敗して session/modelCatalog と session/follow の
+strict definition が撤回された事象"
 tags:
   - dsh
   - incident

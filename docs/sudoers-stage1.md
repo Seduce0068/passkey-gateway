@@ -7,12 +7,14 @@
 - 検証: `visudo -c` → parsed OK、`sudo -l` に helper行、mount/block/umount 実動作OK。
 
 ## 戻し方（この段階は加算のみ）
+
 ```bash
 sudo rm /etc/sudoers.d/50-dsh-root-helper
 sudo visudo -c
 ```
 
 ## 次の段階（未適用・要承認）
+
 1. ユーザー領域の sudo 利用（`agy`, `system-all-update`, `howdy-alert.sh`, `kiro-cli`, `gh` 等）を棚卸し
 2. 必要な固定コマンドのみ sudoers に追加
 3. `99-koppe-nopasswd` を削除 → 全機能を再試験

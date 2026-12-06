@@ -5,15 +5,19 @@
 ## 1. 待受ポートの分類
 
 ### ループバックのみ（想定どおり）
+
 DSH(:3080/:3081)、ゲート(:14180-14182/:18888-18890/:14443-14445)、
 opencode(:49374/:49375)、jarvis(:8081-8084)、PostgreSQL(:5432)、Qdrant(:6333) など。
 
 ### tailnet（Tailscale Serve）
+
 - `:443` / `:8443` / `:8445`（テイルネット限定・パスキー保護）
 - `:42914` — **プロセス所有者が特定できない待受**（root権限で `ss -lntp` 要確認）
 
 ### LAN/全IF（UFWで制御）
+
 UFWはアクティブで、許可は以下に限定：
+
 - `22/tcp`（LAN + tailscale0）, `8123/tcp`（LAN + tailscale0）
 - `41641/udp`（Tailscale）, `5353/udp`・`7000-7101/tcp`・`6000-6001,7011/udp`（LAN）
 → それ以外の全IF待受は**UFWの既定denyで遮断**されている想定。
@@ -40,6 +44,7 @@ UFWはアクティブで、許可は以下に限定：
   3. 重要局面では手動前に現行最新を別名コピーして保護する。
 
 ## 4. 現状の数値
+
 - オフサイト: 10世代・2.8G、ディスク空き309G（29%使用）
 - Timeshift: 94G（スナップショット1件）
 - 健康点検: 全項目OK（backup verify含む）
@@ -47,17 +52,20 @@ UFWはアクティブで、許可は以下に限定：
 ## 5. 実体解明（2026-11-09 02:44 追記）
 
 ### 確定
+
 - **UFW既定: `DEFAULT_INPUT_POLICY="DROP"`**（有効）。許可ポート以外はLANから到達不可。
 - **SSHは堅牢**: `PasswordAuthentication no` / `PermitRootLogin no` / `KbdInteractiveAuthentication no`
   （`/etc/ssh/sshd_config.d/10-hardening.conf`）。鍵認証のみ。
 - **Home Assistant**: `configuration.yaml` に `trusted_networks` なし → ログイン必須。
   ただし `ip_ban_enabled` / `login_attempts_threshold` 未設定。
   推奨（root編集）:
+
   ```yaml
   http:
     ip_ban_enabled: true
     login_attempts_threshold: 5
   ```
+
   併せてHAユーザーのMFA有効化を推奨。
 - **VSCode `*:5746`**: `code --type=utility ... NodeService` の子プロセス。
   UFW既定DROPのためLANからは到達不可。拡張機能のデバッグ/インスペクタ用の可能性。
@@ -66,23 +74,27 @@ UFWはアクティブで、許可は以下に限定：
   `Self.PeerAPIURL` が `http://100.117.19.54:42914` と一致）。**正規機能・対応不要**。
 
 ### 残るアクション（要root/ユーザー）
+
 1. ~~`tailscale0:42914` の特定~~ → **PeerAPIと確定（対応不要）**
 2. HAに `http.ip_ban_enabled` 等を追加＋MFA
 3. VSCodeの5746が不要なら原因拡張の特定
 4. （任意）バックアップ保持数 KEEP=14 への拡張
 
 ## 6. 指示バックアップの自動化（2026-11-09）
+
 - `dsh-config/tools/export-instructions.sh` を追加（乾燥実行既定、`--apply/--commit/--push`）。
   実行結果: AGENTS 4件・Skills 10件すべて「同一」を確認。
 
 ## 7. 秘密情報露出の是正（2026-11-09 03:12）
 
 ### 発見
+
 - `~/.config/opencode/opencode.jsonc` が `grobalOpencodeSettings` リポジトリで**追跡**され、
   **DeepAIのapiKey（平文）がGitHub（private）へpush済み**だった。
 - 混入コミット: `90cfb8e`（2026-11-08）。ローカル作業ツリーとHEADにも存在していた。
 
 ### 実施した是正（非破壊）
+
 - `git rm --cached opencode.jsonc`＋`.gitignore`へ追加（ローカルファイルは保持）。
 - コミット・push: `0fc7629`。**HEADからは除去済み**（履歴には残存）。
 - 一時コピー（秘密の重複）を削除。
@@ -90,19 +102,23 @@ UFWはアクティブで、許可は以下に限定：
   ただし**旧非auto世代 `offsite-20261108-160734` には混入の可能性** → 確認結果を下記へ。
 
 ### 残る対応（要ユーザー/承認）
+
 1. **DeepAI APIキーのローテーション**（最優先）。プロバイダ画面で該当キーを無効化・再発行。
 2. **履歴のpurge（任意・破壊的）**: 承認後に実施。
+
    ```bash
    cd ~/.config/opencode
    git filter-repo --path opencode.jsonc --invert-paths --force
    git push --force-with-lease origin master
    ```
+
    ※force pushのため**明示承認が必要**。privateリポジトリだが履歴は残る。
 3. 再発防止: apiKeyを`{env:DEEPAI_API_KEY}`へ移し、envは600ファイル/パスワードマネージャ管理。
 
 ## 8. 横断スキャンで見つかった残存秘密（2026-11-09 03:40）
 
 ### 発見
+
 - **2つ目のPAT（`GITHUB_TOKEN`）**が過去のセッションログに残存:
   - `~/.xsession-errors`（6件, KDEの`dbus-update-activation-environment`出力）
   - `~/.kiro/sessions/cli/*.jsonl`（21件）
@@ -114,12 +130,14 @@ UFWはアクティブで、許可は以下に限定：
 - `caKey.pem` が 664（グループ読み取り可）。
 
 ### 是正済み
+
 - ログ・履歴・クリップボードの該当箇所を**REDACTEDへ置換**（対象: xsession-errors, kiro jsonl,
   VSCode History/workspaceStorage, Klipper data）。作成した一時バックアップ（トークン入り）は削除。
 - 旧アーカイブを `700/600` へ、`caKey.pem`を`600`へ。
 - `OpenCodeRust/.env` は600・git未追跡・ignore済みを確認（ローカル資格情報として許容）。
 
 ### 残る対応
+
 - **DeepAIキーのローテーション**（既知）。
 - 旧`GITHUB_TOKEN`が**まだ有効ならローテーション**（期限切れの可能性大。GitHub設定で確認）。
 

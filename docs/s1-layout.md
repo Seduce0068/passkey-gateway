@@ -5,7 +5,7 @@
 
 ## 構成
 
-```
+```text
 スマホ/PC（Tailscale ON）
   https://onoderakeita-systemproductname.tailb706b0.ts.net:8443  → Pocket ID（パスキー）
   https://onoderakeita-systemproductname.tailb706b0.ts.net/      → ゲート → 3080/3081

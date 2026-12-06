@@ -30,7 +30,7 @@ DSH のクライアント層がそれを `gateway/internal: client api: session/
 
 ## 3. メカニズム
 
-```
+```text
 browser (PWA/Edge)
   │  fetch POST https://<host>:8445/api/session/create   ← DSHのRPC（未認証なら302）
   ▼
@@ -63,7 +63,7 @@ curl -sS -D - -o /dev/null -H 'content-type: application/json' \
 
 現行設定（`trial/compose.trial.yaml` の 3 ゲート共通）:
 
-```
+```text
 --cookie-expire=720h     # 30日
 --cookie-refresh=1h      # 1時間でプロバイダ側トークンを更新
 --scope=openid email profile offline_access
@@ -75,8 +75,10 @@ curl -sS -D - -o /dev/null -H 'content-type: application/json' \
 - Pocket ID は refresh token をローテーションする（使用ごとに旧トークン無効化）ため、
   同時 refresh は互いに旧トークンを消費し合い、**全滅 → ゲートセッション破棄 → パスキー再認証**になる。
 - oauth2-proxy 側に refresh の直列化（single-flight / lock）は無く、既知の制約:
-  - [oauth2-proxy #1006: How to handle multiple parallel requests and Refresh Token Rotation?](https://github.com/oauth2-proxy/oauth2-proxy/issues/1006)
-  - [oauth2-proxy #1384: Use Redis lock when refreshing session](https://github.com/oauth2-proxy/oauth2-proxy/issues/1384)
+  - [oauth2-proxy #1006: How to handle multiple parallel requests and Refresh Token
+    Rotation?](https://github.com/oauth2-proxy/oauth2-proxy/issues/1006)
+  - [oauth2-proxy #1384: Use Redis lock when refreshing
+    session](https://github.com/oauth2-proxy/oauth2-proxy/issues/1384)
 - 実測でも、refresh_token の大量同時発行の直後に CLIENT_AUTHORIZATION（再認証）が続くパターンが繰り返されている
   （11:32 / 13:45 / 14:56 / 16:58 / 18:22 / 18:54 / 19:28 / 21:04 / 21:45 など）。
 
@@ -138,7 +140,7 @@ Pocket ID 側の再認証頻度に関わるが、今回のリフレッシュ競�
 
 ## 7. 反映ログ（2026-11-12 01:22 JST）
 
-```
+```text
 # 反映（sudo はNOPASSWD許可済みの固定helper経由）
 sudo -n /usr/local/sbin/dsh-root-helper restart-stack
 → OK / systemd: dsh-passkey-stack.service active

@@ -117,9 +117,11 @@ Karpathy の `autoresearch` を、プロンプト・ランディングページ�
 ## 参照
 
 - [karpathy/autoresearch](https://github.com/karpathy/autoresearch)
-- [Gemini 4 Neon（Google 公式）](https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-neon/)
+- [Gemini 4 Neon（Google
+  公式）](https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-neon/)
 - [Gemini 4 Neon モデル（AI Studio）](https://aistudio.google.com/docs/models/gemini-4-neon)
 - [Shopify Engineering: Autoresearch isn’t just for training models](https://shopify.engineering/autoresearch)
 - [Simon Willison: Shopify Liquid 53% faster](https://simonwillison.net/2026/Mar/13/liquid/)
 - [Harris: neon-autoresearch](https://github.com/harris-nyc/neon-autoresearch)
-- [Karpathy の AI gap 投稿（Business Insider 要約）](https://www.businessinsider.com/andrej-karpathy-ai-gap-widening-usage-2026-10)
+- [Karpathy の AI gap 投稿（Business Insider
+  要約）](https://www.businessinsider.com/andrej-karpathy-ai-gap-widening-usage-2026-10)

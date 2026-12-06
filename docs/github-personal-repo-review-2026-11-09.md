@@ -28,9 +28,18 @@
 
 ## 3. P2 ドキュメント・鮮度
 
-- 長期更新なし（180日超）: onoderakeita/-----onetab---（324日前）, onoderakeita/Pixiv_Ultimate_Filter（336日前）, onoderakeita/X-Twitter-Search-and-Timeline-Mute（350日前）, onoderakeita/pixivAndroidtool（451日前）, onoderakeita/kaibunshoHokanko（1266日前）
-- description未設定: onoderakeita/jarvis, onoderakeita/KubuntuStrageCleanRustscript, onoderakeita/userscript, onoderakeita/system_all_update, onoderakeita/openIllustration, onoderakeita/-rustscript, onoderakeita/-----onetab---, onoderakeita/pixivAndroidtool, onoderakeita/kaibunshoHokanko
-- LICENSEなし（private含む）: onoderakeita/grobalOpencodeSettings, onoderakeita/dsh-config, onoderakeita/KubuntuStrageCleanRustscript, onoderakeita/Policy_discussion_casualconversation, onoderakeita/knowledge, onoderakeita/openclaw-workspace, onoderakeita/system-diagnostics, onoderakeita/howdy-notifier, onoderakeita/userscript, onoderakeita/system_all_update, onoderakeita/workflows, onoderakeita/-rustscript, onoderakeita/-----onetab---, onoderakeita/Pixiv_Ultimate_Filter, onoderakeita/X-Twitter-Search-and-Timeline-Mute, onoderakeita/pixivAndroidtool, onoderakeita/kaibunshoHokanko
+- 長期更新なし（180日超）: onoderakeita/-----onetab---（324日前）, onoderakeita/Pixiv_Ultimate_Filter（336日前）,
+  onoderakeita/X-Twitter-Search-and-Timeline-Mute（350日前）, onoderakeita/pixivAndroidtool（451日前）,
+  onoderakeita/kaibunshoHokanko（1266日前）
+- description未設定: onoderakeita/jarvis, onoderakeita/KubuntuStrageCleanRustscript, onoderakeita/userscript,
+  onoderakeita/system_all_update, onoderakeita/openIllustration, onoderakeita/-rustscript, onoderakeita/-----onetab---,
+  onoderakeita/pixivAndroidtool, onoderakeita/kaibunshoHokanko
+- LICENSEなし（private含む）: onoderakeita/grobalOpencodeSettings, onoderakeita/dsh-config,
+  onoderakeita/KubuntuStrageCleanRustscript, onoderakeita/Policy_discussion_casualconversation, onoderakeita/knowledge,
+  onoderakeita/openclaw-workspace, onoderakeita/system-diagnostics, onoderakeita/howdy-notifier,
+  onoderakeita/userscript, onoderakeita/system_all_update, onoderakeita/workflows, onoderakeita/-rustscript,
+  onoderakeita/-----onetab---, onoderakeita/Pixiv_Ultimate_Filter, onoderakeita/X-Twitter-Search-and-Timeline-Mute,
+  onoderakeita/pixivAndroidtool, onoderakeita/kaibunshoHokanko
 
 ## 3.2 publicリポジトリのリスク
 
@@ -52,7 +61,8 @@
 ## 3.1 forkの状態（上流由来）
 
 - onoderakeita/opencode ← anomalyco/opencode（default: dev, 最終push 2026-10-31, local: repos/onoderakeita/opencode）
-- onoderakeita/OpenCodeRust ← ChrisFeldmeier/OpenCodeRust（default: master, 最終push 2026-11-08, local: ドキュメント/作業用/opencode_opencoderust/opencoderust/OpenCodeRust）
+- onoderakeita/OpenCodeRust ← ChrisFeldmeier/OpenCodeRust（default: master, 最終push 2026-11-08, local:
+  ドキュメント/作業用/opencode_opencoderust/opencoderust/OpenCodeRust）
 - onoderakeita/UserScripts ← hoothin/UserScripts（default: master, 最終push 2026-10-28, local: ドキュメント/作業用/UserScripts）
 - onoderakeita/ZenzaWatch ← kphrx/ZenzaWatch（default: playlist-deploy, 最終push 2026-10-28, local: ドキュメント/作業用/ZenzaWatch）
 
@@ -86,6 +96,7 @@
 | onoderakeita/workflows | **public** |  | 2026-11-02 | 11KB | ✓ | ✗ | 2 | 0 | ✓ | ok |
 
 ## 5. 注記
+
 - secret-scanning / dependabot アラートAPIはトークン権限により `None`（未取得）の場合がある
 - `risky-wf` はGitHub Actionsの静的パターン検出（誤検知を含む）
 - ローカルcloneの状態はreview時点

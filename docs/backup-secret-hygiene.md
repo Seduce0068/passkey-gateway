@@ -1,15 +1,18 @@
 # バックアップの秘密情報対策（2026-11-10）
 
 ## 発見した問題
+
 オフサイトバックアップに秘密情報が混入していた。
 
 ### repos.tar.gz
+
 - `~/.config/opencode/dsh.env`（9個のAPIキー）
 - `~/.config/opencode/deepai.key`
 - `~/.config/opencode/.env` / `.envc`
 - `~/.config/opencode/browser-session/`（**Cookie等のブラウザプロファイル**）
 
 ### config.tar.gz
+
 - `~/.dsh/.credentials.yaml`
 - `~/.dsh/certs/key.pem`（TLS秘密鍵）
 - `pocket-id.env` / `pocket-id.env.presession-*`
@@ -17,6 +20,7 @@
 - `pocket-id.db-*`（WAL/SHM/バックアップ）
 
 ## 対策（実施済み）
+
 1. `backup-offsite.sh` に除外を追加:
    - `dsh.env` / `deepai.key` / `*.env*` / `*.key` / `*.pem` / `*.p12`
    - `browser-session` / `credentials` / `id_rsa`
@@ -28,6 +32,7 @@
 5. 秘密入りの`*.orig`退避ファイルを削除
 
 ## 残る対応（ユーザー）
+
 - **GITHUB_MCP_TOKEN**: 2026-11-10時点で**有効（HTTP 200）**、旧バックアップに露出
   → GitHub Settings → Developer settings → Tokens で失効/再発行し、`dsh.env`更新
 - `dsh.env`の他のAPIキー（使用しているもの）: 同様に露出していたため計画的にローテーション
@@ -35,6 +40,7 @@
 - Timeshiftは`/home/koppe/**`除外のため対象外（確認済み）
 
 ## 確認コマンド
+
 ```bash
 passkey-gateway/scripts/verify-backup.sh   # PASS + secret scan
 ```

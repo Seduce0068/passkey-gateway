@@ -23,6 +23,7 @@ Zed（公式docs 2026-11時点）、VSCode（docs DateApproved 2026-11-04）、M
 ## 2. DeepSeek Harness（DSH）
 
 ### リファレンス（ローカル実装）
+
 - プロファイル: `package.json`の`dsh.profile.bundles`＋`cordis.patch.yml`（ユーザーpatch層）＋ホームpatch＋`--patch`。
   `cordis.yml`は**自動生成（空リスト）**なので直接編集しない。
 - 指示: `dsh-agent-instructions`。`$DSH_HOME/AGENTS.md`→`~/.agents/AGENTS.md`→プロジェクト階層
@@ -34,6 +35,7 @@ Zed（公式docs 2026-11時点）、VSCode（docs DateApproved 2026-11-04）、M
 - プラグイン: `dsh-plugin-manager`（pnpm、失敗時は段階的ロールバック）、HMR（設定ホットリロード）。
 
 ### ベストプラクティス
+
 1. **プロファイルはpatchで管理**（bundleを直接書き換えない）。設定変更はHMRで反映。
 2. AGENTS.mdは**短く・具体的に**（ビルド/テスト手順、非自明な構造、禁止事項）。予算超過は切り捨てられる。
 3. MCPサーバーは**必要なものだけ**（ツール数がコンテキストを圧迫）。
@@ -41,6 +43,7 @@ Zed（公式docs 2026-11時点）、VSCode（docs DateApproved 2026-11-04）、M
 5. ACP連携は**ワークスペース1つ・MCPツールのみ**の制約を前提に設計。
 
 ### アンチパターン
+
 - `cordis.patch.yml`に新規エントリを直接足す（→`entry not found`。正しくは`- insert:`構文）。
 - 同じ`serverName`でMCPエントリを二重登録（起動失敗）。
 - sandboxed filesystem providerと素のfilesystem providerの同時登録（プロファイルがロード拒否）。
@@ -49,6 +52,7 @@ Zed（公式docs 2026-11時点）、VSCode（docs DateApproved 2026-11-04）、M
 - `failOnStartupError: true`を必須MCPに安易に付ける（起動不能リスク）。
 
 ### 設定例（MCP）
+
 ```yaml
 - insert:
     - id: mcp-jarvis
@@ -66,6 +70,7 @@ Zed（公式docs 2026-11時点）、VSCode（docs DateApproved 2026-11-04）、M
 ## 3. OpenCode
 
 ### リファレンス（ローカル docs: `packages/web/src/content/docs`）
+
 - Config: `opencode.jsonc`（JSON/JSONC、`$schema`、優先順位あり）。
 - Rules: プロジェクト`AGENTS.md`＋グローバル`~/.config/opencode/AGENTS.md`。
   Claude Code互換（`CLAUDE.md`等）もfallback。`/init`で生成/改善、**Gitにコミット推奨**。
@@ -76,6 +81,7 @@ Zed（公式docs 2026-11時点）、VSCode（docs DateApproved 2026-11-04）、M
 - Plugins: イベントフックで拡張。ローカル/グローバル読み込み。
 
 ### ベストプラクティス
+
 1. `AGENTS.md`は`/init`→人間が調整→コミット。
 2. `permission`は**既定ask**、信頼できるものだけallow。
 3. MCPは少数に絞り、`enabled:false`で一時停止。
@@ -83,12 +89,14 @@ Zed（公式docs 2026-11時点）、VSCode（docs DateApproved 2026-11-04）、M
 5. グローバルAGENTS.mdは個人ルール、プロジェクトは共有ルールに分離。
 
 ### アンチパターン
+
 - 全ツール`allow`（事故時に止まらない）。
 - MCPサーバーを大量登録（コンテキスト肥大・コスト増）。
 - `AGENTS.md`に長文の一般論を書く（トークン浪費・遵守率低下）。
 - プロジェクト固有の秘密情報を`opencode.jsonc`に直書き（`providers`のapiKey等）。
 
 ### 設定例
+
 ```jsonc
 {
   "$schema": "https://opencode.ai/config.json",
@@ -98,6 +106,7 @@ Zed（公式docs 2026-11時点）、VSCode（docs DateApproved 2026-11-04）、M
   }
 }
 ```
+
 ```json
 // ~/.config/zed/settings.json
 { "agent_servers": { "OpenCode": { "command": "opencode", "args": ["acp"] } } }
@@ -108,6 +117,7 @@ Zed（公式docs 2026-11時点）、VSCode（docs DateApproved 2026-11-04）、M
 ## 4. Zed
 
 ### リファレンス
+
 - Agent pathは3種: **Zed Agent**（Zed設定のLLM/ツール）、**External Agents**（ACP: Claude/Codex/OpenCode/Copilot/Cursor/Pi等）、
   **Terminal Threads**（CLI/TUI）。
 - Instructions: 個人`~/.config/zed/AGENTS.md`。プロジェクトは優先順で
@@ -121,6 +131,7 @@ Zed（公式docs 2026-11時点）、VSCode（docs DateApproved 2026-11-04）、M
   MCP専用プロファイルで組み込みツールを落として強制使用も可能。
 
 ### ベストプラクティス
+
 1. **指示はInstructions、反復手順はSkills**に分離（Zed公式の指針）。
 2. External Agent利用時は**そのエージェント側の指示ファイル/認証**を整える（Zed設定は届かない）。
 3. MCPはプロファイルで分離し、ツール衝突を防ぐ。
@@ -128,6 +139,7 @@ Zed（公式docs 2026-11時点）、VSCode（docs DateApproved 2026-11-04）、M
 5. 個人`AGENTS.md`に好み、プロジェクト`AGENTS.md`に共有ルール。
 
 ### アンチパターン
+
 - External AgentにZed Skills/Profilesが効くと誤解する。
 - 1プロファイルで全MCPツールを有効化（モデルが誤選択・衝突）。
 - 50KB超のスキルカタログ（超過分は落ちる）。
@@ -135,6 +147,7 @@ Zed（公式docs 2026-11時点）、VSCode（docs DateApproved 2026-11-04）、M
 - プロジェクトの指示を個人`AGENTS.md`に混在させる。
 
 ### 設定例
+
 ```json
 {
   "agent_servers": {
@@ -153,6 +166,7 @@ Zed（公式docs 2026-11時点）、VSCode（docs DateApproved 2026-11-04）、M
 ## 5. VSCode（GitHub Copilot）
 
 ### リファレンス（docs 2026-11-04）
+
 - 指示は**harnessが決める**（モデルではない）。Copilot/Claude/Codex/Localでファイルが異なる。
   - Copilot: `.github/copilot-instructions.md` または `AGENTS.md`＋`.github/instructions/**/*.instructions.md`
   - Claude: `CLAUDE.md`/`.claude/CLAUDE.md`＋`.claude/rules/*.md`（`paths`）
@@ -170,10 +184,12 @@ Zed（公式docs 2026-11時点）、VSCode（docs DateApproved 2026-11-04）、M
   秘密をプロンプト/設定に貼る、AI出力をレビューせずコミット、`applyTo`の誤用（root基準を忘れる）。
 
 ### 設定例
+
 ```json
 // .vscode/mcp.json
 { "servers": { "jarvis": { "type": "http", "url": "http://127.0.0.1:8082/mcp" } } }
 ```
+
 ```markdown
 <!-- .github/copilot-instructions.md -->
 - 変更後は `cargo fmt` → `cargo test -p <crate>` を実行
@@ -185,6 +201,7 @@ Zed（公式docs 2026-11時点）、VSCode（docs DateApproved 2026-11-04）、M
 ## 6. Meta Muse
 
 ### 現状（2026-09〜11の公開情報）
+
 - MetaのパーソナルAIエージェント。専用クラウドVM上で動作し、**iOS/Android/Web/WhatsApp**、US限定・成人限定。
 - 外部接続は3経路:
   1. **Built-in Connectors**（Meta提供。Gmail/Calendar/Notion/GitHub/Slack等）
@@ -203,6 +220,7 @@ Zed（公式docs 2026-11時点）、VSCode（docs DateApproved 2026-11-04）、M
 - 公開API: エージェント自体には無し。Meta Model API（Muse Sparkモデル、OpenAI/Anthropic互換）は開発者向け。
 
 ### ベストプラクティス
+
 1. **Remote Streamable HTTP MCP** を公開URLで用意する（Museから到達可能）。
 2. 認証は**Bearer/APIキー**（Secure Credential Flow）またはOAuth。秘密はチャットに貼らない。
 3. 最初は**read-only**で接続し、必要なら承認付きで書き込みを開放。
@@ -210,6 +228,7 @@ Zed（公式docs 2026-11時点）、VSCode（docs DateApproved 2026-11-04）、M
 5. カスタムコネクタは**未審査**なので、提供元を信頼できる場合のみ。
 
 ### アンチパターン
+
 - ローカルPCのMCP（localhost）をMuseに接続させようとする（到達不可）。
 - 秘密をチャットに貼る（Secure Credentials Storeを迂回）。
 - 最初から書き込み/送信を許可（承認なし）。
@@ -233,12 +252,14 @@ Zed（公式docs 2026-11時点）、VSCode（docs DateApproved 2026-11-04）、M
 ## 8. この環境への適用設計
 
 ### 8.1 指示ファイルの統一
+
 - **正**: リポジトリrootの`AGENTS.md`（全ツールが読める）。
 - 個人: `~/.agents/AGENTS.md`（DSH/Zedのglobalチェーン）＋`~/.config/opencode/AGENTS.md`（opencode）。
 - VSCode: `.github/copilot-instructions.md`は**AGENTS.mdへの参照＋最小差分**に留める（二重管理回避）。
 - Zed: プロジェクト`AGENTS.md`があればそれを優先（`.rules`等は使わない）。
 
 ### 8.2 MCPの配線
+
 | ツール | 接続先 | 備考 |
 |---|---|---|
 | DSH | `http://127.0.0.1:8082/mcp`（jarvis）＋GitHub MCP | 読み取り→承認付き書き込み |
@@ -248,16 +269,19 @@ Zed（公式docs 2026-11時点）、VSCode（docs DateApproved 2026-11-04）、M
 | Muse | 公開HTTPSのjarvis `/mcp` | まずread-only＋Bearer認証 |
 
 ### 8.3 ACP
+
 - Zedの`agent_servers`に **DSH**（`dsh --profile acp`）と**OpenCode**（`opencode acp`）を登録。
 - これで「UI=Zed / 実行=DSH or opencode」を切替可能（ADR-0002の交換可能性）。
 
 ### 8.4 Muse
+
 - jarvis `/mcp`をFunnel/ngrokで公開（ドメインなし方針と整合）。
 - 認証: Bearerトークン（MuseのSecure Credential Flowに投入）。
 - 権限: 初期read-only（filesystem.read/list, git.status/diff, HA get）。
 - タスク実行を許す場合は**承認付き**＋レート制限＋監査。
 
 ### 8.5 実装順
+
 1. `AGENTS.md`テンプレをdsh-configリポジトリに追加（個人/プロジェクト共通）
 2. DSHのMCPにjarvis追加（デプロイ後）
 3. Zed設定（`agent_servers`＋`context_servers`＋tool_permissions）
@@ -267,8 +291,19 @@ Zed（公式docs 2026-11時点）、VSCode（docs DateApproved 2026-11-04）、M
 ---
 
 ## 9. 参考文献
+
 - DSH: ローカル実装ドキュメント（`@deepseek-ai/dsh-*` README、0.2.2-rc.1）
 - opencode: [opencode.ai/docs](https://opencode.ai/docs/)（ローカルclone `packages/web/src/content/docs`）
-- Zed: [Agents](https://zed.dev/docs/ai/agents)、[Instructions](https://zed.dev/docs/ai/instructions)、[MCP](https://zed.dev/docs/ai/mcp)、[Skills](https://zed.dev/docs/ai/skills)、[External Agents](https://zed.dev/docs/ai/external-agents)
-- VSCode: [Custom instructions](https://code.visualstudio.com/docs/agent-customization/custom-instructions)、[Instructions reference](https://code.visualstudio.com/docs/agents/reference/custom-instructions-reference)、[MCP reference](https://code.visualstudio.com/docs/agents/reference/mcp-configuration)、[Best practices](https://code.visualstudio.com/docs/agents/best-practices)
-- Muse: [Muse custom integrations (Parallel, 2026-11-05)](https://parallel.ai/articles/meta-muse-custom-integrations)、[Muse Connector Platform](https://platform.muse.ai/)、[Meta safety write-up](https://research.meta.ai/blog/security-and-safety-for-ai-agents-our-approach-with-muse)、[Muse Code extending docs](https://dev.meta.ai/docs/muse-code/extending)
+- Zed:
+  [Agents](https://zed.dev/docs/ai/agents)、[Instructions](https://zed.dev/docs/ai/instructions)、[MCP](https://zed.dev/docs/ai/mcp)、[Skills](https://zed.dev/docs/ai/skills)、[External
+  Agents](https://zed.dev/docs/ai/external-agents)
+- VSCode: [Custom
+  instructions](https://code.visualstudio.com/docs/agent-customization/custom-instructions)、[Instructions
+  reference](https://code.visualstudio.com/docs/agents/reference/custom-instructions-reference)、[MCP
+  reference](https://code.visualstudio.com/docs/agents/reference/mcp-configuration)、[Best
+  practices](https://code.visualstudio.com/docs/agents/best-practices)
+- Muse: [Muse custom integrations (Parallel,
+  2026-11-05)](https://parallel.ai/articles/meta-muse-custom-integrations)、[Muse Connector
+  Platform](https://platform.muse.ai/)、[Meta safety
+  write-up](https://research.meta.ai/blog/security-and-safety-for-ai-agents-our-approach-with-muse)、[Muse Code extending
+  docs](https://dev.meta.ai/docs/muse-code/extending)

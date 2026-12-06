@@ -1,7 +1,8 @@
 ---
 type: Incident
 title: "DSH Web の全プラグイン未活性化: グローバル依存ツリーのバージョン混在と復旧"
-description: "0.2.3-alpha.3 の api-gateway / session-controller が alpha.2 ツリーへ混入し、client-modules と typert-gateway が壊れた事象の原因・切り分け・復旧手順"
+description: "0.2.3-alpha.3 の api-gateway / session-controller が alpha.2 ツリーへ混入し、client-modules と typert-gateway
+が壊れた事象の原因・切り分け・復旧手順"
 tags:
   - dsh
   - incident

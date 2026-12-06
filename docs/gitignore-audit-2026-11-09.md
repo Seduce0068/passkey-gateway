@@ -19,23 +19,39 @@
 
 ## 3. ビルド成果物が追跡されているリポジトリ
 
-- `repos/onoderakeita/opencode`: 14件（例: `services/www/src/docs/content/build/client/effect.mdx`, `services/www/src/docs/content/build/client/index.mdx`, `services/www/src/docs/content/build/index.mdx`, `services/www/src/docs/content/build/plugins/cli.mdx`, `services/www/src/docs/content/build/plugins/effect.mdx`）
-- `ドキュメント/作業用/ZenzaWatch`: 14件（例: `dist/CapTube.user.js`, `dist/HeatSync.user.js`, `dist/MaskedWatch.user.js`, `dist/MylistFilter.user.js`, `dist/MylistPocket.user.js`）
-- `ドキュメント/作業用/opencode`: 14件（例: `services/www/src/docs/content/build/client/effect.mdx`, `services/www/src/docs/content/build/client/index.mdx`, `services/www/src/docs/content/build/index.mdx`, `services/www/src/docs/content/build/plugins/cli.mdx`, `services/www/src/docs/content/build/plugins/effect.mdx`）
+- `repos/onoderakeita/opencode`: 14件（例: `services/www/src/docs/content/build/client/effect.mdx`,
+  `services/www/src/docs/content/build/client/index.mdx`, `services/www/src/docs/content/build/index.mdx`,
+  `services/www/src/docs/content/build/plugins/cli.mdx`, `services/www/src/docs/content/build/plugins/effect.mdx`）
+- `ドキュメント/作業用/ZenzaWatch`: 14件（例: `dist/CapTube.user.js`, `dist/HeatSync.user.js`, `dist/MaskedWatch.user.js`,
+  `dist/MylistFilter.user.js`, `dist/MylistPocket.user.js`）
+- `ドキュメント/作業用/opencode`: 14件（例: `services/www/src/docs/content/build/client/effect.mdx`,
+  `services/www/src/docs/content/build/client/index.mdx`, `services/www/src/docs/content/build/index.mdx`,
+  `services/www/src/docs/content/build/plugins/cli.mdx`, `services/www/src/docs/content/build/plugins/effect.mdx`）
 
 ## 4. 巨大ファイル（追跡・>1MiB）
 
-- `.codex/.tmp/plugins`: `plugins/creative-production/mcp/server.bundle.mjs` (2137KiB), `plugins/canva/assets/composer-icon.png` (1055KiB)
-- `chrome-devtools-mcp`: `src/third_party/lighthouse-devtools-mcp-bundle.js` (3482KiB), `tests/fixtures/example.heapsnapshot` (2313KiB), `tests/fixtures/heap-3.heapsnapshot` (1200KiB)
-- `llama.cpp`: `models/ggml-vocab-gemma-4.gguf` (15406KiB), `models/ggml-vocab-command-r.gguf` (10619KiB), `models/ggml-vocab-llama-bpe.gguf` (7634KiB)
-- `references/opencode`: `packages/console/app/src/asset/lander/opencode-comparison-min.mp4` (16512KiB), `packages/console/app/src/asset/lander/opencode-min.mp4` (10125KiB), `packages/opencode/test/image/fixtures/picture-5mb-base64.png` (3840KiB)
-- `repos/onoderakeita/opencode`: `packages/console/app/src/asset/lander/opencode-comparison-min.mp4` (16512KiB), `packages/console/app/src/asset/lander/desktop-tabs-landscape.mp4` (14557KiB), `packages/console/app/src/asset/lander/opencode-min.mp4` (10125KiB)
+- `.codex/.tmp/plugins`: `plugins/creative-production/mcp/server.bundle.mjs` (2137KiB),
+  `plugins/canva/assets/composer-icon.png` (1055KiB)
+- `chrome-devtools-mcp`: `src/third_party/lighthouse-devtools-mcp-bundle.js` (3482KiB),
+  `tests/fixtures/example.heapsnapshot` (2313KiB), `tests/fixtures/heap-3.heapsnapshot` (1200KiB)
+- `llama.cpp`: `models/ggml-vocab-gemma-4.gguf` (15406KiB), `models/ggml-vocab-command-r.gguf` (10619KiB),
+  `models/ggml-vocab-llama-bpe.gguf` (7634KiB)
+- `references/opencode`: `packages/console/app/src/asset/lander/opencode-comparison-min.mp4` (16512KiB),
+  `packages/console/app/src/asset/lander/opencode-min.mp4` (10125KiB),
+  `packages/opencode/test/image/fixtures/picture-5mb-base64.png` (3840KiB)
+- `repos/onoderakeita/opencode`: `packages/console/app/src/asset/lander/opencode-comparison-min.mp4` (16512KiB),
+  `packages/console/app/src/asset/lander/desktop-tabs-landscape.mp4` (14557KiB),
+  `packages/console/app/src/asset/lander/opencode-min.mp4` (10125KiB)
 - `tavily-mcp`: `assets/demo_new.gif` (4262KiB)
 - `waydroid_script`: `assets/1.png` (1060KiB), `assets/6.png` (1053KiB)
 - `ドキュメント/作業用/-/waydroid_script`: `assets/1.png` (1060KiB), `assets/6.png` (1053KiB)
-- `ドキュメント/作業用/UserScripts`: `Switch Traditional Chinese and Simplified Chinese/cedict_ts.u8` (8664KiB), `Switch Traditional Chinese and Simplified Chinese/pinyinTree.json` (7819KiB), `Switch Traditional Chinese and Simplified Chinese/dict.txt` (4409KiB)
+- `ドキュメント/作業用/UserScripts`: `Switch Traditional Chinese and Simplified Chinese/cedict_ts.u8` (8664KiB), `Switch
+  Traditional Chinese and Simplified Chinese/pinyinTree.json` (7819KiB), `Switch Traditional Chinese and Simplified
+  Chinese/dict.txt` (4409KiB)
 - `ドキュメント/作業用/ZenzaWatch`: `sample/765Pro!.html` (3102KiB)
-- `ドキュメント/作業用/opencode`: `packages/console/app/src/asset/lander/opencode-comparison-min.mp4` (16512KiB), `packages/console/app/src/asset/lander/desktop-tabs-landscape.mp4` (14557KiB), `packages/console/app/src/asset/lander/opencode-min.mp4` (10125KiB)
+- `ドキュメント/作業用/opencode`: `packages/console/app/src/asset/lander/opencode-comparison-min.mp4` (16512KiB),
+  `packages/console/app/src/asset/lander/desktop-tabs-landscape.mp4` (14557KiB),
+  `packages/console/app/src/asset/lander/opencode-min.mp4` (10125KiB)
 
 ## 5. .gitignoreがないリポジトリ
 
@@ -44,7 +60,8 @@
 - `.openclaw/workspace`（追跡8件, remote=https://github.com/onoderakeita/openclaw-workspace.git）
 - `knowledge`（追跡10件, remote=https://github.com/onoderakeita/knowledge.git）
 - `repos/onoderakeita/Pixiv_Ultimate_Filter`（追跡3件, remote=https://github.com/onoderakeita/Pixiv_Ultimate_Filter.git）
-- `repos/onoderakeita/X-Twitter-Search-and-Timeline-Mute`（追跡1件, remote=https://github.com/onoderakeita/X-Twitter-Search-and-Timeline-Mute.git）
+- `repos/onoderakeita/X-Twitter-Search-and-Timeline-Mute`（追跡1件,
+  remote=https://github.com/onoderakeita/X-Twitter-Search-and-Timeline-Mute.git）
 - `repos/onoderakeita/kaibunshoHokanko`（追跡36件, remote=https://github.com/onoderakeita/kaibunshoHokanko.git）
 - `repos/onoderakeita/onetab`（追跡1件, remote=https://github.com/onoderakeita/-----onetab---.git）
 - `repos/onoderakeita/pixivAndroidtool`（追跡0件, remote=https://github.com/onoderakeita/pixivAndroidtool.git）

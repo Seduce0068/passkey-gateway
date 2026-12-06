@@ -23,7 +23,7 @@
 
 インストールした tarball は `/tmp` ではなく永続パスへ置いた（/tmp は再起動で消えるため）:
 
-```
+```text
 ~/.dsh/plugins/artifacts/dsh-mobile-maxxing-1.0.6.tgz
 sha256: bcede97dca44fd5c03df406a5f622dfb2ae63aa4561792ccc6993139fb8ee248
 profile 依存: "dsh-mobile-maxxing": "file:/home/koppe/.dsh/plugins/artifacts/dsh-mobile-maxxing-1.0.6.tgz"
@@ -114,15 +114,18 @@ systemctl --user restart dsh-web-agentrouter.service
 ## 追記: バックグラウンド通知が届かない問題の修正（2026-11-15）
 
 ### 症状
+
 PWA が前面にある間は通知が出るが、背面・終了時には OS 通知が届かない。
 
 ### 根本原因
+
 スマホから送信したターンの `turn/end` で `fromPhone` が常に `false` のままだった。
 `user/message` イベントの `source.rpcId` がクライアントの `requestId` と一致せず、
 `mobileSends` のルックアップが常に失敗していた。`onlyMobileTurns: true` と組み合わさり、
 ホストが Web Push をスキップしていた。
 
 ### 修正（`notify/host.js`）
+
 1. `mobile-send` 呼び出しをセッション単位でも記録（`mobileSessions` Map）。
 2. `user/message` 到達時に rpcId が一致しなくても、そのセッションに最近の phone 送信があれば
    `fromPhone=true` に倒すフォールバックを追加。
@@ -130,21 +133,25 @@ PWA が前面にある間は通知が出るが、背面・終了時には OS 通
    購読が存在する origin には必ず Push を送る。前面ページは ACK で抑制される。
 
 ### 検証
+
 - デバッグログで `user/message` の `source` 形式を確認（goal メッセージでは `kind="goal"` で
   rpcId undefined、これは想定どおり）。
 - 修正後、サービスは active、`/sw.js`・manifest 200、syntax OK。
 - 実機のバックグラウンド通知はスマホからの実送信で最終確認が必要（ユーザー側でテスト）。
 
 ### 注意
+
 - 修正は `node_modules`（tarball 由来）にのみ適用。プロファイル再インストール時は再適用が必要。
 - 原本 tarball は `/home/koppe/.dsh/plugins/artifacts/dsh-mobile-maxxing-1.0.6.tgz`。
 
 ## 追記: Web Push が実機で届かないため ntfy へ切替（2026-11-15）
 
 ### 症状
+
 `/push/test` はホスト→FCM 201 成功だが、スマホに OS 通知が届かない（Edge Beta / Android）。
 
 ### 対応
+
 - ntfy の `notifyQuestion` / `notifyTurnComplete` を `true` に変更（承認待ちに加え、質問待ち・ターン完了も ntfy で通知）。
 - Web Push 側はそのまま残す（前面のアプリ内バナー + ACK 抑制は維持。背面では ntfy がカバー）。
 - 両方が届くようになった場合は ntfy の `notifyQuestion` / `notifyTurnComplete` を `false` に戻して Web Push に一本化。
@@ -255,7 +262,8 @@ systemctl --user restart dsh-web-agentrouter.service
 
 ### バージョン表記
 
-前回の `1.0.9-local.1` は `package.json` のバージョンを書き換えていたため、配布物のバージョンを照合する4件のテストが失敗した。今回は `package.json` を `1.0.9` に戻し、ローカルビルドは tarball のファイル名だけで識別する。上流の `dsh-mobile-maxxing-1.0.9.tgz`（sha256 `74153369…8ebfd`）は上書きしていない。
+前回の `1.0.9-local.1` は `package.json` のバージョンを書き換えていたため、配布物のバージョンを照合する4件のテストが失敗した。今回は `package.json` を `1.0.9`
+に戻し、ローカルビルドは tarball のファイル名だけで識別する。上流の `dsh-mobile-maxxing-1.0.9.tgz`（sha256 `74153369…8ebfd`）は上書きしていない。
 
 ### 反映とロールバック
 
