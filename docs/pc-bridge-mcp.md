@@ -30,6 +30,10 @@ Gemini アプリ / Muse (OAuth 2.1 DCR + PKCE + 承認コード)
               └→ http://127.0.0.1:8088/mcp (Rust: pc-bridge-mcp)
                    ├ PC: sysinfo / 許可ルート閲覧 / git / dsh_ask / notify
                    └ スマホ: 自宅 LAN はワイヤレス ADB、外出先は HA / ntfy.sh
+
+Gemini Task VM / ローカル CLI (Bearer: CLI_TOKEN)
+  └→ https://pc-gw.serpent.pp.ua/cli/{tools|call|<tool_name>}
+       └ 同一の ALLOWED_TOOLS 10 件フィルタ・Access + X-Bridge-Token 保護を経由
 ```
 
 ## ポート・ファイル・サービス配置
@@ -39,6 +43,8 @@ Gemini アプリ / Muse (OAuth 2.1 DCR + PKCE + 承認コード)
 | MCP サーバ実装 | `~/document/deepseek-harness/default-workspace/pc-bridge-mcp` |
 | systemd ユニット | `~/.config/systemd/user/pc-bridge-mcp.service` (`127.0.0.1:8088`) |
 | デプロイ script | `scripts/deploy-pc-bridge-gw.sh` |
+| CLI ラッパー | `Seduce0068/muse-hub/scripts/pc-cli`（`~/.local/bin/pc-cli`） |
+| CLI Bearer 秘密 | `~/.config/cloudflare/pc-bridge-cli.env` (`0600`、`CLI_TOKEN`) |
 | ブリッジ秘密鍵 | `~/.config/cloudflare/pc-bridge-token` (`0600`) |
 | Access 秘密鍵 | `~/.config/cloudflare/pc-bridge-access.env` (`0600`) |
 | OAuth Worker 秘密 | `~/.config/cloudflare/pc-bridge-gw.env` (`0600`) |
@@ -81,8 +87,34 @@ Gemini アプリ / Muse (OAuth 2.1 DCR + PKCE + 承認コード)
 3. OAuth 承認画面が開いたら、同じく `~/.config/cloudflare/pc-bridge-gw.env` の `APPROVAL_CODE` を入力して認可します。
 4. なお、Android 端末の操作・通知は Muse 標準の Android Node（オンライン済み）と併用できます。
 
-## 外出先からのスマホ連携強化（任意 1 ステップ）
+## CLI ラッパー (`pc-cli`) と Gemini Task 連携
 
-1. Android 端末の **Home Assistant Companion App** で接続先サーバに `https://ha.serpent.pp.ua` を登録します。
-2. 登録完了後、`phone.status` と `phone.notify` が自動的に `notify.mobile_app_*` と HA センサーを検出し、
-   自宅 LAN 外（モバイル回線）でも通知と状態確認が動作します。
+Gemini アプリのカスタム MCP アプリは仕様上 `@アプリ名` の初回明示呼び出しが必要なため、
+Gemini Task VM やローカルスクリプトからは Bearer 認証付き HTTPS CLI エンドポイント（`/cli/*`）および
+ゼロ依存ラッパー `pc-cli`（`Seduce0068/muse-hub/scripts/pc-cli`）を利用できます。
+
+- **認証**: `Authorization: Bearer <CLI_TOKEN>`（`~/.config/cloudflare/pc-bridge-cli.env`）。
+  未設定時は `/cli/*` 自体が 404 で閉じる fail-closed 設計です。
+- **ローテーション**: `pc-bridge-cli.env` の `CLI_TOKEN` を新しいランダム値へ差し替えて
+  `./scripts/deploy-pc-bridge-gw.sh` を再実行すれば即時失効・更新できます。
+- **使い方**: `pc-cli tools` / `pc-cli status` / `pc-cli phone-status` / `pc-cli ask "<質問>"`。
+
+## Home Assistant Companion App 向け mTLS 専用ホスト（`ha-app.serpent.pp.ua`）
+
+`https://ha.serpent.pp.ua` はブラウザ向けのパスキーゲート（oauth2-proxy）を挟むため、
+Android Companion App のログインやバックグラウンド通信とは構造的に非互換（CSRF 403 等）です。
+外出先からも Companion App を使う場合は、oauth2-proxy を通さず **Cloudflare mTLS（クライアント証明書）** と
+WAF ブロック（`not cf.tls_client_auth.cert_verified`）で保護した `https://ha-app.serpent.pp.ua` を構築します。
+
+1. **構築スクリプト**: `scripts/setup-ha-app-mtls.sh`
+   - 前提権限: Cloudflare API トークンに `Zone → SSL and Certificates: Edit`
+     （WAF ルール側の mTLS ブロックは `Zone → Zone WAF: Edit` で有効化）が必要です。
+   - 証明書発行・Hostname Association・WAF Block 設定がすべて通るまで Tunnel Ingress / DNS は追加しない
+     fail-closed 手順です。
+2. **Android 端末への証明書導入（構築完了後）**:
+   - PC から `.p12`（`~/.config/cloudflare/ha-app-mtls/ha-app-android.p12`）を転送し、
+     `~/.config/cloudflare/ha-app-mtls/p12-pass.txt` のパスワードでインポートします。
+   - Home Assistant Companion App でサーバ URL に `https://ha-app.serpent.pp.ua` を登録し、
+     提示されたクライアント証明書 `HA-App-mTLS` を選択します。
+3. **失効**: `cert-id.txt` の ID に対して `DELETE /zones/<zone_id>/client_certificates/<cert_id>` を実行すると
+   即座に全アクセスが拒否されます。

@@ -214,9 +214,9 @@ report="$(mktemp)"
 	# 公開ホスト名と Cloudflare ingress の整合（ホスト→サービス対応まで比較）
 	ing=$(curl -q --noproxy '*' -s --max-time 5 http://127.0.0.1:20242/config 2>/dev/null |
 		python3 -c 'import json,sys;d=json.load(sys.stdin);print(",".join(sorted("%s->%s" % (i.get("hostname"), i.get("service")) for i in d.get("config",{}).get("ingress",[]) if i.get("hostname"))))' 2>/dev/null)
-	want="app.serpent.pp.ua->http://127.0.0.1:14445,code.serpent.pp.ua->http://127.0.0.1:14446,ha-api.serpent.pp.ua->http://127.0.0.1:8123,ha.serpent.pp.ua->http://127.0.0.1:14447,id.serpent.pp.ua->http://127.0.0.1:14443,jarvis-mcp.serpent.pp.ua->http://127.0.0.1:8082,search.serpent.pp.ua->http://127.0.0.1:14445,ssh.serpent.pp.ua->ssh://localhost:22"
+	want="app.serpent.pp.ua->http://127.0.0.1:14445,code.serpent.pp.ua->http://127.0.0.1:14446,ha-api.serpent.pp.ua->http://127.0.0.1:8123,ha.serpent.pp.ua->http://127.0.0.1:14447,id.serpent.pp.ua->http://127.0.0.1:14443,jarvis-mcp.serpent.pp.ua->http://127.0.0.1:8082,pc-bridge.serpent.pp.ua->http://127.0.0.1:8088,search.serpent.pp.ua->http://127.0.0.1:14445,ssh.serpent.pp.ua->ssh://localhost:22"
 	if [ "$ing" = "$want" ]; then
-		ok "ingress hosts" "8 hosts mapped"
+		ok "ingress hosts" "9 hosts mapped"
 	else
 		wrn "ingress hosts" "unexpected mapping"
 	fi
