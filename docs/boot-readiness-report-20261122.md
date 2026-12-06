@@ -22,7 +22,8 @@ verified:
 
 **再起動しても Kubuntu は起動する見込み（高信頼）**。ただし2点だけ未確認が残る（後述）。
 
-**再起動そのものは本エージェントでは実行しない**。DSH Web GUI 経由のセッションなので、再起動すると接続が切れ結果を報告できない。ユーザー自身の操作で再起動し、起動後に `BootCurrent: 0005` と `:8445` へのアクセスを確認すること。
+**再起動そのものは本エージェントでは実行しない**。DSH Web GUI 経由のセッションなので、再起動すると接続が切れ結果を報告できない。ユーザー自身の操作で再起動し、起動後に `BootCurrent: 0005` と
+`:8445` へのアクセスを確認すること。
 
 ## 調査範囲
 
@@ -37,7 +38,8 @@ verified:
 ### ブートチェーン
 
 - `Boot0005 ubuntu` が `BootOrder` の先頭（`0005,0001,0002`）。EFI の PARTUUID `21eb7c90-...` は実在する p2 と一致
-- `shimx64.efi` / `grubx64.efi` が実在。ESP 側 `grub.cfg` は `search.fs_uuid ccc01514-... root` → `configfile /boot/grub/grub.cfg` の正しいチェーン
+- `shimx64.efi` / `grubx64.efi` が実在。ESP 側 `grub.cfg` は `search.fs_uuid ccc01514-... root` → `configfile
+  /boot/grub/grub.cfg` の正しいチェーン
 - grub.cfg の既定カーネル `7.0.0-43-generic` と `/boot/vmlinuz-*` / `/boot/initrd.img-*` が一致。代替カーネル（42/34/31/30）も揃っている
 - grub.cfg に Windows エントリなし（`update-grub` 実行後に `GRUB_WINDOWS_NONE` を確認済み）
 
@@ -68,13 +70,15 @@ R4 は「R2 判定は過楽観」と反論し、以下の指摘を行った。�
 
 ### fsck エラーについての整理
 
-`fsck -n /dev/nvme0n1p7` の出力には `Filesystem still has errors` や `block bitmap does not match checksum` が多数出ているが、同一ログに以下がある:
+`fsck -n /dev/nvme0n1p7` の出力には `Filesystem still has errors` や `block bitmap does not match checksum`
+が多数出ているが、同一ログに以下がある:
 
 - `警告! /dev/nvme0n1p7 はマウントされています`
 - `Warning: skipping journal recovery because doing a read-only filesystem check.`
 - `WARNING: PROGRAMMING BUG IN E2FSCK! OR SOME BONEHEAD (YOU) IS CHECKING A MOUNTED (LIVE) FILESYSTEM.`
 
-これは**マウント中のライブ FS に対してジャーナル再生をスキップして読み取り検査した結果**であり、実破損の直接証拠にはならない。すべて `修正? no` / `IGNORED.` で、修正は一切行われていない。加えて dmesg にカーネルレベルの異常が無いことから、起動障害の根拠とは判断しない。
+これは**マウント中のライブ FS に対してジャーナル再生をスキップして読み取り検査した結果**であり、実破損の直接証拠にはならない。すべて `修正? no` / `IGNORED.` で、修正は一切行われていない。加えて dmesg
+にカーネルレベルの異常が無いことから、起動障害の根拠とは判断しない。
 
 ## 未確認事項
 

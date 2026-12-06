@@ -267,7 +267,8 @@ JMTEB の数値はデータセット数（16 vs 28）と平均の取り方でカ
 - [Qdrant ドキュメント](https://qdrant.tech/documentation/)
 - [SQLite FTS5](https://www.sqlite.org/fts5.html)
 - [Turso ドキュメント](https://docs.turso.tech/)
-- [Turso AI & Embeddings](https://raw.githubusercontent.com/tursodatabase/turso-docs/main/features/ai-and-embeddings.mdx)
+- [Turso AI &
+  Embeddings](https://raw.githubusercontent.com/tursodatabase/turso-docs/main/features/ai-and-embeddings.mdx)
 - [Turso Database vector manual](https://raw.githubusercontent.com/tursodatabase/turso/main/cli/manuals/vector.md)
 - [lindera-sqlite](https://github.com/lindera/lindera-sqlite)
 - [sqlite-vaporetto](https://github.com/hotchpotch/sqlite-vaporetto)

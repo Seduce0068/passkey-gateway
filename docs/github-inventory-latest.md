@@ -43,7 +43,8 @@
 - `/home/<user>/.openclaw/workspace` → `onoderakeita/openclaw-workspace`（APIから見えない: PAT対象外か改名/削除）
 - `/home/<user>/howdy-notifier` → `onoderakeita/howdy-notifier`（APIから見えない: PAT対象外か改名/削除）
 - `/home/<user>/repos/onoderakeita/Pixiv_Ultimate_Filter` → `onoderakeita/Pixiv_Ultimate_Filter`（APIから見えない: PAT対象外か改名/削除）
-- `/home/<user>/repos/onoderakeita/X-Twitter-Search-and-Timeline-Mute` → `onoderakeita/X-Twitter-Search-and-Timeline-Mute`（APIから見えない: PAT対象外か改名/削除）
+- `/home/<user>/repos/onoderakeita/X-Twitter-Search-and-Timeline-Mute` →
+  `onoderakeita/X-Twitter-Search-and-Timeline-Mute`（APIから見えない: PAT対象外か改名/削除）
 - `/home/<user>/repos/onoderakeita/kaibunshoHokanko` → `onoderakeita/kaibunshoHokanko`（APIから見えない: PAT対象外か改名/削除）
 - `/home/<user>/repos/onoderakeita/onetab` → `onoderakeita/-----onetab---`（APIから見えない: PAT対象外か改名/削除）
 - `/home/<user>/repos/onoderakeita/opencode` → `onoderakeita/opencode`（APIから見えない: PAT対象外か改名/削除）
@@ -54,7 +55,8 @@
 - `/home/<user>/ドキュメント/作業用/ZenzaWatch` → `onoderakeita/ZenzaWatch`（APIから見えない: PAT対象外か改名/削除）
 - `/home/<user>/ドキュメント/作業用/rustscript/system_all_update` → `onoderakeita/system_all_update`（APIから見えない: PAT対象外か改名/削除）
 - `/home/<user>/ドキュメント/作業用/rustscript/システム診断` → `onoderakeita/system-diagnostics`（APIから見えない: PAT対象外か改名/削除）
-- `/home/<user>/ドキュメント/作業用/rustscript/ストレージ掃除/KubuntuStrageCleanRustscript` → `onoderakeita/KubuntuStrageCleanRustscript`（APIから見えない: PAT対象外か改名/削除）
+- `/home/<user>/ドキュメント/作業用/rustscript/ストレージ掃除/KubuntuStrageCleanRustscript` →
+  `onoderakeita/KubuntuStrageCleanRustscript`（APIから見えない: PAT対象外か改名/削除）
 
 ## 7. 個人リポジトリ一覧（GitHub）
 
@@ -69,10 +71,12 @@
 - `/home/<user>/.openclaw/workspace` (onoderakeita/openclaw-workspace)
 - `/home/<user>/UxPlay` (antimof/UxPlay)
 - `/home/<user>/chrome-devtools-mcp` (ChromeDevTools/chrome-devtools-mcp)
-- `/home/<user>/document/deepseek-harness/default-workspace/.scratch/dsh-mobile-maxxing` (kuraneko1/dsh-mobile-maxxing)変更2
+- `/home/<user>/document/deepseek-harness/default-workspace/.scratch/dsh-mobile-maxxing`
+  (kuraneko1/dsh-mobile-maxxing)変更2
 - `/home/<user>/document/deepseek-harness/default-workspace/.scratch/dsh-source` (deepseek-ai/deepseek-harness)
 - `/home/<user>/document/deepseek-harness/default-workspace/dsh-config-export` (Seduce0068/dsh-config)
-- `/home/<user>/document/deepseek-harness/default-workspace/dsh-config-export.pre-rewrite-20261130T0149` (Seduce0068/dsh-config)
+- `/home/<user>/document/deepseek-harness/default-workspace/dsh-config-export.pre-rewrite-20261130T0149`
+  (Seduce0068/dsh-config)
 - `/home/<user>/document/deepseek-harness/default-workspace/gram` (puyokura/gram)
 - `/home/<user>/document/deepseek-harness/default-workspace/knowledge` (Seduce0068/knowledge)
 - `/home/<user>/document/deepseek-harness/default-workspace/rag_poc` (Seduce0068/rag-poc)
@@ -80,7 +84,8 @@
 - `/home/<user>/document/deepseek-harness/default-workspace/work/bitwarden-gpui-poc` (Seduce0068/bitwarden-gpui-poc)変更16
 - `/home/<user>/document/deepseek-harness/default-workspace/work/cordis-rs` (Seduce0068/cordis-rs)
 - `/home/<user>/document/deepseek-harness/default-workspace/work/dsh-gitbash-win` (Seduce0068/dsh-gitbash-win)
-- `/home/<user>/document/deepseek-harness/default-workspace/work/dsh-gpui-client-poc` (Seduce0068/dsh-gpui-client-poc)変更15
+- `/home/<user>/document/deepseek-harness/default-workspace/work/dsh-gpui-client-poc`
+  (Seduce0068/dsh-gpui-client-poc)変更15
 - `/home/<user>/document/deepseek-harness/default-workspace/work/gpui-file-explorer` (Seduce0068/gpui-file-explorer)変更20
 - `/home/<user>/document/deepseek-harness/default-workspace/work/gpui-task-manager` (Seduce0068/gpui-task-manager)変更48
 - `/home/<user>/document/deepseek-harness/default-workspace/work/openrustbooks` (Seduce0068/openrustbooks)

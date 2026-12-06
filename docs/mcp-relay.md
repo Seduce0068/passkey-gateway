@@ -151,7 +151,8 @@ Gemini アプリ → https://jarvis-gw.serpent.pp.ua/mcp（OAuth）
 | Gemini アプリ | `https://memory-gw.serpent.pp.ua/mcp` | OAuth（承認コード） |
 | opencode / Antigravity / DSH | `https://memory-mcp.serpent.pp.ua/mcp` | `Authorization: Bearer <MEMORY_TOKEN>` |
 
-- ツール: `create_entities` / `create_relations` / `add_observations` / `delete_*` / `read_graph` / `search_nodes` / `open_nodes`
+- ツール: `create_entities` / `create_relations` / `add_observations` / `delete_*` / `read_graph` / `search_nodes` /
+  `open_nodes`
 - 保存先: 単一の Durable Object（`graph`）。全ハーネスで同じ記憶を共有する。
 - レート制限: per-IP **120 リクエスト / 10 秒**（超過時 429）。実測で 200 並列 → 120 成功 / 80 拒否。
 - 秘密: `~/.config/cloudflare/memory-mcp.env`（`MEMORY_TOKEN`）、`~/.config/cloudflare/memory-gw.env`（承認コード・HMAC 鍵）

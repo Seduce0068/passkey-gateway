@@ -219,7 +219,8 @@ Windows 11 固有の書き出し手順は公式に確認できず、無料体験
 
 [^sakka-dl]: はがき作家公式ダウンロードページ <https://www.hagakisakka.jp/download/hag_free_dl.html>
 
-[^sakka-store]: Microsoft Store 商品情報 <https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9NCSNPKSRM52&languages=ja-JP&market=JP>
+[^sakka-store]: Microsoft Store 商品情報
+<https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9NCSNPKSRM52&languages=ja-JP&market=JP>
 
 [^sakka-faq]: はがき作家 Professional/Free 機能比較表 <https://www.hagakisakka.jp/faq/hag_qa_etc02.html>
 
@@ -277,4 +278,5 @@ Windows 11 固有の書き出し手順は公式に確認できず、無料体験
 
 [^raksul]: ラクスル 年賀状印刷 <https://raksul.com/print/new_years_card/>
 
-[^ms-pdf]: Microsoft Print to PDF の案内 <https://support.microsoft.com/en-us/outlook/mail/save-an-outlook-message-as-a-eml-file-a-pdf-file-or-as-a-draft>
+[^ms-pdf]: Microsoft Print to PDF の案内
+<https://support.microsoft.com/en-us/outlook/mail/save-an-outlook-message-as-a-eml-file-a-pdf-file-or-as-a-draft>

@@ -18,7 +18,7 @@ app（DSH）と code（opencode）が同じ OIDC クライアントを共用し�
 ~/document/deepseek-harness/default-workspace/passkey-gateway/scripts/apply-code-client.sh <CLIENT_ID> <CLIENT_SECRET>
 ```
 
-4. 確認
+1. 確認
 
 ```bash
 curl -s -o /dev/null -w 'code=%{http_code}\n' https://code.serpent.pp.ua/   # 302
@@ -26,7 +26,7 @@ curl -s -o /dev/null -w 'app=%{http_code}\n'  https://app.serpent.pp.ua/    # 30
 ~/document/deepseek-harness/default-workspace/passkey-gateway/scripts/doctor.sh | tail -3
 ```
 
-5. ブラウザで `https://code.serpent.pp.ua/` を開き、パスキーで入れ直すことを確認
+1. ブラウザで `https://code.serpent.pp.ua/` を開き、パスキーで入れ直すことを確認
 
 ## 戻し方
 

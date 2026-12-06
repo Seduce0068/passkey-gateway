@@ -1,7 +1,8 @@
 ---
 type: Report
 title: "ドキュメント系・デザイン系リファレンス追加調査"
-description: "前回の documentation-ergonomics-2026-11-26.md で扱った規格・ガイド以外の一次情報（日本語作法 / plain language / 情報設計 / デザインシステム / 認知UX / API・DevEx / 日本語組版 / workspace 内資産）を調査"
+description: "前回の documentation-ergonomics-2026-11-26.md で扱った規格・ガイド以外の一次情報（日本語作法 / plain language / 情報設計 / デザインシステム /
+認知UX / API・DevEx / 日本語組版 / workspace 内資産）を調査"
 tags:
   - documentation
   - reference
@@ -161,38 +162,57 @@ JIS X 8341-3 / Diátaxis / Google・Microsoft スタイルガイド / ノーマ�
 - [JIS Z 8301:2019  Mirror](https://kikakurui.com/z8/Z8301-2019-01.html)
 - [日本新聞協会 新聞用語集2022年版](https://www.pressnet.or.jp/news/headline/220412_14619.html)
 - [朝日新聞出版 用語の手引 改訂第2版](https://publications.asahi.com/product/25669.html)
-- [W3C JLREQ 和欧文間隔](https://github.com/w3c/jlreq/blob/4a084c4ca908c400a35ec4bd07d5bc603b5960c8/docs/spacing_property/spacing_property.md)
-- [W3C i18n 言語宣言](https://www.w3.org/International/questions/qa-html-language-declarations) / [ルビ](https://www.w3.org/International/questions/qa-ruby) / [縦組み](https://www.w3.org/International/articles/vertical-text/) / [エンコーディング](https://www.w3.org/International/questions/qa-html-encoding-declarations)
+- [W3C JLREQ
+  和欧文間隔](https://github.com/w3c/jlreq/blob/4a084c4ca908c400a35ec4bd07d5bc603b5960c8/docs/spacing_property/spacing_property.md)
+- [W3C i18n 言語宣言](https://www.w3.org/International/questions/qa-html-language-declarations) /
+  [ルビ](https://www.w3.org/International/questions/qa-ruby) /
+  [縦組み](https://www.w3.org/International/articles/vertical-text/) /
+  [エンコーディング](https://www.w3.org/International/questions/qa-html-encoding-declarations)
 
 ### Plain language / 制御英語（出典）
 
 - [PLAIN: What is plain language](https://plainlanguage.com/what-is-plain-language/)
 - [NARA Plain Writing Checklist](https://www.archives.gov/open/plain-writing/checklist.html)
-- [IPLF: About plain language](https://www.iplfederation.org/about-plain-language) / [Advancing standards](https://www.iplfederation.org/advancing-standards)
+- [IPLF: About plain language](https://www.iplfederation.org/about-plain-language) / [Advancing
+  standards](https://www.iplfederation.org/advancing-standards)
 - [Clarity: Plain legal language](https://www.clarity-international.org/plain-legal-language/)
 - [Simplified Technical English](https://en.wikipedia.org/wiki/Simplified_Technical_English)
 - [W3C Understanding SC 3.1.5](https://www.w3.org/WAI/WCAG22/Understanding/reading-level.html)
 
 ### 情報設計・デザインシステム（出典）
 
-- [Structured Markdown: Information architecture](https://github.com/Final-State-Press/structured-markdown/blob/main/docs_src/concept/information-architecture.md)
-- [OASIS DITA 1.3 Overview](https://docs.oasis-open.org/dita/dita/v1.3/dita-v1.3-part0-overview.html) / [conref](https://docs.oasis-open.org/dita/dita/v1.3/errata02/os/complete/part1-base/archSpec/base/conref-overview.html)
-- [GitLab Topic types](https://docs.gitlab.com/development/documentation/topic_types/) / [Style guide](https://docs.gitlab.com/development/documentation/styleguide/)
-- [MkDocs nav](https://www.mkdocs.org/user-guide/configuration/#nav) / [Docusaurus sidebar](https://github.com/meta/docusaurus/blob/main/website/docs/guides/docs/sidebar/index.mdx)
-- [Write the Docs: Docs principles](https://www.writethedocs.org/guide/writing/docs-principles/) / [Docs as Code](https://www.writethedocs.org/guide/docs-as-code/)
-- [GOV.UK clear language](https://guidance.publishing.service.gov.uk/writing-to-gov-uk-standards/writing-guidelines/clear-language/) / [Headings](https://design-system.service.gov.uk/styles/headings/)
-- [USWDS Design principles](https://designsystem.digital.gov/design-principles/) / [Getting started for designers](https://designsystem.digital.gov/documentation/getting-started-for-designers/)
-- [Material typography](https://m3.material.io/styles/typography/overview) / [Layout](https://m3.material.io/foundations/layout/layout-overview/overview)
-- [Apple HIG Design principles](https://developer.apple.com/tutorials/data/design/human-interface-guidelines/design-principles.json)
-- [デジタル庁 使い方](https://design.digital.go.jp/dads/guidance/how-to-use/) / [目次](https://design.digital.go.jp/dads/components/toc/)
-- [NN/g Progressive disclosure](https://www.nngroup.com/articles/progressive-disclosure/) / [Fitts](https://www.nngroup.com/articles/fitts-law/) / [Recognition vs recall](https://www.nngroup.com/articles/recognition-and-recall/)
+- [Structured Markdown: Information
+  architecture](https://github.com/Final-State-Press/structured-markdown/blob/main/docs_src/concept/information-architecture.md)
+- [OASIS DITA 1.3 Overview](https://docs.oasis-open.org/dita/dita/v1.3/dita-v1.3-part0-overview.html) /
+  [conref](https://docs.oasis-open.org/dita/dita/v1.3/errata02/os/complete/part1-base/archSpec/base/conref-overview.html)
+- [GitLab Topic types](https://docs.gitlab.com/development/documentation/topic_types/) / [Style
+  guide](https://docs.gitlab.com/development/documentation/styleguide/)
+- [MkDocs nav](https://www.mkdocs.org/user-guide/configuration/#nav) / [Docusaurus
+  sidebar](https://github.com/meta/docusaurus/blob/main/website/docs/guides/docs/sidebar/index.mdx)
+- [Write the Docs: Docs principles](https://www.writethedocs.org/guide/writing/docs-principles/) / [Docs as
+  Code](https://www.writethedocs.org/guide/docs-as-code/)
+- [GOV.UK clear
+  language](https://guidance.publishing.service.gov.uk/writing-to-gov-uk-standards/writing-guidelines/clear-language/) /
+  [Headings](https://design-system.service.gov.uk/styles/headings/)
+- [USWDS Design principles](https://designsystem.digital.gov/design-principles/) / [Getting started for
+  designers](https://designsystem.digital.gov/documentation/getting-started-for-designers/)
+- [Material typography](https://m3.material.io/styles/typography/overview) /
+  [Layout](https://m3.material.io/foundations/layout/layout-overview/overview)
+- [Apple HIG Design
+  principles](https://developer.apple.com/tutorials/data/design/human-interface-guidelines/design-principles.json)
+- [デジタル庁 使い方](https://design.digital.go.jp/dads/guidance/how-to-use/) /
+  [目次](https://design.digital.go.jp/dads/components/toc/)
+- [NN/g Progressive disclosure](https://www.nngroup.com/articles/progressive-disclosure/) /
+  [Fitts](https://www.nngroup.com/articles/fitts-law/) / [Recognition vs
+  recall](https://www.nngroup.com/articles/recognition-and-recall/)
 - [IBM Carbon Content](https://www.carbondesignsystem.com/building-blocks/foundations/content)
 
 ### API・DevEx（出典）
 
 - [Stripe Quickstarts](https://docs.stripe.com/quickstarts)
 - [Twilio Docs](https://www.twilio.com/docs)
-- [GitHub Docs: About READMEs](https://raw.githubusercontent.com/github/docs/main/content/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes.md)
+- [GitHub Docs: About
+  READMEs](https://raw.githubusercontent.com/github/docs/main/content/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes.md)
 - [OpenAPI Specification](https://spec.openapis.org/oas/latest.html)
 
 ### workspace 内（出典）

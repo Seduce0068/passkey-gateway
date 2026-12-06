@@ -190,7 +190,8 @@ status: approved
 
 ## 参照
 
-- [Gemini 4 Neon（Google Blog）](https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-neon/)
+- [Gemini 4 Neon（Google
+  Blog）](https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-neon/)
 - [Neon in Antigravity](https://antigravity.google/blog/gemini-4-neon-in-google-antigravity/)
 - [Antigravity Models](https://antigravity.google/docs/models/)
 - [Antigravity Plans](https://antigravity.google/docs/plans/)
@@ -200,6 +201,7 @@ status: approved
 - [Claude model selection guide（コミュニティ）](https://claude.dev/blog/which-claude-model-should-you-build-with/)
 - [DeepSeek Thinking Mode（公式）](https://api-docs.deepseek.com/guides/thinking_mode/)
 - [DeepSeek V4.1 Flash（Hugging Face）](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash)
-- [DeepSeek V4.1 Flash effort ベンチ（Writing）](https://benchmark.towardsai.com/thinking/openrouter-deepseek-deepseek-v4-1-flash.html)
+- [DeepSeek V4.1 Flash effort
+  ベンチ（Writing）](https://benchmark.towardsai.com/thinking/openrouter-deepseek-deepseek-v4-1-flash.html)
 - [dsh-swarm（DSH の master/worker 実装例）](https://github.com/aaroncarry/dsh-swarm)
 - [DSH Workflow（公式 docs）](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/subsystems/workflow.md)

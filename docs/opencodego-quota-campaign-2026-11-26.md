@@ -20,21 +20,24 @@ status: "stable"
 
 ## 結論
 
-opencodeGO の有料モデルは、全モデルで共通の月次枠を消費します。消費率は「使用額 ÷ そのモデルの月次リミット」で求め、5時間枠は月次枠の20%、週次枠は50%です。現在無料の4モデルは枠を消費しませんが、いずれも期間限定です。この環境の使用状況は5時間3%、週次1%、月次0%で、いずれも制限に達していません。
+opencodeGO の有料モデルは、全モデルで共通の月次枠を消費します。消費率は「使用額 ÷
+そのモデルの月次リミット」で求め、5時間枠は月次枠の20%、週次枠は50%です。現在無料の4モデルは枠を消費しませんが、いずれも期間限定です。この環境の使用状況は5時間3%、週次1%、月次0%で、いずれも制限に達していません。
 
 ## クオータ消費計算
 
 - 5時間制限は月次枠の20%です。枠を初めて使った時点から5時間続きます。
 - 週次制限は月次枠の50%です。毎週月曜 00:00 UTC（日本時間 月曜 09:00）にリセットされます。
 - 月次枠は、新しい請求期間が始まったときにリセットされます。カレンダー月ではありません。
-- 消費率の例は公式ドキュメントに「$1.50 of usage on a model with a $15 limit uses 10% of your monthly allowance. So does $6 on a model with a $60 limit.」とあります。
+- 消費率の例は公式ドキュメントに「$1.50 of usage on a model with a $15 limit uses 10% of your monthly allowance. So does $6 on a model
+  with a $60 limit.」とあります。
 - 単価は1Mトークン単位で、Go・Go Plus・Go Teams で共通です。入力・キャッシュ読み取り・出力の単価がそれぞれ定義されています。
 - モデルを切り替えても月次枠は共通です。Go Teams では各メンバーが個別の枠を持ちます。
 - 正確な消費額は各リクエストのレスポンスに含まれる `opencode.allowance` を累積して管理します。単価・乗数・context による上乗せは参考情報であり、合計額を求める明示的な算術式は公式原文にありません。
 
 ### 乗数とcontext による上乗せ
 
-- `deepseek-v4.1-flash` と `deepseek-v4-pro` は平日（月曜から金曜）の UTC 01:00–04:00 と 06:00–10:00 に適用される `factor: 2` の乗数を持ちます。日本時間では 10:00–13:00 と 15:00–19:00 です。
+- `deepseek-v4.1-flash` と `deepseek-v4-pro` は平日（月曜から金曜）の UTC 01:00–04:00 と 06:00–10:00 に適用される `factor: 2`
+  の乗数を持ちます。日本時間では 10:00–13:00 と 15:00–19:00 です。
 - `gemini-4-argon` は、`date >= 2026-12-01` で `factor: 2` の乗数を持ちます。50%割引は 2026-11-30 までと明記されています。
 - `grok-4.7` は context が 200,000 を超えると、入力 $2 → $4、キャッシュ読み取り $0.5 → $1、出力 $6 → $12 に上がります。
 - オフピーク時に `factor: 1` が明記されているわけではありません。この点は未確認です。
@@ -60,17 +63,24 @@ Go プランは Go $10/月、Go Plus $40/月、Go Teams $20/メンバー/月（2
 
 ## 現在のキャンペーン
 
-- 無料の4モデルはいずれも dev ブランチの `go-models.ts` で `requests: Infinity`、`allowance: Infinity`、`limitedTime: true` です。UI では上限なしを「∞」で表示し、バーは最大位置で描画します。
+- 無料の4モデルはいずれも dev ブランチの `go-models.ts` で `requests: Infinity`、`allowance: Infinity`、`limitedTime: true` です。UI
+  では上限なしを「∞」で表示し、バーは最大位置で描画します。
 - 公式ドキュメントの表現は「Free for a limited time」です。終了日は明示されておらず、永続保障もありません。モデル一覧や利用制限は変更され得ると明記されています。
-- `fresh: true` は「New／新着」バッジ、`featured: true` はグラフの既定表示対象を制御します。New バッジは無料・有料の別を示すものではありません。デプロイ済みページと dev の定義で New 対象に差があるため、単一の真値として扱いません。
-- 割引には明示期限があるものもあります。Gemini 4 Carbon と Gemini 4 Argon の50%割引は 2026-11-30 まで、Gemini 3.8／3.7／3.6 Flash の50%割引は 2026-12-31 までです。
-- 直近の退役モデルはLongCat-2.0（2026-11-22）、GLM 5.2（2026-11-19）、Gemini 3.1 Pro（2026-11-17）、DeepSeek V4 Flash（2026-10-26）です。DSH 設定に残っていた `glm-5.2` と `longcat-2.0` は現行 API に存在しません。
-- DeepSeek 公式は 2026-09-10 に V4 Flash 系の退役を表明し、2026-10-17 に V4.1-Flash-1017 へ更新しました。OpenCode 側の Deprecation 日と DeepSeek 側の退役表明は別事象です。
-- データの扱いはモデルごとに異なります。Hy4 flash Free は保持0日、HungerG Free は学習なし、Beam Free は30日保持、Iceman Contributor Free は Not ZDR でプロンプトと回答が改善利用されます。
+- `fresh: true` は「New／新着」バッジ、`featured: true` はグラフの既定表示対象を制御します。New バッジは無料・有料の別を示すものではありません。デプロイ済みページと dev の定義で New
+  対象に差があるため、単一の真値として扱いません。
+- 割引には明示期限があるものもあります。Gemini 4 Carbon と Gemini 4 Argon の50%割引は 2026-11-30 まで、Gemini 3.8／3.7／3.6 Flash の50%割引は 2026-12-31
+  までです。
+- 直近の退役モデルはLongCat-2.0（2026-11-22）、GLM 5.2（2026-11-19）、Gemini 3.1 Pro（2026-11-17）、DeepSeek V4 Flash（2026-10-26）です。DSH
+  設定に残っていた `glm-5.2` と `longcat-2.0` は現行 API に存在しません。
+- DeepSeek 公式は 2026-09-10 に V4 Flash 系の退役を表明し、2026-10-17 に V4.1-Flash-1017 へ更新しました。OpenCode 側の Deprecation 日と DeepSeek
+  側の退役表明は別事象です。
+- データの扱いはモデルごとに異なります。Hy4 flash Free は保持0日、HungerG Free は学習なし、Beam Free は30日保持、Iceman Contributor Free は Not ZDR
+  でプロンプトと回答が改善利用されます。
 
 ## この環境の使用状況
 
-保存済みの `OPENCODE_GO_API_KEY` を Bearer ヘッダに設定し、`GET https://opencode.ai/inference/go/v1/usage` を `curl -6` で実呼び出ししました。キーの値は画面に出していません。最新の取得は 2026-11-27T01:11:27+09:00 です。
+保存済みの `OPENCODE_GO_API_KEY` を Bearer ヘッダに設定し、`GET https://opencode.ai/inference/go/v1/usage` を `curl -6`
+で実呼び出ししました。キーの値は画面に出していません。最新の取得は 2026-11-27T01:11:27+09:00 です。
 
 | メーター | status | percent | resetsAt（UTC） |
 | --- | --- | --- | --- |
@@ -78,7 +88,8 @@ Go プランは Go $10/月、Go Plus $40/月、Go Teams $20/メンバー/月（2
 | weekly | ok | 1% | 2026-11-30T00:00:00.000Z |
 | monthly | ok | 0% | 2026-12-24T14:40:38.000Z |
 
-いずれも `rate-limited` ではなく、余裕があります。usage エンドポイントは使用率パーセントのみを返し、残額や credits 残高は含みません。無効キーは HTTP 401、Go の対象外キーは HTTP 403（EntitlementError）です。このメーターは Go プラン（$10/月）のサブスク枠の使用状況です（プランはユーザー確認、2026-11-27）。
+いずれも `rate-limited` ではなく、余裕があります。usage エンドポイントは使用率パーセントのみを返し、残額や credits 残高は含みません。無効キーは HTTP 401、Go の対象外キーは HTTP
+403（EntitlementError）です。このメーターは Go プラン（$10/月）のサブスク枠の使用状況です（プランはユーザー確認、2026-11-27）。
 
 ## 推奨される次の一手
 
@@ -88,9 +99,14 @@ Go プランは Go $10/月、Go Plus $40/月、Go Teams $20/メンバー/月（2
 
 ## 調査方法と出典
 
-- オーケストレーションは `swarm-unlimited` の完全無制限プロファイルで実行しました。R2 で4観点を並列起動し、R4 で親が一次情報を反証し、R6 で集約しました。同時起動は4、深度1、トータル起動数に制限はありません。使用モデルは `hy4-flash-free` です。
+- オーケストレーションは `swarm-unlimited` の完全無制限プロファイルで実行しました。R2 で4観点を並列起動し、R4 で親が一次情報を反証し、R6
+  で集約しました。同時起動は4、深度1、トータル起動数に制限はありません。使用モデルは `hy4-flash-free` です。
 - 検索は exa、tavily、web_fetch、GitHub 検索、Context7 を使いました。DeepSeek API バックエンドの `web_search` と `mcp__rustxng` は使っていません。
-- 主な出典は [OpenCode Console: Go](https://opencode.ai/docs/console/go/)、[OpenCode Go models API](https://opencode.ai/inference/go/v1/models)、[OpenCode Go usage API](https://opencode.ai/inference/go/v1/usage)、[OpenCode Console: Models](https://opencode.ai/docs/console/models/)、[go-models.ts](https://raw.githubusercontent.com/anomalyco/opencode/dev/services/site/src/component/go-models.ts)、[limits-graph.tsx](https://raw.githubusercontent.com/anomalyco/opencode/dev/services/site/src/component/limits-graph.tsx)、[DeepSeek Updates](https://api-docs.deepseek.com/updates/) です。
+- 主な出典は [OpenCode Console: Go](https://opencode.ai/docs/console/go/)、[OpenCode Go models
+  API](https://opencode.ai/inference/go/v1/models)、[OpenCode Go usage
+  API](https://opencode.ai/inference/go/v1/usage)、[OpenCode Console:
+  Models](https://opencode.ai/docs/console/models/)、[go-models.ts](https://raw.githubusercontent.com/anomalyco/opencode/dev/services/site/src/component/go-models.ts)、[limits-graph.tsx](https://raw.githubusercontent.com/anomalyco/opencode/dev/services/site/src/component/limits-graph.tsx)、[DeepSeek
+  Updates](https://api-docs.deepseek.com/updates/) です。
 - 取得日時は 2026-11-26T22:36:43+09:00 を起点とし、各子の取得時刻は 2026-11-26T13:37:36Z から 22:40:14+09:00 の範囲です。
 
 ## 未確認の事項
@@ -263,10 +279,13 @@ $30、月間クオータは 100%」。公式の計算例は単純比
 ### 出典
 
 - [issue #42985（公式メンバーの説明）](https://github.com/anomalyco/opencode/issues/42985#issuecomment-6315013778)
-- [go.mdx: usage limits](https://github.com/anomalyco/opencode/blob/6c26549955966e333ae15764477c2e549776d85e/services/site/src/docs/content/console/go.mdx#L129-L130)
-- [inference.mdx: cost / allowance / list_cost](https://github.com/anomalyco/opencode/blob/6c26549955966e333ae15764477c2e549776d85e/services/site/src/docs/content/console/api/inference.mdx#L170)
+- [go.mdx: usage
+  limits](https://github.com/anomalyco/opencode/blob/6c26549955966e333ae15764477c2e549776d85e/services/site/src/docs/content/console/go.mdx#L129-L130)
+- [inference.mdx: cost / allowance /
+  list_cost](https://github.com/anomalyco/opencode/blob/6c26549955966e333ae15764477c2e549776d85e/services/site/src/docs/content/console/api/inference.mdx#L170)
 - [go-models.ts](https://raw.githubusercontent.com/anomalyco/opencode/dev/services/site/src/component/go-models.ts)
-- [models-dev.ts: multiplier 処理](https://github.com/anomalyco/opencode/blob/6c26549955966e333ae15764477c2e549776d85e/packages/core/src/models-dev.ts#L520)
+- [models-dev.ts: multiplier
+  処理](https://github.com/anomalyco/opencode/blob/6c26549955966e333ae15764477c2e549776d85e/packages/core/src/models-dev.ts#L520)
 - 取得日時: 2026-11-27T01:38:43+09:00 から 2026-11-27T01:45:51+09:00
 - オーケストレーション: `swarm-unlimited` 完全無制限プロファイル
   （同時起動 5、深度 1、トータル制限なし、使用モデル

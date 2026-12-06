@@ -14,15 +14,21 @@ verified:
 
 **「DSH クライアント全体を GPUI 化」は推奨しない。** 理由は以下の4点。
 
-1. **拡張モデルが根本的に異なる**: DSH の Client UI はブラウザ上で動く React + CSS（テーマトークン `--dsw-alias-*`）+ スロット機構（`ctx.slots.inject/register`）で成り立つ。サードパーティの UI プラグインがこの前提の上に構築されており、GPUI に置き換えるとプラグインエコシステム全体が動かなくなる。
-2. **接続モデルがブラウザ前提**: DSH の RPC・認証は `client-connection` パッケージがブラウザの Cookie/loopback トークンモデルに強く依存する（`/api/remote.mux` WebSocket、`browser-auth.ts`、`authorizeIndex` のトークン→Cookie 交換など）。GPUI ネイティブアプリではこのレイヤ全体を Rust で再実装する必要がある。
-3. **移行コストが桁違い**: クライアント側 UI パッケージは62個、`lib/`+`src/` の実装ファイルは約3,471本。React コンポーネント → GPUI Entity/Render/Element への1対1変換は存在しない（フレームワークのパラダイムが違う）。
-4. **GPUI 自体の成熟度**: gpui crate は v0.2.2（pre-1.0、breaking changes が頻発すると README に明記）。Zed 本体に強く結合した crate 群（`gpui-util` 等）が分離されず、 crates.io では非公式フォーク（`*-gpui-unofficial`）が乱立している。
+1. **拡張モデルが根本的に異なる**: DSH の Client UI はブラウザ上で動く React + CSS（テーマトークン `--dsw-alias-*`）+
+   スロット機構（`ctx.slots.inject/register`）で成り立つ。サードパーティの UI プラグインがこの前提の上に構築されており、GPUI に置き換えるとプラグインエコシステム全体が動かなくなる。
+2. **接続モデルがブラウザ前提**: DSH の RPC・認証は `client-connection` パッケージがブラウザの Cookie/loopback トークンモデルに強く依存する（`/api/remote.mux`
+   WebSocket、`browser-auth.ts`、`authorizeIndex` のトークン→Cookie 交換など）。GPUI ネイティブアプリではこのレイヤ全体を Rust で再実装する必要がある。
+3. **移行コストが桁違い**: クライアント側 UI パッケージは62個、`lib/`+`src/` の実装ファイルは約3,471本。React コンポーネント → GPUI Entity/Render/Element
+   への1対1変換は存在しない（フレームワークのパラダイムが違う）。
+4. **GPUI 自体の成熟度**: gpui crate は v0.2.2（pre-1.0、breaking changes が頻発すると README に明記）。Zed 本体に強く結合した crate 群（`gpui-util`
+   等）が分離されず、 crates.io では非公式フォーク（`*-gpui-unofficial`）が乱立している。
 
 **現実的な代替案**:
 
-- **案A（推奨）**: 既存 Web GUI を維持し、必要に応じて特定のタスク（例: タスクマネージャ、ファイルエクスプローラ）を GPUI 製の独立ツールとして実装する。既存の `work/gpui-task-manager` はこの方向。
-- **案B**: `dsh-web-frontend`（apps/web）を Vite + React のまま残し、特定パネルだけを GPUI の wasm ビルド（`gpui-pre-web`）で置き換える。技術的には可能だが、テーマ統合・キーボード操作・アクセシビリティの再設計が必要で費用対効果が低い。
+- **案A（推奨）**: 既存 Web GUI を維持し、必要に応じて特定のタスク（例: タスクマネージャ、ファイルエクスプローラ）を GPUI 製の独立ツールとして実装する。既存の `work/gpui-task-manager`
+  はこの方向。
+- **案B**: `dsh-web-frontend`（apps/web）を Vite + React のまま残し、特定パネルだけを GPUI の wasm
+  ビルド（`gpui-pre-web`）で置き換える。技術的には可能だが、テーマ統合・キーボード操作・アクセシビリティの再設計が必要で費用対効果が低い。
 - **案C**: DSH とは別に、GPUI ベースの LLM チャットクライアントを新規構築する（既存の `AprilNEA/ChatGPUI` が参考になる）。DSH の Agent 機能を Rust SDK 経由で呼ぶ構成。
 
 ---
@@ -50,7 +56,8 @@ verified:
 ### 1.3 規模（実測）
 
 - `dsh-client-ui-*` 配下の `src/**/*.ts|tsx|css|module.css` : **約 3,471 ファイル**。
-- 主要機能は chat・conversation・settings 系（settings-account / agent-loop / general / models / plugins / session-log / shell / subagent / web-search など）で分割。
+- 主要機能は chat・conversation・settings 系（settings-account / agent-loop / general / models / plugins / session-log / shell /
+  subagent / web-search など）で分割。
 
 ---
 
@@ -69,7 +76,8 @@ verified:
 | 既定 features | `font-kit`, `wayland`, `x11`, `windows-manifest` |
 | 任意 features | `macos-blade`, `runtime_shaders`, `screen-capture`, `test-support`, `inspector`, `leak-detection` |
 
-**README の注意書き**: 「GPUI is still in active development as we work on the Zed code editor, and is still pre-1.0. There will often be breaking changes between versions.」（＝破壊的変更が頻繁）
+**README の注意書き**: 「GPUI is still in active development as we work on the Zed code editor, and is still pre-1.0. There
+will often be breaking changes between versions.」（＝破壊的変更が頻繁）
 
 ### 2.2 依存の重さ（gpui 0.2.2 / Linux Wayland+x11 既定features）
 
@@ -93,7 +101,8 @@ verified:
 
 参考: `gpui-standalone/gpui`（standalone mirror of zed:crates/gpui）README より
 
-> GPUI is a hybrid immediate and retained mode, GPU accelerated, UI framework for Rust, designed to support a wide variety of applications.
+> GPUI is a hybrid immediate and retained mode, GPU accelerated, UI framework for Rust, designed to support a wide
+variety of applications.
 
 ### 2.4 エコシステム
 
@@ -101,11 +110,13 @@ verified:
 - `adabraka-ui`（shadcn 風の 80+ コンポーネント）
 - `gpui-rsx`（JSX 風マクロ）
 - ChatGPUI（LLM チャットクライアント。AGPL-3.0 / Commercial デュアル）
-- 非公式 crates.io ミラー: `gpui-util-gpui-unofficial`, `collections-gpui-unofficial`, `gpui-platform-gpui-unofficial` 等 — **いずれも Zed 本体から分離されたものではなく、バージョン乖離リスクが高い**。
+- 非公式 crates.io ミラー: `gpui-util-gpui-unofficial`, `collections-gpui-unofficial`, `gpui-platform-gpui-unofficial` 等 —
+  **いずれも Zed 本体から分離されたものではなく、バージョン乖離リスクが高い**。
 
 ### 2.5 WebAssembly 対応
 
-- `gpui-pre` + `gpui-pre-platform` + `gpui-pre-web`（GPUI Kit 系）で wasm32 ビルド可能との実績あり（`work/gpui-task-manager/RESEARCH.md` §0.1、ヘッドレス Chrome での描画確認済み）。
+- `gpui-pre` + `gpui-pre-platform` + `gpui-pre-web`（GPUI Kit 系）で wasm32 ビルド可能との実績あり（`work/gpui-task-manager/RESEARCH.md`
+  §0.1、ヘッドレス Chrome での描画確認済み）。
 - ただし**本家 `gpui` crate（0.2.2）自体の wasm サポートは未確認**（`wasm32-unknown-unknown` ターゲットでの `cargo check` は本レポート未実施）。
 
 ---
@@ -128,11 +139,14 @@ verified:
 
 ### 3.2 アーキテクチャレベルの課題
 
-1. **スロット機構の再現**: `ctx.slots.inject` / `conversation.chat.node` 等の動的 UI 拡張点は GPUI に相当物がなく、自前で plugin → view の resolver を書く必要がある。
-2. **`dsh.client` マニフェストと `platform: web` 前提**: package.json の `dsh.client` フィールド、`dsh.client.external` 依存、`immediately` / `inject` による起動順制御はブラウザ前提。GPUI 化するとこの仕組み自体を作り直す。
+1. **スロット機構の再現**: `ctx.slots.inject` / `conversation.chat.node` 等の動的 UI 拡張点は GPUI に相当物がなく、自前で plugin → view の resolver
+   を書く必要がある。
+2. **`dsh.client` マニフェストと `platform: web` 前提**: package.json の `dsh.client` フィールド、`dsh.client.external` 依存、`immediately`
+   / `inject` による起動順制御はブラウザ前提。GPUI 化するとこの仕組み自体を作り直す。
 3. **`cordis-client-runner`**: ブラウザ上でプラグインの closure を評価する仕組み。GPUI 化するとサンドボックス化の仕組みごと再設計になる。
 4. **サードパーティプラグインの互換性喪失**: 既存の Web UI プラグイン（`dsh-web-app` の bundle patch 系を含む）がすべて動かなくなる。
-5. **接続・認証レイヤの再実装**: `client-connection` の browser-auth（Cookie + launch token + `/api` trust fence）を GPUI アプリで再現するには、loopback HTTP クライアント + トークン管理を Rust で書く必要がある。
+5. **接続・認証レイヤの再実装**: `client-connection` の browser-auth（Cookie + launch token + `/api` trust fence）を GPUI
+   アプリで再現するには、loopback HTTP クライアント + トークン管理を Rust で書く必要がある。
 
 ---
 

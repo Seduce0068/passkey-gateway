@@ -3,8 +3,6 @@
 > **2026-12-02 追記**: 本手順は Tailscale 前提の旧版です。現行構成（Cloudflare Tunnel + app/id.serpent.pp.ua）
 > での手順は設計レポート §8.1 と passkey-gateway の README を参照してください。
 
-
-
 ## 原則
 
 **このDSH画面が開けなくても、手元のLinux端末または確認済みのSSHから戻せることを切り替えの前提にします。**

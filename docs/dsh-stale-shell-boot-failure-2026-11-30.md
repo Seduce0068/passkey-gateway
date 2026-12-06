@@ -1,7 +1,8 @@
 ---
 type: Incident
 title: "HARNESS「Failed to load plugins」: 古い shell 世代（バンドル rev）による必須エントリ未活性"
-description: "2026-11-30 のグローバル α.3 再導入後にクライアントが旧 rev の shell を保持し、combo URL が 404 となって client-connection 依存の必須 6 エントリが pending した事象の原因・再現・復旧"
+description: "2026-11-30 のグローバル α.3 再導入後にクライアントが旧 rev の shell を保持し、combo URL が 404 となって client-connection 依存の必須 6 エントリが
+pending した事象の原因・再現・復旧"
 tags:
   - dsh
   - incident

@@ -267,12 +267,17 @@ Edge 側の改善を求めるなら、Edge の「Help and feedback」から
 - Google Issue Tracker 543049061（DMA 要請と却下、TWA Installer）: <https://issuetracker.google.com/issues/543049061#comment11>
 - Chromium Issue 40195497（WebAPK minting の制限）: <https://issues.chromium.org/issues/40195497>
 - Chromium Issue 41424846（WebAPK の分割画面検証）: <https://issues.chromium.org/issues/41424846>
-- Chromium, WebAPK architecture: <https://chromium.googlesource.com/chromium/src/+/main/components/webapps/docs/android_architecture.md>
-- Chromium, WebAPK shell APK manifest: <https://chromium.googlesource.com/chromium/src/+/main/chrome/android/webapk/shell_apk/AndroidManifest.xml>
-- Android Developers, Support multi-window mode: <https://developer.android.com/develop/ui/compose/layouts/adaptive/support-multi-window-mode>
+- Chromium, WebAPK architecture:
+  <https://chromium.googlesource.com/chromium/src/+/main/components/webapps/docs/android_architecture.md>
+- Chromium, WebAPK shell APK manifest:
+  <https://chromium.googlesource.com/chromium/src/+/main/chrome/android/webapk/shell_apk/AndroidManifest.xml>
+- Android Developers, Support multi-window mode:
+  <https://developer.android.com/develop/ui/compose/layouts/adaptive/support-multi-window-mode>
 - Android Developers, activity 要素: <https://developer.android.com/guide/topics/manifest/activity-element?hl=en>
-- Microsoft Edge, Stable channel release notes: <https://learn.microsoft.com/en-us/deployedge/microsoft-edge-relnote-stable-channel>
-- Microsoft Tech Community, Edge Android does not truly install PWA: <https://techcommunity.microsoft.com/discussions/edgeinsiderdiscussions/edge-android-does-not-truly-install-pwa/4108248>
+- Microsoft Edge, Stable channel release notes:
+  <https://learn.microsoft.com/en-us/deployedge/microsoft-edge-relnote-stable-channel>
+- Microsoft Tech Community, Edge Android does not truly install PWA:
+  <https://techcommunity.microsoft.com/discussions/edgeinsiderdiscussions/edge-android-does-not-truly-install-pwa/4108248>
 
 ## 実行記録
 

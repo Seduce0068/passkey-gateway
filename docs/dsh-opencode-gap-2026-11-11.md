@@ -1,6 +1,7 @@
 # DSH にあって opencode に無い機能の代替可否（2026-11-11）
 
 対象:
+
 - DSH `0.2.2-rc.1`（`/home/<user>/.npm-global/lib/node_modules/@deepseek-ai/dsh`）
 - opencode `v2.2.6`（インストール済み。最新は `v2.2.7` / 2026-11-10）
 - opencode ソース clone `v2.2.5`（`/home/<user>/ドキュメント/作業用/opencode`、2026-10-31）
@@ -42,6 +43,7 @@ opencode v2.2.6 は、DSH の主要機能のうち Goal・Schedule・Skills・Pl
 | plugin 管理 | `opencode plugin list/add/check/update/remove`、ローカル `.opencode/plugins`、npm、ソース変更の hot reload | `opencode plugin --help`、`packages/core/src/plugin/module.ts` |
 
 注意点:
+
 - opencode の Goal は **`/goal` コマンド駆動**。DSH のようにモデルが `create_goal` ツールで
   自分から目標を作ることはできない（v2.2.5 ソース時点）。
 - opencode の Schedule は **作成したセッションに属する**。DSH のように「毎回新しい会話へ配信」
@@ -139,18 +141,21 @@ Effect Schema / Zod で検証。DSH の `dsh-tool-workflow` の入出力（`meta
 ## 4. 推奨シナリオ
 
 ### A. opencode を主環境にし、DSH は「重い並列・sandbox・成果物」用に残す
+
 1. opencode 標準の `/goal`、`experimental.schedules`、artifacts、背景 subagent をまず使う
 2. Agent Teams が必要なら `@hueyexe/opencode-ensemble` + ローカル互換プラグインを試験導入（worktree permission 必須）
 3. Workflow は自作プラグイン（`work/opencode-lab` に試作あり）を使う。`openchoreographer` は403解消後に再検討
 4. sandbox と DSH 固有 UI は DSH に残す
 
 ### B. opencode へ完全移行する
+
 1. ensemble を導入し、実機で spawn/message/task board/merge を検証
 2. DSH workflow を使っているタスクだけ、V2 plugin の `workflow` ツール（ラボ試作を実プロジェクト向けに調整）
 3. sandbox は bwrap ラッパー plugin を自作するか、危険作業のみ DSH/コンテナへ
 4. profile/market/`present` は「無くなる」前提で運用を組み直す
 
 ### C. DSH の Agent Teams を opencode から使う（非推奨）
+
 - DSH の team/workflow ツールは内部モデルツールであり、MCP サーバとして公開されていない。
 - opencode から使うには DSH SDK/headless を叩く MCP ブリッジを自作することになり、
   状態が二重化する。プラグインで opencode 側に実装する方が素直。
@@ -159,7 +164,8 @@ Effect Schema / Zod で検証。DSH の `dsh-tool-workflow` の入出力（`meta
 
 ## 5. 未確認・要検証
 
-- `@hueyexe/opencode-ensemble@0.20.0` の実タスクでの動作（team lifecycle は確認済み。teammate message/結果収集、worktree merge、TUI widget は未検証）
+- `@hueyexe/opencode-ensemble@0.20.0` の実タスクでの動作（team lifecycle は確認済み。teammate message/結果収集、worktree merge、TUI widget
+  は未検証）
 - `openchoreographer` の実機動作（この環境ではnpm依存の403で導入失敗。下記参照）
 - DSH の Agent Teams と ensemble の意味差（共有 workspace vs worktree+merge）が運用に与える影響
 - 実プロジェクトでの権限設定（`permissions` の `external_directory`）とモデル呼び出しを伴うE2E
@@ -205,6 +211,7 @@ ensemble の dashboard は `.opencode/ensemble.json` の `dashboardPort: 0` で�
   timeout後のkillと再実行、env sanitize、bwrap planを確認。
 
 既知の限界:
+
 - 完全なコンテナではない。bwrapが使えない環境（現在のDSHサンドボックス内など）ではネットワークは
   カーネルレベルで遮断されず、子vmのエスケープ耐性に依存する。信頼できないコードはコンテナ/VMで実行する。
 - `mode:"live"` の配線（単一/複数agent・schema検証・失敗時abort）は `work/workflow-live-trial` で
@@ -218,6 +225,7 @@ ensemble の dashboard は `.opencode/ensemble.json` の `dashboardPort: 0` で�
 グローバル設定は不使用。
 
 結果:
+
 - **ツールのライフサイクルは完走**: team_create → team_spawn（子セッション生成、status=busy）→
   team_status → team_shutdown → team_cleanup（team=archived）。DBの状態遷移も確認。
 - **teammateのメッセージ/結果収集は未達**: 小型ローカルモデルが報告前にshutdownしたため。
@@ -241,6 +249,7 @@ ensemble の dashboard は `.opencode/ensemble.json` の `dashboardPort: 0` で�
 ローカルOllama（qwen2.5:7b）で実行した。クラウドAPI・認証情報・グローバル設定は不使用。
 
 結果:
+
 - `workflow` ツールが **completed**。`isolation: node-permission`（subprocess + permission model）。
 - 親セッションとは別に**子セッション "workflow agent" が生成**され、prompt → wait → context の
   経路で assistant text を抽出し、`{ answer: ... }` を返却した。
@@ -259,6 +268,7 @@ ensemble の dashboard は `.opencode/ensemble.json` の `dashboardPort: 0` で�
 - 再現手順: `work/workflow-live-trial/README.md`
 
 判断:
+
 - **Agent Teams は ensemble でライフサイクル動作を確認**。V2ローダーが `id`+`setup` を読み、
   team_create/spawn/status/shutdown/cleanup が動作した。Code Mode問題はローカル互換プラグインで
   解決済み（本体無改造）。teammate message/結果収集・worktree mergeは実タスクで追加検証が必要。
@@ -270,6 +280,7 @@ ensemble の dashboard は `.opencode/ensemble.json` の `dashboardPort: 0` で�
   プラグイン自体のV2非互換ではない。再試行するか、DSH型 workflow を自作するのが確実。
 
 安全性:
+
 - グローバル設定・既存セッション・既存プラグインには書き込みなし。
 - 検証用サーバは終了済み。隔離HOME・npm cache・tarball展開物は検証後に削除し、設定例と
   workflowプラグイン、テスト、ログ抜粋のみ残した。

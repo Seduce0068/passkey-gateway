@@ -5,7 +5,7 @@
 
 ## 構成
 
-```
+```text
 スマホ/PC（Tailscale ON）
   https://<host>.<tailnet>.ts.net:8443  → Pocket ID（パスキー）
   https://<host>.<tailnet>.ts.net/      → ゲート → 3080/3081

@@ -16,7 +16,8 @@ status: verified
 
 ## 結論
 
-**ext4 を維持すべき**。ファイルシステム変更の根拠は現状なく、XFS / F2FS / ZFS はコストに見合わない。btrfs は in-place 変換が可能だが、単一ディスク構成では利点が限定的で、604 GiB の変換リスクを正当化できない。
+**ext4 を維持すべき**。ファイルシステム変更の根拠は現状なく、XFS / F2FS / ZFS はコストに見合わない。btrfs は in-place 変換が可能だが、単一ディスク構成では利点が限定的で、604 GiB
+の変換リスクを正当化できない。
 
 **代わりに優先すべきは Timeshift バックアップの実効性改善**である（後述）。
 
@@ -54,13 +55,19 @@ status: verified
 | 移行手段 | — | **in-place 変換可** | 再フォーマットのみ | 再フォーマットのみ | 再フォーマットのみ |
 
 主な出典:
-- ext4 checksums: https://www.kernel.org/doc/html/latest/filesystems/ext4/checksums.html — "as of October 2012 the only supported algorithm is crc32c"
-- btrfs Introduction: https://btrfs.readthedocs.io/en/latest/Introduction.html — "Self-healing - checksums for data and metadata" / "Single and Dual Parity implementations (like RAID5/6, experimental, not production-ready)"
+
+- ext4 checksums: https://www.kernel.org/doc/html/latest/filesystems/ext4/checksums.html — "as of October 2012 the only
+  supported algorithm is crc32c"
+- btrfs Introduction: https://btrfs.readthedocs.io/en/latest/Introduction.html — "Self-healing - checksums for data and
+  metadata" / "Single and Dual Parity implementations (like RAID5/6, experimental, not production-ready)"
 - btrfs 制約: https://wiki.archlinux.org/title/Btrfs — "The RAID 5 and RAID 6 modes of Btrfs are fatally flawed"
-- XFS: https://www.kernel.org/doc/html/latest/filesystems/xfs/xfs-self-describing-metadata.html — "CRC32c validation to the metadata block"
+- XFS: https://www.kernel.org/doc/html/latest/filesystems/xfs/xfs-self-describing-metadata.html — "CRC32c validation to
+  the metadata block"
 - F2FS: https://www.kernel.org/doc/html/latest/filesystems/f2fs.html — "discard/TRIM commands when a segment is cleaned"
-- ZFS License: https://openzfs.github.io/openzfs-docs/License.html — "prevents us from distributing OpenZFS as part of the Linux Kernel binary"
-- ZFS checksums: https://openzfs.github.io/openzfs-docs/Basic%20Concepts/Data%20Storage/Checksums.html — "periodic scrubs can check data to detect and repair latent media degradation"
+- ZFS License: https://openzfs.github.io/openzfs-docs/License.html — "prevents us from distributing OpenZFS as part of
+  the Linux Kernel binary"
+- ZFS checksums: https://openzfs.github.io/openzfs-docs/Basic%20Concepts/Data%20Storage/Checksums.html — "periodic
+  scrubs can check data to detect and repair latent media degradation"
 
 ## 判定の根拠
 
@@ -74,8 +81,10 @@ status: verified
 ### btrfs の利点が限定的な理由（R4 の修正を採用）
 
 - **単一ディスクでは「自己修復」ほぼ無効**: checksum で検出できても良好コピーが無く修復不可。メタデータは DUP で修復可能な場合が多いが、データは single のまま
-- **snapshot は別デバイス退避の代替にならない**: Timeshift が rsync モード（実証済み）のため、btrfs snapshot も同一ディスク上にあればディスク故障で共に消える。`btrfs send/receive` は第2デバイスが依然必須
-- **変換リスク**: `btrfs-convert` は in-place で `ext2_saved` にロールバック手段を残すが、変換不良例多数・fsck 必須・空き領域使用・fstab/GRUB/initramfs 更新必要。balance 実行後はロールバック不可
+- **snapshot は別デバイス退避の代替にならない**: Timeshift が rsync モード（実証済み）のため、btrfs snapshot も同一ディスク上にあればディスク故障で共に消える。`btrfs
+  send/receive` は第2デバイスが依然必須
+- **変換リスク**: `btrfs-convert` は in-place で `ext2_saved` にロールバック手段を残すが、変換不良例多数・fsck 必須・空き領域使用・fstab/GRUB/initramfs
+  更新必要。balance 実行後はロールバック不可
 
 ### XFS / F2FS / ZFS が不採用の理由
 
@@ -95,8 +104,10 @@ status: verified
 
 一方で、**実際の不具合を1件発見・修正した**:
 
-- `verify-backup.sh` が `~/.config/opencode/skills/*/SKILL.md`（存在しない）を期待しており、毎日の検証が `FAIL: repos content (AGENTS=1 SKILL=0)` となっていた
-- スキル正本は `~/.agents/skills/`（74 個）。`backup-offsite.sh` の tar 対象に `home/<user>/.agents/skills` を追加し、`verify-backup.sh` のパスを修正＋閾値を `>= 1` に変更
+- `verify-backup.sh` が `~/.config/opencode/skills/*/SKILL.md`（存在しない）を期待しており、毎日の検証が `FAIL: repos content (AGENTS=1
+  SKILL=0)` となっていた
+- スキル正本は `~/.agents/skills/`（74 個）。`backup-offsite.sh` の tar 対象に `home/<user>/.agents/skills` を追加し、`verify-backup.sh`
+  のパスを修正＋閾値を `>= 1` に変更
 - 新規バックアップ `auto-20261123-153638`（2.2 GiB）を作成し、修正後スクリプトで **`== PASS (AGENTS=1 SKILL=67 leak=0)`** を確認
 - root 実行時に所有権が root になる問題も `chown <user>:<user>` で解消
 - `dsh-config-export` へ同期し、`git commit 1216a5e` / push 完了
@@ -113,4 +124,6 @@ status: verified
 ## 成果物
 
 - 調査レポート: 本ファイル
-- 関連: `passkey-gateway/docs/boot-readiness-report-20261122.md`（起動検証）、`passkey-gateway/docs/windows-removal-plan-r3-20261122.md`（Windows 削除手順）
+- 関連:
+  `passkey-gateway/docs/boot-readiness-report-20261122.md`（起動検証）、`passkey-gateway/docs/windows-removal-plan-r3-20261122.md`（Windows
+  削除手順）

@@ -121,6 +121,7 @@ ssh -p 2223 <user>@127.0.0.1
 ### 実測（2026-12-03）
 
 `ssh pc` で Ubuntu 26.04 のログインプロンプトまで到達（ホスト鍵は LAN/Tailscale 時と同一）。
+
 ## 認証
 
 - SSH は鍵認証（`~/.ssh/authorized_keys` に 2 鍵）。
