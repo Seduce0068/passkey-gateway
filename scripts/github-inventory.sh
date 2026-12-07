@@ -20,14 +20,23 @@ import json, subprocess, pathlib, sys, datetime
 gh_path, out_path = sys.argv[1], sys.argv[2]
 gh = json.load(open(gh_path))
 
+home = pathlib.Path.home()
+home_str = str(home)
+
+
+def show(path):
+    """Mask the local user name: this repository is public."""
+    return str(path).replace(home_str, '/home/<user>')
+
+
 cands = set()
 seen_real = set()
-for base in ['/home/${USER}', '/home/${USER}/ドキュメント/作業用', '/home/${USER}/ドキュメント/作業用/rustscript',
-             '/home/${USER}/ドキュメント/作業用/userscript', '/home/${USER}/ドキュメント/作業用/jarvis',
-             '/home/${USER}/.config', '/home/${USER}/.openclaw', '/home/${USER}/.codex',
-             '/home/${USER}/repos/onoderakeita',
-             '/home/${USER}/document/deepseek-harness/default-workspace',
-             '/home/${USER}/ドキュメント/作業用/opencode_opencoderust/opencoderust']:
+for base in [str(home), str(home / 'ドキュメント/作業用'), str(home / 'ドキュメント/作業用/rustscript'),
+             str(home / 'ドキュメント/作業用/userscript'), str(home / 'ドキュメント/作業用/jarvis'),
+             str(home / '.config'), str(home / '.openclaw'), str(home / '.codex'),
+             str(home / 'repos/onoderakeita'),
+             str(home / 'document/deepseek-harness/default-workspace'),
+             str(home / 'ドキュメント/作業用/opencode_opencoderust/opencoderust')]:
     b = pathlib.Path(base)
     if not b.exists():
         continue
@@ -65,7 +74,10 @@ for p in sorted(cands):
 
 gh_by_name = {r['full_name']: r for r in gh}
 local_by_remote = {r['remote']: r for r in locals_ if r['remote']}
-personal = {k: v for k, v in gh_by_name.items() if k.startswith('onoderakeita/')}
+# `affiliation=owner` already restricts the API result to the token account's
+# repositories; use that account as the owner filter for the local remotes.
+gh_owner = next(iter(gh_by_name), '').split('/')[0] if gh_by_name else ''
+personal = {k: v for k, v in gh_by_name.items() if k.startswith(gh_owner + '/')}
 now = datetime.datetime.now().strftime('%Y-%m-%d %H:%M')
 
 lines = []
@@ -79,7 +91,7 @@ lines.append('|---|---|---|---|---|')
 dirty_rows = [r for r in locals_ if r['dirty'] > 0]
 for r in sorted(dirty_rows, key=lambda x: -x['dirty']):
     g = '連携あり' if r['remote'] in personal else ('第三者' if r['remote'] else '**リモートなし**')
-    lines.append(f"| `{r['path']}` | {r['branch'] or '-'} | **{r['dirty']}** | {g} | {'要push' if r['ahead'] else 'バックアップ対象'} |")
+    lines.append(f"| `{show(r['path'])}` | {r['branch'] or '-'} | **{r['dirty']}** | {g} | {'要push' if r['ahead'] else 'バックアップ対象'} |")
 if not dirty_rows:
     lines.append('| （なし） | | | | |')
 lines.append('')
@@ -89,7 +101,7 @@ if ahead_rows:
     lines.append('| ローカルパス | ブランチ | 未push |')
     lines.append('|---|---|---|')
     for r in ahead_rows:
-        lines.append(f"| `{r['path']}` | {r['branch']} | {r['ahead']} |")
+        lines.append(f"| `{show(r['path'])}` | {r['branch']} | {r['ahead']} |")
 else:
     lines.append('- なし（個人リポジトリはすべて同期済み）')
 lines.append('')
@@ -105,27 +117,27 @@ lines.append('## 4. ローカルのみ（GitHubリモートなし）\n')
 no_remote = [r for r in locals_ if not r['remote']]
 if no_remote:
     for r in no_remote:
-        lines.append(f"- `{r['path']}`（{r['branch'] or '-'}, 未コミット {r['dirty']}）")
+        lines.append(f"- `{show(r['path'])}`（{r['branch'] or '-'}, 未コミット {r['dirty']}）")
 else:
     lines.append('- なし')
 lines.append('')
 dup = {}
 for r in locals_:
-    if r['remote'] and r['remote'].startswith('onoderakeita/'):
+    if r['remote'] and r['remote'].startswith(gh_owner + '/'):
         dup.setdefault(r['remote'], []).append(r['path'])
 lines.append('## 5. 重複クローン（同一個人リモートの複数ローカル）\n')
 dups = {k: v for k, v in dup.items() if len(v) > 1}
 if dups:
     for k, v in sorted(dups.items()):
-        lines.append(f"- `{k}`: " + ' / '.join(f'`{x}`' for x in v))
+        lines.append(f"- `{k}`: " + ' / '.join(f'`{show(x)}`' for x in v))
 else:
     lines.append('- なし')
 lines.append('')
 lines.append('## 6. GitHub未確認のリモート（PATの選択範囲外/改名/削除の可能性）\n')
-broken = [r for r in locals_ if r['remote'] and r['remote'].startswith('onoderakeita/') and r['remote'] not in gh_by_name]
+broken = [r for r in locals_ if r['remote'] and r['remote'].startswith(gh_owner + '/') and r['remote'] not in gh_by_name]
 if broken:
     for r in broken:
-        lines.append(f"- `{r['path']}` → `{r['remote']}`（APIから見えない: PAT対象外か改名/削除）")
+        lines.append(f"- `{show(r['path'])}` → `{r['remote']}`（APIから見えない: PAT対象外か改名/削除）")
 else:
     lines.append('- なし')
 lines.append('')
@@ -142,7 +154,7 @@ for r in sorted(third, key=lambda x: x['path']):
     extra = []
     if (r['behind'] or 0) > 0: extra.append(f"遅れ{r['behind']}")
     if r['dirty']: extra.append(f"変更{r['dirty']}")
-    lines.append(f"- `{r['path']}` ({r['remote']}){' / '.join(extra) if extra else ''}")
+    lines.append(f"- `{show(r['path'])}` ({r['remote']}){' / '.join(extra) if extra else ''}")
 lines.append('')
 lines.append('_読み取り専用の自動レポート。ローカルリポジトリの状態とGitHub APIの突合結果。_')
 pathlib.Path(out_path).write_text('\n'.join(lines) + '\n', encoding='utf-8')
