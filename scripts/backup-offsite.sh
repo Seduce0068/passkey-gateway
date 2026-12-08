@@ -75,9 +75,9 @@ if ! tar -C / -czf "$stage/repos.tar.gz" \
 	--exclude='*/node_modules' --exclude='*/target' --exclude='*/dist' \
 	--exclude='*/.cache' --exclude='*/.next' --exclude='*/__pycache__' \
 	--exclude='*/venv' --exclude='*/.venv' --exclude='*/.serena/cache' \
-	--exclude='home/${USER}/.config/opencode/opencode.jsonc*' \
-	--exclude='home/${USER}/.config/opencode/dsh.env' \
-	--exclude='home/${USER}/.config/opencode/deepai.key' \
+	--exclude="home/${USER}/.config/opencode/opencode.jsonc*" \
+	--exclude="home/${USER}/.config/opencode/dsh.env" \
+	--exclude="home/${USER}/.config/opencode/deepai.key" \
 	--exclude='*/browser-session' --exclude='*/browser-session/*' \
 	--exclude='*.env*' \
 	--exclude='*.key' --exclude='*.pem' --exclude='*.p12' \
@@ -146,8 +146,8 @@ else
 fi
 tar -C / -czf "$stage/config.tar.gz" \
 	--warning=no-file-changed \
-	--exclude='home/${USER}/.dsh/.credentials.yaml' \
-	--exclude='home/${USER}/.dsh/certs' \
+	--exclude="home/${USER}/.dsh/.credentials.yaml" \
+	--exclude="home/${USER}/.dsh/certs" \
 	--exclude='*/.dsh/certs/*' \
 	--exclude='*.env*' --exclude='*.key' --exclude='*.pem' --exclude='*.p12' \
 	--exclude='*credentials*' \
