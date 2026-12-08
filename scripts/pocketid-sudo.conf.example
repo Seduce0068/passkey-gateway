@@ -3,6 +3,8 @@
 issuer = https://id.serpent.pp.ua
 # Pocket ID管理画面で作成した「公開クライアント」のClient ID
 client_id = <CLIENT_ID>
+# sudoを許可するローカルLinuxユーザー名（PAM_USER照合およびデスクトップ通知先）
+allowed_user = <user>
 # sudoを許可するユーザーのメールアドレス（Pocket IDのemail claim）
 allowed_email = <user>@example.com
 # 承認待ちの最大秒数
