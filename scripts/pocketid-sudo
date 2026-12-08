@@ -8,12 +8,25 @@
 import base64
 import json
 import os
+import pwd
+import socket
 import sys
 import syslog
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
+
+# Prefer IPv4 in getaddrinfo so urllib does not stall on broken IPv6 SYN paths
+_ORIG_GETADDRINFO = socket.getaddrinfo
+
+
+def _ipv4_first_getaddrinfo(*args, **kwargs):
+    res = _ORIG_GETADDRINFO(*args, **kwargs)
+    return sorted(res, key=lambda item: 0 if item[0] == socket.AF_INET else 1)
+
+
+socket.getaddrinfo = _ipv4_first_getaddrinfo
 
 CONF = "/etc/pocketid-sudo.conf"
 LOG = "/var/log/pocketid-sudo.log"
@@ -66,19 +79,25 @@ def get_json(url):
         return json.loads(resp.read().decode())
 
 
-def notify_user(url, code):
-    """<user>のデスクトップへ通知し、ブラウザで承認ページを開く（失敗しても続行）"""
+def notify_user(url, code, target_user):
+    """対象ユーザーのデスクトップへ通知し、ブラウザで承認ページを開く（失敗しても続行）"""
     import subprocess
+    try:
+        pw = pwd.getpwnam(target_user)
+    except KeyError:
+        log(f"notify skipped: unknown user {target_user}")
+        return
+    runtime_dir = f"/run/user/{pw.pw_uid}"
     env = {
         "PATH": "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
-        "XDG_RUNTIME_DIR": "/run/user/1000",
+        "XDG_RUNTIME_DIR": runtime_dir,
         "WAYLAND_DISPLAY": "wayland-0",
         "DISPLAY": ":1",
-        "DBUS_SESSION_BUS_ADDRESS": "unix:path=/run/user/1000/bus",
-        "HOME": "/home/<user>",
-        "USER": "<user>",
+        "DBUS_SESSION_BUS_ADDRESS": f"unix:path={runtime_dir}/bus",
+        "HOME": pw.pw_dir,
+        "USER": target_user,
     }
-    base = ["/usr/sbin/runuser", "-u", "<user>", "--", "/usr/bin/env"]
+    base = ["/usr/sbin/runuser", "-u", target_user, "--", "/usr/bin/env"]
     try:
         subprocess.run(base + [f"{k}={v}" for k, v in env.items()] +
                        ["notify-send", "Pocket ID パスキー承認",
@@ -133,14 +152,15 @@ def main():
     conf = read_conf(CONF)
     issuer = conf.get("issuer", "").rstrip("/")
     client_id = conf.get("client_id", "")
+    allowed_user = conf.get("allowed_user", "").strip()
     allowed_email = conf.get("allowed_email", "").lower()
     timeout = int(conf.get("timeout", "120"))
-    if not issuer or not client_id or not allowed_email:
-        show("pocketid-sudo: issuer/client_id/allowed_email を設定してください")
+    if not issuer or not client_id or not allowed_user or not allowed_email:
+        show("pocketid-sudo: issuer/client_id/allowed_user/allowed_email を設定してください")
         return 1
     # sudo対象ユーザー確認
     pam_user = os.environ.get("PAM_USER", "")
-    if pam_user and pam_user != "<user>":
+    if pam_user and pam_user != allowed_user:
         show(f"pocketid-sudo: ユーザー {pam_user} は対象外です")
         return 1
 
@@ -166,7 +186,7 @@ def main():
     except Exception as exc:
         log(f"request file write failed: {exc}")
     log(f"device request issued")
-    notify_user(verify, user_code)
+    notify_user(verify, user_code, allowed_user)
     show("")
     show("== Pocket IDでパスキー承認してください ==")
     show(f"  URL : {verify}")
