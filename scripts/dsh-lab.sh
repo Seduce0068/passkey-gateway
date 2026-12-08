@@ -53,7 +53,7 @@ workspaces = {}
 for project, ids in projects.items():
     wid = f"lab-{abs(hash(project)) % (10**12):012d}"
     workspaces[wid] = {
-        'path': f"/home/${USER}/lab/{project}",
+        'path': os.path.join(os.path.expanduser('~'), 'lab', project),
         'title': f"lab · {project[:40]}",
         'sessionIds': sorted(ids),
         'createdAt': now,

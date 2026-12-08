@@ -15,12 +15,14 @@ def git(p, *args):
         return ''
 
 # リポジトリ探索
+home = pathlib.Path.home()
+home_prefix = str(home) + '/'
 cands, seen = set(), set()
-for base in ['/home/${USER}', '/home/${USER}/ドキュメント/作業用', '/home/${USER}/ドキュメント/作業用/rustscript',
-             '/home/${USER}/ドキュメント/作業用/userscript', '/home/${USER}/ドキュメント/作業用/jarvis',
-             '/home/${USER}/ドキュメント/作業用/opencode_opencoderust/opencoderust',
-             '/home/${USER}/.config', '/home/${USER}/.openclaw', '/home/${USER}/.codex',
-             '/home/${USER}/repos/onoderakeita']:
+for base in [home, home / 'ドキュメント/作業用', home / 'ドキュメント/作業用/rustscript',
+             home / 'ドキュメント/作業用/userscript', home / 'ドキュメント/作業用/jarvis',
+             home / 'ドキュメント/作業用/opencode_opencoderust/opencoderust',
+             home / '.config', home / '.openclaw', home / '.codex',
+             home / 'repos/onoderakeita']:
     b = pathlib.Path(base)
     if not b.exists(): continue
     for p in list(b.iterdir()) + list(b.glob('*/*')):
@@ -36,7 +38,7 @@ SECRET_PAT = re.compile(r'(ghp_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{20,}|sk-
 
 rows = []
 for p in sorted(cands):
-    name = str(p).replace('/home/${USER}/','')
+    name = str(p).replace(home_prefix, '')
     gi = p/'.gitignore'
     gi_lines = []
     if gi.exists():

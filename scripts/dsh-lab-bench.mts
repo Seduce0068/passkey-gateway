@@ -11,6 +11,7 @@
  */
 
 import { readFile, readdir } from 'node:fs/promises'
+import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { performance } from 'node:perf_hooks'
 import { createZstdFrameDecoder, scanZstdFrames } from '../../.scratch/dsh-source/packages/session/session-persistence-jsonl/src/zstd.ts'
@@ -24,7 +25,7 @@ interface Args {
 }
 
 function parseArgs(argv: readonly string[]): Args {
-  const args: Args = { home: '/home/<user>/.dsh-lab', runs: 3, json: false }
+  const args: Args = { home: join(homedir(), '.dsh-lab'), runs: 3, json: false }
   for (let i = 0; i < argv.length; i += 1) {
     const flag = argv[i]
     if (flag === '--home') args.home = argv[++i] ?? args.home

@@ -14,6 +14,7 @@
 
 import { createHash } from 'node:crypto'
 import { readFile, readdir } from 'node:fs/promises'
+import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { performance } from 'node:perf_hooks'
 
@@ -24,7 +25,7 @@ import {
   type ZstdFrameRange,
 } from '../../.scratch/dsh-source/packages/session/session-persistence-jsonl/src/zstd.ts'
 
-const HOME = process.env.DSH_TAIL_HOME ?? '/home/<user>/.dsh'
+const HOME = process.env.DSH_TAIL_HOME ?? join(homedir(), '.dsh')
 const MAX_SESSIONS = Number(process.env.DSH_TAIL_LIMIT ?? 12)
 const MAX_FRAMES = Number(process.env.DSH_TAIL_FRAMES ?? 800)
 /**

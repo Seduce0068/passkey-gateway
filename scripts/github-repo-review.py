@@ -17,8 +17,10 @@ import sys
 import urllib.error
 import urllib.request
 
-ROOT = pathlib.Path('/home/<user>/document/deepseek-harness/default-workspace/passkey-gateway')
-ENV = pathlib.Path('/home/<user>/.config/opencode/dsh.env')
+HOME = pathlib.Path.home()
+HOME_PREFIX = str(HOME) + '/'
+ROOT = HOME / 'document/deepseek-harness/default-workspace/passkey-gateway'
+ENV = HOME / '.config/opencode/dsh.env'
 OUT = ROOT / 'docs' / f'github-personal-repo-review-{datetime.date.today().isoformat()}.md'
 
 def token():
@@ -52,11 +54,11 @@ def git(path, *args):
 # --- ローカル個人cloneの索引（inventoryと同じ探索） ---
 locals_ = {}
 seen = set()
-for base in ['/home/<user>', '/home/<user>/ドキュメント/作業用', '/home/<user>/ドキュメント/作業用/rustscript',
-             '/home/<user>/ドキュメント/作業用/userscript', '/home/<user>/ドキュメント/作業用/jarvis',
-             '/home/<user>/ドキュメント/作業用/opencode_opencoderust/opencoderust',
-             '/home/<user>/.config', '/home/<user>/.openclaw', '/home/<user>/.codex',
-             '/home/<user>/repos/onoderakeita']:
+for base in [HOME, HOME / 'ドキュメント/作業用', HOME / 'ドキュメント/作業用/rustscript',
+             HOME / 'ドキュメント/作業用/userscript', HOME / 'ドキュメント/作業用/jarvis',
+             HOME / 'ドキュメント/作業用/opencode_opencoderust/opencoderust',
+             HOME / '.config', HOME / '.openclaw', HOME / '.codex',
+             HOME / 'repos/onoderakeita']:
     b = pathlib.Path(base)
     if not b.exists():
         continue
@@ -182,7 +184,7 @@ for r in personal:
     # local clone
     lp = locals_.get(full)
     if lp:
-        row['local'] = str(lp).replace('/home/<user>/', '')
+        row['local'] = str(lp).replace(HOME_PREFIX, '')
         row['dirty'] = len(git(lp, 'status', '--porcelain').splitlines())
         a = git(lp, 'rev-list', '--count', '@{u}..HEAD')
         row['ahead'] = int(a) if a.isdigit() else -1
