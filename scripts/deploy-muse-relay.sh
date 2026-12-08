@@ -27,10 +27,10 @@ if [ -z "${RELAY_TOKEN:-}" ]; then
 	RELAY_TOKEN="$relay"
 fi
 
-zid=$(curl -sS -H "Authorization: Bearer $key" "https://api.cloudflare.com/client/v4/zones?name=${zone}" | jq -r '.result[0].id // empty')
+zid=$(curl -4 -sS -H "Authorization: Bearer $key" "https://api.cloudflare.com/client/v4/zones?name=${zone}" | jq -r '.result[0].id // empty')
 [ -n "$zid" ] || { echo "zone id unavailable" >&2; exit 1; }
 
-aw="${ALLOW_WRITE:-false}"
+aw="${ALLOW_WRITE:-true}"
 # migrations は Durable Object 導入時に v1→v2 で適用済み。以後は送らない
 # （再送するとタグ不一致で 10079 になる）。
 meta=$(mktemp)
@@ -48,7 +48,7 @@ jq -n --arg r "$RELAY_TOKEN" --arg ci "$CF_ACCESS_CLIENT_ID" --arg cs "$CF_ACCES
 chmod 600 "$meta"
 
 echo "== deploy worker"
-resp=$(curl -sS -X PUT "${base}/workers/scripts/${worker}" \
+resp=$(curl -4 -sS -X PUT "${base}/workers/scripts/${worker}" \
 	-H "Authorization: Bearer $key" \
 	-F "metadata=@${meta};type=application/json" \
 	-F "worker.js=@${src};filename=worker.js;type=application/javascript+module")
@@ -56,7 +56,7 @@ echo "$resp" | jq -c '{success, errors}' 2>/dev/null || echo "$resp" | head -c 3
 rm -f "$meta"
 
 echo "== custom domain"
-curl -sS -X PUT "${base}/workers/domains" \
+curl -4 -sS -X PUT "${base}/workers/domains" \
 	-H "Authorization: Bearer $key" -H 'Content-Type: application/json' \
 	--data "$(jq -n --arg z "$zid" --arg h "$domain" --arg s "$worker" \
 		'{zone_id:$z, hostname:$h, service:$s, environment:"production"}')" |
