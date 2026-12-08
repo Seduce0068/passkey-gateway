@@ -8,14 +8,27 @@ from __future__ import annotations
 
 import json
 import re
+import socket
 import subprocess
 import sys
+import time
 import urllib.error
 import urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-ROOT = Path("/home/<user>/document/deepseek-harness/default-workspace/passkey-gateway")
+# Prefer IPv4 in getaddrinfo so urllib does not stall on broken IPv6 SYN paths
+_ORIG_GETADDRINFO = socket.getaddrinfo
+
+
+def _ipv4_first_getaddrinfo(*args, **kwargs):
+    res = _ORIG_GETADDRINFO(*args, **kwargs)
+    return sorted(res, key=lambda item: 0 if item[0] == socket.AF_INET else 1)
+
+
+socket.getaddrinfo = _ipv4_first_getaddrinfo
+
+ROOT = Path.home() / "document/deepseek-harness/default-workspace/passkey-gateway"
 OUT_DIR = Path.home() / ".local/share/security-review/weekly"
 TOKEN_PATH = Path.home() / ".config/cloudflare/api-token"
 
@@ -69,16 +82,23 @@ def run(cmd: list[str], timeout: int = 30, input_text: str | None = None):
 
 
 def curl_code(url: str, ua: str | None = None, method: str = "GET") -> str:
-    cmd = ["curl", "-q", "--noproxy", "*", "-s", "-o", "/dev/null", "-w", "%{http_code}", "--max-time", "10"]
+    cmd = ["curl", "-4", "-q", "--noproxy", "*", "-s", "-o", "/dev/null", "-w", "%{http_code}", "--max-time", "10"]
     if ua is not None:
         cmd += ["-A", ua]
     if method != "GET":
         cmd += ["-X", method]
     cmd.append(url)
-    try:
-        return run(cmd, timeout=15).stdout.strip() or "000"
-    except Exception:
-        return "000"
+    code = "000"
+    for attempt in range(2):
+        try:
+            code = run(cmd, timeout=15).stdout.strip() or "000"
+        except Exception:
+            code = "000"
+        if code != "000" and not code.startswith("5"):
+            return code
+        if attempt == 0:
+            time.sleep(2)
+    return code
 
 
 def check_health() -> None:
@@ -136,8 +156,9 @@ def check_backup() -> None:
 def cert_days(host: str) -> tuple[int | None, str]:
     try:
         p = run(
-            ["openssl", "s_client", "-connect", f"{host}:443", "-servername", host],
+            ["openssl", "s_client", "-4", "-connect", f"{host}:443", "-servername", host],
             timeout=20,
+            input_text="",
         )
         blob = p.stdout + p.stderr
         q = subprocess.run(
@@ -162,6 +183,7 @@ def tls11_rejected(host: str) -> tuple[bool | None, str]:
             [
                 "openssl",
                 "s_client",
+                "-4",
                 "-connect",
                 f"{host}:443",
                 "-servername",
@@ -171,6 +193,7 @@ def tls11_rejected(host: str) -> tuple[bool | None, str]:
                 "DEFAULT@SECLEVEL=0",
             ],
             timeout=20,
+            input_text="",
         )
         out = p.stdout + p.stderr
         if "Cipher is (NONE)" in out or "alert" in out or "no protocols available" in out:
