@@ -1,6 +1,6 @@
 // muse-relay: Muse からの 1 本のトークンを受け、Access と HA の資格情報を注入して
 // https://ha-api.serpent.pp.ua/api/* へ転送する。HA 側の二層認証はそのまま残す。
-// 既定は読み取り専用（GET/HEAD）。書き込みは ALLOW_WRITE=true で有効化する。
+// 既定で /api/* の読み書き（POST 含む）を許可する。緊急時のみ ALLOW_WRITE=false で読み取り専用化できる。
 // per-IP のレート制限は Durable Object で行う（Free プランの rate limit ルールは 1 本までで枯渇済み）。
 const TARGET = "https://ha-api.serpent.pp.ua";
 const RATE_LIMIT = 60; // requests
@@ -70,7 +70,7 @@ export default {
       return new Response("unauthorized", { status: 401 });
     }
 
-    const readOnly = env.ALLOW_WRITE !== "true";
+    const readOnly = env.ALLOW_WRITE === "false";
     const method = request.method;
     const allowed = readOnly
       ? ["GET", "HEAD"]
