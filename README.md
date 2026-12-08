@@ -40,14 +40,14 @@ Tailscale は撤去済み（`ts.net` 参照は稼働設定から 0 件）。
 
 ## 使うソフト
 
-取得済み: Pocket ID 2.19.2、OAuth2 Proxy 7.15.6、Caddy 2.11.9。ダイジェストは[試験構成](</home/<user>/document/deepseek-harness/default-workspace/passkey-gateway/compose.staging.yaml>)で固定しています。新しい配布版への更新はこの試験では行いません。
+取得済み: Pocket ID 2.19.2、OAuth2 Proxy 7.15.6、Caddy 2.11.9。ダイジェストは[試験構成](compose.staging.yaml)で固定しています。新しい配布版への更新はこの試験では行いません。
 
 DSH標準の起動トークン＋署名Cookie認証を残し、その手前にパスキー認証を追加する案です。手動改造で既存認証を無効化しません。
 
 ## 検証範囲
 
 - 鍵生成の回帰試験: **8項目成功**（新規生成、鍵長・0600、再実行の保持、空ファイル、既存DB、シンボリックリンク、危険な権限、秘密非表示）。
-- ゲートの最新結果: **36項目成功・失敗0**。[検証ログ](</home/<user>/document/deepseek-harness/default-workspace/passkey-gateway/docs/verification-log.txt>)はローカル模擬試験であり、実パスキーの成功ではありません。認証拒否が相対リダイレクトのパス条件誤解釈で素通りする不備も修正して、再試験済みです。
+- ゲートの最新結果: **36項目成功・失敗0**。[検証ログ](docs/verification-log.txt)はローカル模擬試験であり、実パスキーの成功ではありません。認証拒否が相対リダイレクトのパス条件誤解釈で素通りする不備も修正して、再試験済みです。
 - 検証用コンテナと専用ネットワークは削除済み。元のコンテナ、DSH応答、Serveマッピングを前後比較し、変わっていないことを確認しました。
 - 本番ドラフトはダミー値での構文変換まで確認。TLSファイルの検証や実際のサーバー起動は行っていません。
 - 本番の証明書・LAN DNS・本物のOIDC callback・実パスキー・認証済みDSH・Edge／PWA・認証済みWebSocket／ストリーミングは未確認。
@@ -58,7 +58,7 @@ DSH標準の起動トークン＋署名Cookie認証を残し、その手前に�
 # 作業ディレクトリはワークスペースのルート
 PYTHONDONTWRITEBYTECODE=1 python3 passkey-gateway/scripts/test_staging_env.py
 （`verify_staging.py` は 2026-12-02 に退役。現行は `scripts/verify-all.sh` と `scripts/health-report.sh` を使う）
-  --output /home/<user>/document/deepseek-harness/default-workspace/passkey-gateway/docs/verification-log.txt
+  --output docs/verification-log.txt
 ```
 
 検証は自分の専用プロジェクトだけを起動・停止します。元の実値ファイルとDBは再利用しません。`--keep`は廃止しました。失敗時に清掃できなかった専用資材は0700領域へ保護して残し、無条件に消しません。
@@ -74,9 +74,9 @@ PYTHONDONTWRITEBYTECODE=1 python3 passkey-gateway/scripts/test_staging_env.py
 3. DSH CookieのSecure属性と、別プロファイル間のCookie名／署名の整合。
 4. 許可ユーザー、予備鍵、独立した管理端末、証明書更新、正確なロールバック。
 
-[未決事項](</home/<user>/document/deepseek-harness/default-workspace/passkey-gateway/docs/open-questions.md>)、[登録・復旧](</home/<user>/document/deepseek-harness/default-workspace/passkey-gateway/docs/passkey-enrollment.md>)、[切り替え条件](</home/<user>/document/deepseek-harness/default-workspace/passkey-gateway/docs/cutover.md>)、[戻し方の設計](</home/<user>/document/deepseek-harness/default-workspace/passkey-gateway/docs/rollback.md>)を訂正済みです。
+[未決事項](docs/open-questions.md)、[登録・復旧](docs/passkey-enrollment.md)、[切り替え条件](docs/cutover.md)、[戻し方の設計](docs/rollback.md)を訂正済みです。
 
-[本番ドラフト](</home/<user>/document/deepseek-harness/default-workspace/passkey-gateway/caddy/Caddyfile.production.draft>)は**そのまま起動できる最終設定ではありません**。`/agent`転送・HTTPS情報の扱いは修正しましたが、上の選択と実認証試験が完了するまで切り替えません。
+[本番ドラフト](caddy/Caddyfile.production.draft)は**そのまま起動できる最終設定ではありません**。`/agent`転送・HTTPS情報の扱いは修正しましたが、上の選択と実認証試験が完了するまで切り替えません。
 
 ## 共有しないもの
 
