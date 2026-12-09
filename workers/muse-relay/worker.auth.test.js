@@ -4,24 +4,8 @@
 
 import test from "node:test";
 import assert from "node:assert/strict";
-import { webcrypto } from "node:crypto";
 
 import worker from "./worker.js";
-
-const originalCrypto = globalThis.crypto;
-globalThis.crypto = {
-  subtle: {
-    digest: (algorithm, data) => webcrypto.subtle.digest(algorithm, data),
-    timingSafeEqual: (a, b) => {
-      const left = new Uint8Array(a);
-      const right = new Uint8Array(b);
-      if (left.length !== right.length) return false;
-      let diff = 0;
-      for (let i = 0; i < left.length; i++) diff |= left[i] ^ right[i];
-      return diff === 0;
-    },
-  },
-};
 
 function request(headers = {}, method = "POST") {
   return {
@@ -70,8 +54,4 @@ test("muse-relay rejects wrong token", async () => {
 test("muse-relay accepts valid token and enforces read-only mode", async () => {
   const res = await worker.fetch(request({ Authorization: "Bearer valid-token" }), env);
   assert.equal(res.status, 405);
-});
-
-test.after(() => {
-  globalThis.crypto = originalCrypto;
 });
