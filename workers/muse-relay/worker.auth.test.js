@@ -4,8 +4,22 @@
 
 import test from "node:test";
 import assert from "node:assert/strict";
+import { webcrypto } from "node:crypto";
 
 import worker from "./worker.js";
+
+// Workers runtime provides crypto.subtle.timingSafeEqual; Node 22 does not.
+Object.defineProperty(globalThis.crypto.subtle, "timingSafeEqual", {
+  configurable: true,
+  value: (a, b) => {
+    const left = new Uint8Array(a);
+    const right = new Uint8Array(b);
+    if (left.length !== right.length) return false;
+    let diff = 0;
+    for (let i = 0; i < left.length; i++) diff |= left[i] ^ right[i];
+    return diff === 0;
+  },
+});
 
 function request(headers = {}, method = "POST") {
   return {
