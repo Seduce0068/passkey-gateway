@@ -37,6 +37,18 @@ jobs:
           mapfile -t files < <(git ls-files '*.sh')
           shellcheck -S warning "${files[@]}"
 
+  worker-auth:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Worker auth regression tests
+        run: node --test workers/memory-mcp/worker.auth.test.js workers/muse-relay/worker.auth.test.js
+
   docs:
     runs-on: ubuntu-latest
     steps:

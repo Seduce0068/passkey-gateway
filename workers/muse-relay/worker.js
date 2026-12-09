@@ -66,7 +66,7 @@ export default {
     }
 
     const auth = request.headers.get("Authorization") || "";
-    if (!(await safeEqual(auth, `Bearer ${env.RELAY_TOKEN}`))) {
+    if (!env.RELAY_TOKEN || !(await safeEqual(auth, `Bearer ${env.RELAY_TOKEN}`))) {
       return new Response("unauthorized", { status: 401 });
     }
 
