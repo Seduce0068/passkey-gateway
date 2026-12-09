@@ -129,6 +129,66 @@ else
 fi
 kv "opencode MCP" "$(grep -cE '"(type)": "(remote|local)"' "$uhome/.config/opencode/opencode.jsonc" 2>/dev/null)"
 kv "DSH MCP clients" "$(grep -c 'dsh-mcp-client' "$uhome/.dsh/cordis.patch.yml" 2>/dev/null)"
+# llm-pi-ai の各モデル input は "text" | "image" のみ許可される (2026-12-10 障害の再発防止)。
+# cordis.patch.yml には !!js タグが含まれるため YAML では読まず、llm-pi-ai 行を JSON として解析する。
+if [ -r "$uhome/.dsh/cordis.patch.yml" ]; then
+	input_audit=$(python3 - "$uhome/.dsh/cordis.patch.yml" <<'PY' 2>&1
+import json
+import sys
+
+path = sys.argv[1]
+allowed = {"text", "image"}
+entries = []
+for line in open(path, encoding="utf-8"):
+    if '"id":"llm-pi-ai"' not in line:
+        continue
+    text = line.lstrip()
+    if text.startswith("- "):
+        text = text[2:]
+    try:
+        entries.append(json.loads(text))
+    except Exception as exc:
+        print(f"invalid: llm-pi-ai entry parse failed: {exc}")
+        sys.exit(1)
+if not entries:
+    print("invalid: llm-pi-ai entry not found")
+    sys.exit(1)
+
+total = 0
+with_input = 0
+bad = []
+for obj in entries:
+    providers = obj.get("config", {}).get("providers", {})
+    if not isinstance(providers, dict):
+        continue
+    for provider_name, provider in providers.items():
+        if not isinstance(provider, dict):
+            continue
+        for model in provider.get("models", []) or []:
+            total += 1
+            inp = model.get("input")
+            if inp is None:
+                continue
+            with_input += 1
+            if not isinstance(inp, list) or any(v not in allowed for v in inp):
+                bad.append(f"{provider_name}/{model.get('id')} input={inp!r}")
+if bad:
+    print(f"invalid models={total} with_input={with_input} bad={len(bad)}")
+    for item in bad:
+        print(f"BAD {item}")
+    sys.exit(1)
+print(f"valid models={total} with_input={with_input} bad=0")
+PY
+)
+	if [ $? -eq 0 ]; then
+		kv "DSH llm-pi-ai input" "$input_audit"
+	else
+		bad "DSH llm-pi-ai input" "$(printf '%s' "$input_audit" | head -1)"
+		printf '%s' "$input_audit" | tail -n +2 | sed 's/^/  - /'
+	fi
+else
+	bad "DSH llm-pi-ai input" "cordis.patch.yml not readable"
+fi
 kv "Antigravity launcher" "$(grep -c 'ozone-platform=x11' /usr/local/bin/antigravity 2>/dev/null)"
 
 sec "コンテナ"
