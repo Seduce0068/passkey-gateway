@@ -2,6 +2,15 @@
 // 認証: Authorization: Bearer <MEMORY_TOKEN>
 const TOKEN_HEADER = "Authorization";
 
+function timingSafeEqualStr(a, b) {
+  const sa = String(a || "");
+  const sb = String(b || "");
+  if (!sa || !sb || sa.length !== sb.length) return false;
+  let diff = 0;
+  for (let i = 0; i < sa.length; i++) diff |= sa.charCodeAt(i) ^ sb.charCodeAt(i);
+  return diff === 0;
+}
+
 const TOOLS = [
   {
     name: "create_entities",
@@ -355,7 +364,8 @@ export default {
     }
 
     const auth = request.headers.get(TOKEN_HEADER) || "";
-    if (auth !== `Bearer ${env.MEMORY_TOKEN}`) {
+    const token = auth.startsWith("Bearer ") ? auth.slice(7) : "";
+    if (!env.MEMORY_TOKEN || !timingSafeEqualStr(token, env.MEMORY_TOKEN)) {
       return new Response(JSON.stringify({ error: "unauthorized" }), {
         status: 401,
         headers: { "Content-Type": "application/json", "WWW-Authenticate": "Bearer" },
