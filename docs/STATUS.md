@@ -1,6 +1,6 @@
 # 状況ダッシュボード
 
-更新: 2026-12-06T08:03:10+09:00
+更新: 2026-12-08T20:56:27+09:00
 
 ## 健康
 
@@ -11,14 +11,14 @@
 
 ## バックアップ
 
-- 最新: auto-20261206-040707 (6.4G)
-- 深部検証: 2026-12-03T15:50:20+09:00 PASS auto-20261203-154211
+- 最新: auto-20261208-204828 (6.3G)
+- 深部検証: 2026-12-08T20:54:55+09:00 PASS auto-20261208-204828
 - 世代数: 14 / 非auto: 1
 
 ## セキュリティ
 
-- 最終スキャン: 2026-12-03T14:00:28+09:00 PASS secrets=0 world_writable=0 bad_perms=0 scanned=252501 skipped_dirs=1109
-- selftest: 2026-12-03T13:58:02+09:00 RESULT: PASS
+- 最終スキャン: 2026-12-08T20:56:24+09:00 PASS secrets=0 world_writable=0 bad_perms=0 scanned=301667 skipped_dirs=1219
+- selftest: 2026-12-08T20:55:31+09:00 RESULT: PASS
 - CI dsh-config: no-run
 - CI grobalOpencodeSettings: no-run
 - CI jarvis: no-run
@@ -33,16 +33,16 @@
 
 - dsh-config-export: uncommitted=0 unpushed=0
 - jarvis: uncommitted=1 unpushed=0
-- opencode: uncommitted=3 unpushed=0
+- opencode: uncommitted=0 unpushed=0
 
 ## タイマー次回
 
-- 08:03:17 JST 4s dsh-gate-guard.service
-- 08:03:22 JST 9s dsh-token-export.service
-- 08:04:06 JST 53s dsh-passkey-watchdog.service
-- 08:32:50 JST 29min dsh-config-audit.service
-- 03:01:52 JST 18h dsh-update.service
-- 03:31:56 JST 19h dsh-plugin-update.service
+- 20:56:31 JST 1s dsh-token-export.service
+- 20:56:44 JST 14s dsh-gate-guard.service
+- 20:57:58 JST 1min dsh-passkey-watchdog.service
+- 20:59:22 JST 2min dsh-agent-pull.service
+- 00:04:54 JST 3h dsh-agy-usage.service
+- 03:04:38 JST 6h dsh-update.service
 
 ## jarvisデプロイ
 
