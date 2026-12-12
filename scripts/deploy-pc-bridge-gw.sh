@@ -38,6 +38,7 @@ set -a; . "$access_env"; set +a
 bridge_tok=$(tr -d '\n' < "$bridge_tok_file")
 
 tools=$(jq -cn '[
+  "hub.get_state","hub.memory_search",
   "pc.system_status","pc.list_dir","pc.read_file","pc.git_status","pc.git_diff",
   "pc.dsh_ask","pc.notify","phone.status","phone.list_files","phone.notify"]')
 

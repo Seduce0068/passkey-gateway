@@ -74,7 +74,7 @@ fn main() {
     let ci = env::var("CF_ACCESS_CLIENT_ID").unwrap_or_default();
     let cs = env::var("CF_ACCESS_CLIENT_SECRET").unwrap_or_default();
 
-    let tools = r#"["pc.system_status","pc.list_dir","pc.read_file","pc.git_status","pc.git_diff","pc.dsh_ask","pc.notify","phone.status","phone.list_files","phone.notify"]"#;
+    let tools = r#"["hub.get_state","hub.memory_search","pc.system_status","pc.list_dir","pc.read_file","pc.git_status","pc.git_diff","pc.dsh_ask","pc.notify","phone.status","phone.list_files","phone.notify"]"#;
     let headers = Command::new("jq").args(["-cn","--arg","ci",&ci,"--arg","cs",&cs,"--arg","bt",&bridge_tok,r#"{"CF-Access-Client-Id":$ci,"CF-Access-Client-Secret":$cs,"X-Bridge-Token":$bt}"#]).output().map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string()).unwrap_or_default();
 
     let zout = Command::new("curl").args(["-sS","-H",&format!("Authorization: Bearer {}",key),&format!("https://api.cloudflare.com/client/v4/zones?name={}",zone)]).output();
